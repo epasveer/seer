@@ -1,0 +1,5 @@
+break -source /nas/erniep/Development/seer/tests/hello3dplot/hello3dplot.cpp -line 150
+break -source /nas/erniep/Development/seer/tests/hello3dplot/hello3dplot.cpp -line 171
+break -source /nas/erniep/Development/seer/tests/hello3dplot/hello3dplot.cpp -line 196
+break -source /nas/erniep/Development/seer/tests/hello3dplot/hello3dplot.cpp -line 217
+break -source /nas/erniep/Development/seer/tests/hello3dplot/hello3dplot.cpp -line 239
