@@ -222,7 +222,7 @@ void SeerStackLocalsBrowserWidget::handleContextMenu (const QPoint& pos) {
     memoryVisualizerMenu.addAction(addMemoryAmpersandVisualizerAction);
     menu.addMenu(&memoryVisualizerMenu);
 
-    QMenu arrayVisualizerMenu("Add variable to an Array Visualizer");
+    QMenu arrayVisualizerMenu("Add variable to an Array 2D Visualizer");
     arrayVisualizerMenu.addAction(addArrayVisualizerAction);
     arrayVisualizerMenu.addAction(addArrayAsteriskVisualizerAction);
     arrayVisualizerMenu.addAction(addArrayAmpersandVisualizerAction);

@@ -28,7 +28,7 @@ Selecting a variable (highlighting) will allow that variable to be added to one 
 * Variable Logger
 * Variable Tracked
 * Memory Visualizer
-* Array Visualizer
+* Array 2D Visualizer
 * Struct Visualizer
 
 ### Keys

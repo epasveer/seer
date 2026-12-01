@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "SeerArrayVisualizerWidget.h"
+#include "SeerArray2DVisualizerWidget.h"
 #include "SeerHelpPageDialog.h"
 #include "SeerUtl.h"
 #include <QtCharts/QChart>
@@ -53,7 +53,7 @@ static void redecorateScatterSeries (QXYSeries* series) {
     scatter->setBrush(QBrush(QColor(31, 119, 180)));
 }
 
-SeerArrayVisualizerWidget::SeerArrayVisualizerWidget (QWidget* parent) : QWidget(parent) {
+SeerArray2DVisualizerWidget::SeerArray2DVisualizerWidget (QWidget* parent) : QWidget(parent) {
 
     // Init variables.
     _aVariableId = Seer::createID(); // Create id's for A queries.
@@ -75,7 +75,7 @@ SeerArrayVisualizerWidget::SeerArrayVisualizerWidget (QWidget* parent) : QWidget
     setupUi(this);
 
     // Setup the widgets
-    setWindowTitle("Seer Array Visualizer");
+    setWindowTitle("Seer Array 2D Visualizer");
     setAttribute(Qt::WA_DeleteOnClose);
 
     arrayTableWidget->setAAxis(aAxisComboBox->currentText());
@@ -104,41 +104,41 @@ SeerArrayVisualizerWidget::SeerArrayVisualizerWidget (QWidget* parent) : QWidget
     arrayChartView->setFocusPolicy(Qt::StrongFocus);
 
     // Connect things.
-    QObject::connect(aRefreshToolButton,            &QToolButton::clicked,                                     this,            &SeerArrayVisualizerWidget::handleaRefreshButton);
-    QObject::connect(bRefreshToolButton,            &QToolButton::clicked,                                     this,            &SeerArrayVisualizerWidget::handlebRefreshButton);
-    QObject::connect(helpToolButton,                &QToolButton::clicked,                                     this,            &SeerArrayVisualizerWidget::handleHelpButton);
-    QObject::connect(aVariableNameLineEdit,         &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handleaVariableNameLineEdit);
-    QObject::connect(aVariableNameLineEdit,         &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handleaVariableNameLineEdit);
-    QObject::connect(aArrayLengthLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handleaRefreshButton);
-    QObject::connect(aArrayLengthLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handleaElementLengthLineEdit);
-    QObject::connect(aArrayOffsetLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handleaRefreshButton);
-    QObject::connect(aArrayOffsetLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handleaElementOffsetLineEdit);
-    QObject::connect(aArrayStrideLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handleaRefreshButton);
-    QObject::connect(aArrayStrideLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handleaElementStrideLineEdit);
-    QObject::connect(aArrayDisplayFormatComboBox,   QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArrayVisualizerWidget::handleaArrayDisplayFormatComboBox);
-    QObject::connect(aAxisComboBox,                 QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArrayVisualizerWidget::handleaAxisComboBox);
+    QObject::connect(aRefreshToolButton,            &QToolButton::clicked,                                     this,            &SeerArray2DVisualizerWidget::handleaRefreshButton);
+    QObject::connect(bRefreshToolButton,            &QToolButton::clicked,                                     this,            &SeerArray2DVisualizerWidget::handlebRefreshButton);
+    QObject::connect(helpToolButton,                &QToolButton::clicked,                                     this,            &SeerArray2DVisualizerWidget::handleHelpButton);
+    QObject::connect(aVariableNameLineEdit,         &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handleaVariableNameLineEdit);
+    QObject::connect(aVariableNameLineEdit,         &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handleaVariableNameLineEdit);
+    QObject::connect(aArrayLengthLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handleaRefreshButton);
+    QObject::connect(aArrayLengthLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handleaElementLengthLineEdit);
+    QObject::connect(aArrayOffsetLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handleaRefreshButton);
+    QObject::connect(aArrayOffsetLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handleaElementOffsetLineEdit);
+    QObject::connect(aArrayStrideLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handleaRefreshButton);
+    QObject::connect(aArrayStrideLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handleaElementStrideLineEdit);
+    QObject::connect(aArrayDisplayFormatComboBox,   QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArray2DVisualizerWidget::handleaArrayDisplayFormatComboBox);
+    QObject::connect(aAxisComboBox,                 QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArray2DVisualizerWidget::handleaAxisComboBox);
 
-    QObject::connect(bVariableNameLineEdit,         &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handlebVariableNameLineEdit);
-    QObject::connect(bVariableNameLineEdit,         &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handlebVariableNameLineEdit);
-    QObject::connect(bArrayLengthLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handlebRefreshButton);
-    QObject::connect(bArrayLengthLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handlebElementLengthLineEdit);
-    QObject::connect(bArrayOffsetLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handlebRefreshButton);
-    QObject::connect(bArrayOffsetLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handlebElementOffsetLineEdit);
-    QObject::connect(bArrayStrideLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handlebRefreshButton);
-    QObject::connect(bArrayStrideLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handlebElementStrideLineEdit);
-    QObject::connect(bArrayDisplayFormatComboBox,   QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArrayVisualizerWidget::handlebArrayDisplayFormatComboBox);
-    QObject::connect(bAxisComboBox,                 QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArrayVisualizerWidget::handlebAxisComboBox);
+    QObject::connect(bVariableNameLineEdit,         &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handlebVariableNameLineEdit);
+    QObject::connect(bVariableNameLineEdit,         &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handlebVariableNameLineEdit);
+    QObject::connect(bArrayLengthLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handlebRefreshButton);
+    QObject::connect(bArrayLengthLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handlebElementLengthLineEdit);
+    QObject::connect(bArrayOffsetLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handlebRefreshButton);
+    QObject::connect(bArrayOffsetLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handlebElementOffsetLineEdit);
+    QObject::connect(bArrayStrideLineEdit,          &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handlebRefreshButton);
+    QObject::connect(bArrayStrideLineEdit,          &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handlebElementStrideLineEdit);
+    QObject::connect(bArrayDisplayFormatComboBox,   QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArray2DVisualizerWidget::handlebArrayDisplayFormatComboBox);
+    QObject::connect(bAxisComboBox,                 QOverload<int>::of(&QComboBox::currentIndexChanged),       this,            &SeerArray2DVisualizerWidget::handlebAxisComboBox);
 
-    QObject::connect(arrayTableWidget,              &SeerArrayWidget::dataChanged,                             this,            &SeerArrayVisualizerWidget::handleDataChanged);
-    QObject::connect(splitter,                      &QSplitter::splitterMoved,                                 this,            &SeerArrayVisualizerWidget::handleSplitterMoved);
-    QObject::connect(titleLineEdit,                 &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArrayVisualizerWidget::handleTitleLineEdit);
-    QObject::connect(titleLineEdit,                 &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArrayVisualizerWidget::handleTitleLineEdit);
-    QObject::connect(pointsCheckBox,                &QCheckBox::clicked,                                       this,            &SeerArrayVisualizerWidget::handlePointsCheckBox);
-    QObject::connect(labelsCheckBox,                &QCheckBox::clicked,                                       this,            &SeerArrayVisualizerWidget::handleLabelsCheckBox);
-    QObject::connect(lineTypeButtonGroup,           QOverload<int>::of(&QButtonGroup::idClicked),              this,            &SeerArrayVisualizerWidget::handleLineTypeButtonGroup);
+    QObject::connect(arrayTableWidget,              &SeerArrayWidget::dataChanged,                             this,            &SeerArray2DVisualizerWidget::handleDataChanged);
+    QObject::connect(splitter,                      &QSplitter::splitterMoved,                                 this,            &SeerArray2DVisualizerWidget::handleSplitterMoved);
+    QObject::connect(titleLineEdit,                 &SeerHistoryLineEdit::returnPressed,                       this,            &SeerArray2DVisualizerWidget::handleTitleLineEdit);
+    QObject::connect(titleLineEdit,                 &SeerHistoryLineEdit::editingFinished,                     this,            &SeerArray2DVisualizerWidget::handleTitleLineEdit);
+    QObject::connect(pointsCheckBox,                &QCheckBox::clicked,                                       this,            &SeerArray2DVisualizerWidget::handlePointsCheckBox);
+    QObject::connect(labelsCheckBox,                &QCheckBox::clicked,                                       this,            &SeerArray2DVisualizerWidget::handleLabelsCheckBox);
+    QObject::connect(lineTypeButtonGroup,           QOverload<int>::of(&QButtonGroup::idClicked),              this,            &SeerArray2DVisualizerWidget::handleLineTypeButtonGroup);
     QObject::connect(printPushButton,               &QPushButton::clicked,                                     arrayChartView,  &QZoomChartView::printView);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 3)
-    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,                          this,            &SeerArrayVisualizerWidget::handleThemeChanged);
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,                          this,            &SeerArray2DVisualizerWidget::handleThemeChanged);
 #endif
 
     // Colorize icons for theme.
@@ -149,12 +149,12 @@ SeerArrayVisualizerWidget::SeerArrayVisualizerWidget (QWidget* parent) : QWidget
     readSettings();
 }
 
-SeerArrayVisualizerWidget::~SeerArrayVisualizerWidget () {
+SeerArray2DVisualizerWidget::~SeerArray2DVisualizerWidget () {
 }
 
-void SeerArrayVisualizerWidget::setAVariableName (const QString& name) {
+void SeerArray2DVisualizerWidget::setAVariableName (const QString& name) {
 
-    setWindowTitle("Seer Array Visualizer - '" + name + "'");
+    setWindowTitle("Seer Array 2D Visualizer - '" + name + "'");
 
     aVariableNameLineEdit->setText(name);
 
@@ -203,11 +203,11 @@ void SeerArrayVisualizerWidget::setAVariableName (const QString& name) {
     emit evaluateVariableExpression(_aVariableId, aVariableNameLineEdit->text());
 }
 
-QString SeerArrayVisualizerWidget::aVariableName () const {
+QString SeerArray2DVisualizerWidget::aVariableName () const {
     return aVariableNameLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setAVariableAddress (const QString& address) {
+void SeerArray2DVisualizerWidget::setAVariableAddress (const QString& address) {
 
     unsigned long offset  = 0;
     bool          ok      = false;
@@ -244,39 +244,39 @@ void SeerArrayVisualizerWidget::setAVariableAddress (const QString& address) {
     arrayTableWidget->setAAddressOffset(0);
 }
 
-QString SeerArrayVisualizerWidget::aVariableAddress () const {
+QString SeerArray2DVisualizerWidget::aVariableAddress () const {
     return aVariableAddressLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setAVariableLength (const QString& length) {
+void SeerArray2DVisualizerWidget::setAVariableLength (const QString& length) {
     aArrayLengthLineEdit->setText(length);
 }
 
-QString SeerArrayVisualizerWidget::aVariableLength () const {
+QString SeerArray2DVisualizerWidget::aVariableLength () const {
     return aArrayLengthLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setAVariableOffset (const QString& offset) {
+void SeerArray2DVisualizerWidget::setAVariableOffset (const QString& offset) {
     aArrayOffsetLineEdit->setText(offset);
 }
 
-QString SeerArrayVisualizerWidget::aVariableOffset () const {
+QString SeerArray2DVisualizerWidget::aVariableOffset () const {
     return aArrayOffsetLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setAVariableStride (const QString& stride) {
+void SeerArray2DVisualizerWidget::setAVariableStride (const QString& stride) {
     aArrayStrideLineEdit->setText(stride);
 }
 
-QString SeerArrayVisualizerWidget::aVariableStride () const {
+QString SeerArray2DVisualizerWidget::aVariableStride () const {
     return aArrayStrideLineEdit->text();
 }
 
 
 
-void SeerArrayVisualizerWidget::setBVariableName (const QString& name) {
+void SeerArray2DVisualizerWidget::setBVariableName (const QString& name) {
 
-    setWindowTitle("Seer Array Visualizer - '" + name + "'");
+    setWindowTitle("Seer Array 2D Visualizer - '" + name + "'");
 
     bVariableNameLineEdit->setText(name);
 
@@ -325,11 +325,11 @@ void SeerArrayVisualizerWidget::setBVariableName (const QString& name) {
     emit evaluateVariableExpression(_bVariableId, bVariableNameLineEdit->text());
 }
 
-QString SeerArrayVisualizerWidget::bVariableName () const {
+QString SeerArray2DVisualizerWidget::bVariableName () const {
     return bVariableNameLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setBVariableAddress (const QString& address) {
+void SeerArray2DVisualizerWidget::setBVariableAddress (const QString& address) {
 
     unsigned long offset  = 0;
     bool          ok      = false;
@@ -366,35 +366,35 @@ void SeerArrayVisualizerWidget::setBVariableAddress (const QString& address) {
     arrayTableWidget->setBAddressOffset(0);
 }
 
-QString SeerArrayVisualizerWidget::bVariableAddress () const {
+QString SeerArray2DVisualizerWidget::bVariableAddress () const {
     return bVariableAddressLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setBVariableLength (const QString& length) {
+void SeerArray2DVisualizerWidget::setBVariableLength (const QString& length) {
     bArrayLengthLineEdit->setText(length);
 }
 
-QString SeerArrayVisualizerWidget::bVariableLength () const {
+QString SeerArray2DVisualizerWidget::bVariableLength () const {
     return bArrayLengthLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setBVariableOffset (const QString& offset) {
+void SeerArray2DVisualizerWidget::setBVariableOffset (const QString& offset) {
     bArrayOffsetLineEdit->setText(offset);
 }
 
-QString SeerArrayVisualizerWidget::bVariableOffset () const {
+QString SeerArray2DVisualizerWidget::bVariableOffset () const {
     return bArrayOffsetLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::setBVariableStride (const QString& stride) {
+void SeerArray2DVisualizerWidget::setBVariableStride (const QString& stride) {
     bArrayStrideLineEdit->setText(stride);
 }
 
-QString SeerArrayVisualizerWidget::bVariableStride () const {
+QString SeerArray2DVisualizerWidget::bVariableStride () const {
     return bArrayStrideLineEdit->text();
 }
 
-void SeerArrayVisualizerWidget::handleText (const QString& text) {
+void SeerArray2DVisualizerWidget::handleText (const QString& text) {
 
     //qDebug() << text;
 
@@ -743,7 +743,7 @@ void SeerArrayVisualizerWidget::handleText (const QString& text) {
     }
 }
 
-void SeerArrayVisualizerWidget::handleaRefreshButton () {
+void SeerArray2DVisualizerWidget::handleaRefreshButton () {
 
     if (aVariableNameLineEdit->text() == "") {
         return;
@@ -755,7 +755,7 @@ void SeerArrayVisualizerWidget::handleaRefreshButton () {
     emit evaluateVariableExpression(_aVariableId, aVariableNameLineEdit->text());
 }
 
-void SeerArrayVisualizerWidget::handlebRefreshButton () {
+void SeerArray2DVisualizerWidget::handlebRefreshButton () {
 
     if (bVariableNameLineEdit->text() == "") {
         return;
@@ -767,7 +767,7 @@ void SeerArrayVisualizerWidget::handlebRefreshButton () {
     emit evaluateVariableExpression(_bVariableId, bVariableNameLineEdit->text());
 }
 
-void SeerArrayVisualizerWidget::readaMemory () {
+void SeerArray2DVisualizerWidget::readaMemory () {
 
     if (aVariableAddressLineEdit->text() == "") {
         return;
@@ -795,7 +795,7 @@ void SeerArrayVisualizerWidget::readaMemory () {
     emit evaluateMemoryExpression(_aMemoryId, aVariableAddressLineEdit->text(), bytes);
 }
 
-void SeerArrayVisualizerWidget::readbMemory () {
+void SeerArray2DVisualizerWidget::readbMemory () {
 
     if (bVariableAddressLineEdit->text() == "") {
         return;
@@ -823,25 +823,25 @@ void SeerArrayVisualizerWidget::readbMemory () {
     emit evaluateMemoryExpression(_bMemoryId, bVariableAddressLineEdit->text(), bytes);
 }
 
-void SeerArrayVisualizerWidget::handleHelpButton () {
+void SeerArray2DVisualizerWidget::handleHelpButton () {
 
     SeerHelpPageDialog* help = new SeerHelpPageDialog;
-    help->loadFile(":/seer/resources/help/ArrayVisualizer.md");
+    help->loadFile(":/seer/resources/help/Array2DVisualizer.md");
     help->show();
     help->raise();
 }
 
-void SeerArrayVisualizerWidget::handleaVariableNameLineEdit () {
+void SeerArray2DVisualizerWidget::handleaVariableNameLineEdit () {
 
     setAVariableName (aVariableNameLineEdit->text());
 }
 
-void SeerArrayVisualizerWidget::handlebVariableNameLineEdit () {
+void SeerArray2DVisualizerWidget::handlebVariableNameLineEdit () {
 
     setBVariableName (bVariableNameLineEdit->text());
 }
 
-void SeerArrayVisualizerWidget::handleaElementLengthLineEdit () {
+void SeerArray2DVisualizerWidget::handleaElementLengthLineEdit () {
 
     if (aVariableLength() == "") {
         return;
@@ -850,7 +850,7 @@ void SeerArrayVisualizerWidget::handleaElementLengthLineEdit () {
     emit evaluateVariableExpression(_aLengthId, aVariableLength());
 }
 
-void SeerArrayVisualizerWidget::handleaElementOffsetLineEdit () {
+void SeerArray2DVisualizerWidget::handleaElementOffsetLineEdit () {
 
     if (aVariableOffset() == "") {
         return;
@@ -859,7 +859,7 @@ void SeerArrayVisualizerWidget::handleaElementOffsetLineEdit () {
     emit evaluateVariableExpression(_aOffsetId, aVariableOffset());
 }
 
-void SeerArrayVisualizerWidget::handleaElementStrideLineEdit () {
+void SeerArray2DVisualizerWidget::handleaElementStrideLineEdit () {
 
     if (aVariableStride() == "") {
         return;
@@ -868,7 +868,7 @@ void SeerArrayVisualizerWidget::handleaElementStrideLineEdit () {
     emit evaluateVariableExpression(_aStrideId, aVariableStride());
 }
 
-void SeerArrayVisualizerWidget::handlebElementLengthLineEdit () {
+void SeerArray2DVisualizerWidget::handlebElementLengthLineEdit () {
 
     if (bVariableLength() == "") {
         return;
@@ -877,7 +877,7 @@ void SeerArrayVisualizerWidget::handlebElementLengthLineEdit () {
     emit evaluateVariableExpression(_bLengthId, bVariableLength());
 }
 
-void SeerArrayVisualizerWidget::handlebElementOffsetLineEdit () {
+void SeerArray2DVisualizerWidget::handlebElementOffsetLineEdit () {
 
     if (bVariableOffset() == "") {
         return;
@@ -886,7 +886,7 @@ void SeerArrayVisualizerWidget::handlebElementOffsetLineEdit () {
     emit evaluateVariableExpression(_bOffsetId, bVariableOffset());
 }
 
-void SeerArrayVisualizerWidget::handlebElementStrideLineEdit () {
+void SeerArray2DVisualizerWidget::handlebElementStrideLineEdit () {
 
     if (bVariableStride() == "") {
         return;
@@ -895,7 +895,7 @@ void SeerArrayVisualizerWidget::handlebElementStrideLineEdit () {
     emit evaluateVariableExpression(_bStrideId, bVariableStride());
 }
 
-void SeerArrayVisualizerWidget::handleaArrayDisplayFormatComboBox (int index) {
+void SeerArray2DVisualizerWidget::handleaArrayDisplayFormatComboBox (int index) {
 
     //qDebug() << index;
 
@@ -930,7 +930,7 @@ void SeerArrayVisualizerWidget::handleaArrayDisplayFormatComboBox (int index) {
     handleaRefreshButton();
 }
 
-void SeerArrayVisualizerWidget::handlebArrayDisplayFormatComboBox (int index) {
+void SeerArray2DVisualizerWidget::handlebArrayDisplayFormatComboBox (int index) {
 
     //qDebug() << index;
 
@@ -965,21 +965,21 @@ void SeerArrayVisualizerWidget::handlebArrayDisplayFormatComboBox (int index) {
     handlebRefreshButton();
 }
 
-void SeerArrayVisualizerWidget::handleaAxisComboBox (int index) {
+void SeerArray2DVisualizerWidget::handleaAxisComboBox (int index) {
 
     arrayTableWidget->setAAxis(aAxisComboBox->itemText(index));
 
     handleDataChanged();
 }
 
-void SeerArrayVisualizerWidget::handlebAxisComboBox (int index) {
+void SeerArray2DVisualizerWidget::handlebAxisComboBox (int index) {
 
     arrayTableWidget->setBAxis(bAxisComboBox->itemText(index));
 
     handleDataChanged();
 }
 
-void SeerArrayVisualizerWidget::handleDataChanged () {
+void SeerArray2DVisualizerWidget::handleDataChanged () {
 
     // Delete old series.
     if (_aSeries) {
@@ -1074,7 +1074,7 @@ void SeerArrayVisualizerWidget::handleDataChanged () {
     }
 
     if (_aSeries) {
-        QObject::connect(_aSeries, &QLineSeries::hovered,    this, &SeerArrayVisualizerWidget::handleSeriesHovered);
+        QObject::connect(_aSeries, &QLineSeries::hovered,    this, &SeerArray2DVisualizerWidget::handleSeriesHovered);
 
         arrayChartView->chart()->addSeries(_aSeries);
         arrayChartView->chart()->createDefaultAxes();
@@ -1082,7 +1082,7 @@ void SeerArrayVisualizerWidget::handleDataChanged () {
     }
 
     if (_bSeries) {
-        QObject::connect(_bSeries, &QLineSeries::hovered,    this, &SeerArrayVisualizerWidget::handleSeriesHovered);
+        QObject::connect(_bSeries, &QLineSeries::hovered,    this, &SeerArray2DVisualizerWidget::handleSeriesHovered);
 
         arrayChartView->chart()->addSeries(_bSeries);
         arrayChartView->chart()->createDefaultAxes();
@@ -1099,7 +1099,7 @@ void SeerArrayVisualizerWidget::handleDataChanged () {
     handleLabelsCheckBox();
 }
 
-void SeerArrayVisualizerWidget::writeSettings() {
+void SeerArray2DVisualizerWidget::writeSettings() {
 
     QSettings settings;
 
@@ -1109,7 +1109,7 @@ void SeerArrayVisualizerWidget::writeSettings() {
     } settings.endGroup();
 }
 
-void SeerArrayVisualizerWidget::readSettings() {
+void SeerArray2DVisualizerWidget::readSettings() {
 
     QSettings settings;
 
@@ -1119,14 +1119,14 @@ void SeerArrayVisualizerWidget::readSettings() {
     } settings.endGroup();
 }
 
-void SeerArrayVisualizerWidget::resizeEvent (QResizeEvent* event) {
+void SeerArray2DVisualizerWidget::resizeEvent (QResizeEvent* event) {
 
     writeSettings();
 
     QWidget::resizeEvent(event);
 }
 
-void SeerArrayVisualizerWidget::handleSplitterMoved (int pos, int index) {
+void SeerArray2DVisualizerWidget::handleSplitterMoved (int pos, int index) {
 
     Q_UNUSED(pos);
     Q_UNUSED(index);
@@ -1134,7 +1134,7 @@ void SeerArrayVisualizerWidget::handleSplitterMoved (int pos, int index) {
     writeSettings();
 }
 
-void SeerArrayVisualizerWidget::handleSeriesHovered (const QPointF& point, bool state) {
+void SeerArray2DVisualizerWidget::handleSeriesHovered (const QPointF& point, bool state) {
 
     //qDebug() << "QPointF=" << point << "State=" << state << "MapToPosition=" << arrayChartView->chart()->mapToPosition(point) << "MapFromScene=" << arrayChartView->mapFromScene(arrayChartView->chart()->mapToPosition(point));
 
@@ -1145,14 +1145,14 @@ void SeerArrayVisualizerWidget::handleSeriesHovered (const QPointF& point, bool 
     }
 }
 
-void SeerArrayVisualizerWidget::handleTitleLineEdit () {
+void SeerArray2DVisualizerWidget::handleTitleLineEdit () {
 
     arrayChartView->chart()->setTitle(titleLineEdit->text());
 
     titleLineEdit->setText("");
 }
 
-void SeerArrayVisualizerWidget::handlePointsCheckBox () {
+void SeerArray2DVisualizerWidget::handlePointsCheckBox () {
 
     if (_aSeries) {
         _aSeries->setPointsVisible(pointsCheckBox->isChecked());
@@ -1165,7 +1165,7 @@ void SeerArrayVisualizerWidget::handlePointsCheckBox () {
     }
 }
 
-void SeerArrayVisualizerWidget::handleLabelsCheckBox () {
+void SeerArray2DVisualizerWidget::handleLabelsCheckBox () {
 
     if (_aSeries) {
         _aSeries->setPointLabelsVisible(labelsCheckBox->isChecked());
@@ -1178,7 +1178,7 @@ void SeerArrayVisualizerWidget::handleLabelsCheckBox () {
     }
 }
 
-void SeerArrayVisualizerWidget::handleLineTypeButtonGroup () {
+void SeerArray2DVisualizerWidget::handleLineTypeButtonGroup () {
 
     if (scatterRadioButton->isChecked()) {
         pointsCheckBox->setChecked(true);
@@ -1191,7 +1191,7 @@ void SeerArrayVisualizerWidget::handleLineTypeButtonGroup () {
     handleDataChanged();
 }
 
-void SeerArrayVisualizerWidget::handleThemeChanged () {
+void SeerArray2DVisualizerWidget::handleThemeChanged () {
 
     // Colorize icons for theme.
     Seer::colorizeAllIcons(this, Seer::iconColorTheme());
@@ -1200,7 +1200,7 @@ void SeerArrayVisualizerWidget::handleThemeChanged () {
     Seer::colorizeChartViewItem(arrayChartView, Seer::iconColorTheme());
 }
 
-void SeerArrayVisualizerWidget::createASeries() {
+void SeerArray2DVisualizerWidget::createASeries() {
 
     if (scatterRadioButton->isChecked()) {
 
@@ -1249,7 +1249,7 @@ void SeerArrayVisualizerWidget::createASeries() {
     _aSeries->setName(QString("%1:%2:%3").arg(arrayTableWidget->aLabel()).arg(arrayTableWidget->aAddressOffset()).arg(arrayTableWidget->aAddressStride()));
 }
 
-void SeerArrayVisualizerWidget::createBSeries() {
+void SeerArray2DVisualizerWidget::createBSeries() {
 
     if (scatterRadioButton->isChecked()) {
 

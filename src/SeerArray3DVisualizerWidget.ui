@@ -1,0 +1,952 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SeerArray3DVisualizerWidgetForm</class>
+ <widget class="QWidget" name="SeerArray3DVisualizerWidgetForm">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1100</width>
+    <height>720</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QGridLayout" name="gridLayout_2">
+   <item row="0" column="0">
+    <layout class="QGridLayout" name="gridLayout">
+     <item row="0" column="2">
+      <widget class="QLineEdit" name="xVariableAddressLineEdit">
+       <property name="toolTip">
+        <string>Variable address.</string>
+       </property>
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+       <property name="placeholderText">
+        <string>Variable address</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="SeerHistoryLineEdit" name="xVariableNameLineEdit">
+       <property name="toolTip">
+        <string>Variable name or expression for the X axis.</string>
+       </property>
+       <property name="placeholderText">
+        <string>X variable name</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="3">
+      <widget class="SeerHistoryLineEdit" name="zArrayLengthLineEdit">
+       <property name="toolTip">
+        <string>Total number of elements in array.</string>
+       </property>
+       <property name="placeholderText">
+        <string># elements</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="6">
+      <widget class="QComboBox" name="xArrayDisplayFormatComboBox">
+       <property name="toolTip">
+        <string>Array data type.</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>int16</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>int32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>int64</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint16</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint64</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>float32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>float64</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="2" column="2">
+      <widget class="QLineEdit" name="zVariableAddressLineEdit">
+       <property name="toolTip">
+        <string>Variable address.</string>
+       </property>
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+       <property name="placeholderText">
+        <string>Variable address</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="zAxisLabel">
+       <property name="font">
+        <font>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="toolTip">
+        <string>Array for the Z axis.</string>
+       </property>
+       <property name="text">
+        <string>Z</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="yAxisLabel">
+       <property name="font">
+        <font>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="toolTip">
+        <string>Array for the Y axis.</string>
+       </property>
+       <property name="text">
+        <string>Y</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="SeerHistoryLineEdit" name="zVariableNameLineEdit">
+       <property name="toolTip">
+        <string>Variable name or expression for the Z axis.</string>
+       </property>
+       <property name="placeholderText">
+        <string>Z variable name</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="5">
+      <widget class="SeerHistoryLineEdit" name="yArrayStrideLineEdit">
+       <property name="toolTip">
+        <string>Element stride between values. (default=1)</string>
+       </property>
+       <property name="placeholderText">
+        <string>Array stride</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="4">
+      <widget class="SeerHistoryLineEdit" name="zArrayOffsetLineEdit">
+       <property name="toolTip">
+        <string>Element offset into array. (default=0)</string>
+       </property>
+       <property name="placeholderText">
+        <string>Array offset</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="4">
+      <widget class="SeerHistoryLineEdit" name="xArrayOffsetLineEdit">
+       <property name="toolTip">
+        <string>Element offset into array. (default=0)</string>
+       </property>
+       <property name="placeholderText">
+        <string>Array offset</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="2">
+      <widget class="QLineEdit" name="yVariableAddressLineEdit">
+       <property name="toolTip">
+        <string>Variable address.</string>
+       </property>
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+       <property name="placeholderText">
+        <string>Variable address</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="3">
+      <widget class="SeerHistoryLineEdit" name="yArrayLengthLineEdit">
+       <property name="toolTip">
+        <string>Total number of elements in array.</string>
+       </property>
+       <property name="placeholderText">
+        <string># elements</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="7">
+      <widget class="QToolButton" name="xRefreshToolButton">
+       <property name="toolTip">
+        <string>Refresh the display.</string>
+       </property>
+       <property name="text">
+        <string>...</string>
+       </property>
+       <property name="icon">
+        <iconset resource="resource.qrc">
+         <normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</iconset>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="6">
+      <widget class="QComboBox" name="yArrayDisplayFormatComboBox">
+       <property name="toolTip">
+        <string>Array data type.</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>int16</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>int32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>int64</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint16</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint64</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>float32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>float64</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="1" column="4">
+      <widget class="SeerHistoryLineEdit" name="yArrayOffsetLineEdit">
+       <property name="toolTip">
+        <string>Element offset into array. (default=0)</string>
+       </property>
+       <property name="placeholderText">
+        <string>Array offset</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="7">
+      <widget class="QToolButton" name="zRefreshToolButton">
+       <property name="toolTip">
+        <string>Refresh the display.</string>
+       </property>
+       <property name="text">
+        <string>...</string>
+       </property>
+       <property name="icon">
+        <iconset resource="resource.qrc">
+         <normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</iconset>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="5">
+      <widget class="SeerHistoryLineEdit" name="zArrayStrideLineEdit">
+       <property name="toolTip">
+        <string>Element stride between values. (default=1)</string>
+       </property>
+       <property name="placeholderText">
+        <string>Array stride</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="SeerHistoryLineEdit" name="yVariableNameLineEdit">
+       <property name="toolTip">
+        <string>Variable name or expression for the Y axis.</string>
+       </property>
+       <property name="placeholderText">
+        <string>Y variable name</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="7">
+      <widget class="QToolButton" name="yRefreshToolButton">
+       <property name="toolTip">
+        <string>Refresh the display.</string>
+       </property>
+       <property name="text">
+        <string>...</string>
+       </property>
+       <property name="icon">
+        <iconset resource="resource.qrc">
+         <normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</iconset>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="5">
+      <widget class="SeerHistoryLineEdit" name="xArrayStrideLineEdit">
+       <property name="toolTip">
+        <string>Element stride between values. (default=1)</string>
+       </property>
+       <property name="placeholderText">
+        <string>Array stride</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="10">
+      <widget class="QCheckBox" name="autoRefreshCheckBox">
+       <property name="toolTip">
+        <string>Automatically refresh after each stopping point.</string>
+       </property>
+       <property name="text">
+        <string>Auto</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="0">
+      <widget class="QLabel" name="xAxisLabel">
+       <property name="font">
+        <font>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="toolTip">
+        <string>Array for the X axis.</string>
+       </property>
+       <property name="text">
+        <string>X</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="3">
+      <widget class="SeerHistoryLineEdit" name="xArrayLengthLineEdit">
+       <property name="toolTip">
+        <string>Total number of elements in array.</string>
+       </property>
+       <property name="placeholderText">
+        <string># elements</string>
+       </property>
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="6">
+      <widget class="QComboBox" name="zArrayDisplayFormatComboBox">
+       <property name="toolTip">
+        <string>Array data type.</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>int16</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>int32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>int64</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint16</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>uint64</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>float32</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>float64</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="0" column="11">
+      <widget class="QToolButton" name="helpToolButton">
+       <property name="toolTip">
+        <string>Help on Array 3D Visualizer</string>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="icon">
+        <iconset resource="resource.qrc">
+         <normaloff>:/seer/resources/RelaxLightIcons/help-about.svg</normaloff>:/seer/resources/RelaxLightIcons/help-about.svg</iconset>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item row="1" column="0">
+    <widget class="QSplitter" name="splitter">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+     <widget class="SeerArray3DWidget" name="arrayTableWidget">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+        <horstretch>1</horstretch>
+        <verstretch>0</verstretch>
+       </sizepolicy>
+      </property>
+      <property name="focusPolicy">
+       <enum>Qt::ClickFocus</enum>
+      </property>
+     </widget>
+     <widget class="QWidget" name="layoutWidget">
+      <layout class="QVBoxLayout" name="verticalLayout" stretch="25,0,0,0">
+       <item>
+        <widget class="QChart3DWidget" name="chartWidget" native="true">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+           <horstretch>100</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout">
+         <item>
+          <widget class="QLabel" name="styleLabel">
+           <property name="text">
+            <string>Style</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="styleComboBox">
+           <property name="toolTip">
+            <string>Chart style.</string>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContents</enum>
+           </property>
+           <item>
+            <property name="text">
+             <string>Scatter</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Line</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Surface</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Wireframe</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Surface + Wireframe</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Heat map</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="layoutLabel">
+           <property name="text">
+            <string>Layout</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="layoutComboBox">
+           <property name="toolTip">
+            <string>How the X, Y, and Z arrays are combined. Auto: Grid if Z has X×Y elements, otherwise Scattered. Grid: Z holds a value for each X,Y pair. Scattered: one point per index of X, Y, and Z.</string>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContents</enum>
+           </property>
+           <item>
+            <property name="text">
+             <string>Auto</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Grid</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Scattered</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="gridOrderComboBox">
+           <property name="toolTip">
+            <string>Element order of Z in Grid layout. Z[y][x]: one row of X values per Y value. Z[x][y]: one row of Y values per X value.</string>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContents</enum>
+           </property>
+           <item>
+            <property name="text">
+             <string>Z[y][x]</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Z[x][y]</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="colorMapLabel">
+           <property name="text">
+            <string>Colors</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="colorMapComboBox">
+           <property name="toolTip">
+            <string>Color map for Z values.</string>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContents</enum>
+           </property>
+           <item>
+            <property name="text">
+             <string>Viridis</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Plasma</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Jet</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Cool-warm</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Grayscale</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_1">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>10</width>
+             <height>10</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_2">
+         <item>
+          <widget class="QLabel" name="contoursLabel">
+           <property name="text">
+            <string>Contours</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="contoursComboBox">
+           <property name="toolTip">
+            <string>Show contour lines of constant Z.</string>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContents</enum>
+           </property>
+           <item>
+            <property name="text">
+             <string>None</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Surface</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Floor</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Both</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="contourLevelsSpinBox">
+           <property name="toolTip">
+            <string>Number of contour levels.</string>
+           </property>
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>100</number>
+           </property>
+           <property name="value">
+            <number>10</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="Line" name="line_2">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="dropLinesCheckBox">
+           <property name="toolTip">
+            <string>Draw a line from each point down to the floor. (Scatter and Line styles)</string>
+           </property>
+           <property name="text">
+            <string>Drop lines</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="projectionsCheckBox">
+           <property name="toolTip">
+            <string>Project the data onto the back walls.</string>
+           </property>
+           <property name="text">
+            <string>Projections</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="colorScaleCheckBox">
+           <property name="toolTip">
+            <string>Show the color scale for Z values.</string>
+           </property>
+           <property name="text">
+            <string>Color scale</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="Line" name="line_3">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="viewComboBox">
+           <property name="toolTip">
+            <string>Set the view direction.</string>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToContents</enum>
+           </property>
+           <item>
+            <property name="text">
+             <string>Isometric</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Top</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Front</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Side</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>10</width>
+             <height>10</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_3">
+         <item>
+          <widget class="SeerHistoryLineEdit" name="titleLineEdit">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+             <horstretch>1</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="toolTip">
+            <string>Set chart title.</string>
+           </property>
+           <property name="placeholderText">
+            <string>chart title</string>
+           </property>
+           <property name="clearButtonEnabled">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="layoutDescriptionLineEdit">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+             <horstretch>1</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::ClickFocus</enum>
+           </property>
+           <property name="toolTip">
+            <string>The current data layout.</string>
+           </property>
+           <property name="readOnly">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="printPushButton">
+           <property name="toolTip">
+            <string>Print the chart.</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+           <property name="icon">
+            <iconset resource="resource.qrc">
+             <normaloff>:/seer/resources/RelaxLightIcons/document-print.svg</normaloff>:/seer/resources/RelaxLightIcons/document-print.svg</iconset>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="resetViewToolButton">
+           <property name="toolTip">
+            <string>Reset the view. (Esc)</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+           <property name="icon">
+            <iconset resource="resource.qrc">
+             <normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</normaloff>:/seer/resources/RelaxLightIcons/view-refresh.svg</iconset>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>SeerArray3DWidget</class>
+   <extends>QTableWidget</extends>
+   <header location="global">SeerArray3DWidget.h</header>
+  </customwidget>
+  <customwidget>
+   <class>QChart3DWidget</class>
+   <extends>QWidget</extends>
+   <header location="global">QChart3DWidget.h</header>
+  </customwidget>
+  <customwidget>
+   <class>SeerHistoryLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header location="global">SeerHistoryLineEdit.h</header>
+  </customwidget>
+ </customwidgets>
+ <tabstops>
+  <tabstop>xVariableNameLineEdit</tabstop>
+  <tabstop>xVariableAddressLineEdit</tabstop>
+  <tabstop>xArrayLengthLineEdit</tabstop>
+  <tabstop>xArrayOffsetLineEdit</tabstop>
+  <tabstop>xArrayStrideLineEdit</tabstop>
+  <tabstop>xArrayDisplayFormatComboBox</tabstop>
+  <tabstop>xRefreshToolButton</tabstop>
+  <tabstop>autoRefreshCheckBox</tabstop>
+  <tabstop>yVariableNameLineEdit</tabstop>
+  <tabstop>yVariableAddressLineEdit</tabstop>
+  <tabstop>yArrayLengthLineEdit</tabstop>
+  <tabstop>yArrayOffsetLineEdit</tabstop>
+  <tabstop>yArrayStrideLineEdit</tabstop>
+  <tabstop>yArrayDisplayFormatComboBox</tabstop>
+  <tabstop>yRefreshToolButton</tabstop>
+  <tabstop>zVariableNameLineEdit</tabstop>
+  <tabstop>zVariableAddressLineEdit</tabstop>
+  <tabstop>zArrayLengthLineEdit</tabstop>
+  <tabstop>zArrayOffsetLineEdit</tabstop>
+  <tabstop>zArrayStrideLineEdit</tabstop>
+  <tabstop>zArrayDisplayFormatComboBox</tabstop>
+  <tabstop>zRefreshToolButton</tabstop>
+  <tabstop>styleComboBox</tabstop>
+  <tabstop>layoutComboBox</tabstop>
+  <tabstop>gridOrderComboBox</tabstop>
+  <tabstop>colorMapComboBox</tabstop>
+  <tabstop>contoursComboBox</tabstop>
+  <tabstop>contourLevelsSpinBox</tabstop>
+  <tabstop>dropLinesCheckBox</tabstop>
+  <tabstop>projectionsCheckBox</tabstop>
+  <tabstop>colorScaleCheckBox</tabstop>
+  <tabstop>viewComboBox</tabstop>
+  <tabstop>titleLineEdit</tabstop>
+  <tabstop>arrayTableWidget</tabstop>
+  <tabstop>printPushButton</tabstop>
+  <tabstop>resetViewToolButton</tabstop>
+  <tabstop>helpToolButton</tabstop>
+ </tabstops>
+ <resources>
+  <include location="resource.qrc"/>
+ </resources>
+ <connections/>
+</ui>

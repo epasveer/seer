@@ -31,7 +31,8 @@ The buttons are arranged in groups.
 * Visualizers
 
     * Memory - Visualize a region of memory in a 'hex viewer'.
-    * Array - Visualize a region of memory as arrays. A table and 2D plot.
+    * Array 2D - Visualize a region of memory as arrays. A table and 2D plot.
+    * Array 3D - Visualize three arrays (X, Y, Z) as a table and 3D chart. Surfaces, contours, scatter, line, wireframe, and heat map.
     * Matrix - Visualize a region of memory as a 2D table of values.
     * Struct - Visualize a region of memory as a nested C/C++ structure.
     * Basic Struct - Similiar as 'Struct' but doesn't follow pointers.

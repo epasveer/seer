@@ -1370,7 +1370,7 @@ void SeerEditorWidgetAssemblyArea::showContextMenu (const QPoint& pos, const QPo
     memoryVisualizerMenu.addAction(addMemoryAddressVisualizerAction);
     menu.addMenu(&memoryVisualizerMenu);
 
-    QMenu arrayVisualizerMenu("Add address to an Array Visualizer");
+    QMenu arrayVisualizerMenu("Add address to an Array 2D Visualizer");
     arrayVisualizerMenu.addAction(addArrayAddressVisualizerAction);
     menu.addMenu(&arrayVisualizerMenu);
 

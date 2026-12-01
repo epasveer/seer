@@ -356,6 +356,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbDataDeleteExpressions              (QString expressionids);
         void                                handleGdbMemoryAddExpression                (QString expression);
         void                                handleGdbArrayAddExpression                 (QString expression);
+        void                                handleGdbArray3DAddExpression               (QString expression);
         void                                handleGdbMatrixAddExpression                (QString expression);
         void                                handleGdbStructAddExpression                (QString expression);
         void                                handleGdbVarAddExpression                   (QString expression);
@@ -369,6 +370,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbParallelStackFrames                (int expressionid);
         void                                handleGdbMemoryVisualizer                   ();
         void                                handleGdbArrayVisualizer                    ();
+        void                                handleGdbArray3DVisualizer                  ();
         void                                handleGdbMatrixVisualizer                   ();
         void                                handleGdbStructVisualizer                   ();
         void                                handleGdbVarVisualizer                      ();
