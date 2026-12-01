@@ -239,6 +239,7 @@ X values | Y values | XY Values
 --- | --- | ---
 ![](images/arrayvisualizer_x.png) | ![](images/arrayvisualizer_y.png) | ![](images/arrayvisualizer_xy.png)
 
+
 Array 3D Visualizer
 -------------------
 
@@ -250,6 +251,8 @@ Drop lines, wall projections, and a color scale can be added. The chart can be r
 with the mouse.
 
 The 'tests/hello3dplot' program has example data for surfaces and contours.
+
+![](images/array3dvisualizer.png)
 
 Struct Visualizer
 -----------------
