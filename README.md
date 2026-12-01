@@ -218,10 +218,10 @@ Memory | Disassembly
 --- | ---
 ![](images/memoryvisualizer.png) | ![](images/memoryvisualizer_asm.png)
 
-Array Visualizer
------------------
+Array2D Visualizer
+-------------------
 
-When looking at the contents of arrays in the Array Visualizer, it looks like this :
+When looking at the contents of 2D arrays in the Array Visualizer, it looks like this :
 
 Normal | Spline | Scatter
 --- | --- | ---
@@ -238,6 +238,14 @@ Two arrays can be used as an X-Y plot. For example, this simple 'points' array f
 X values | Y values | XY Values
 --- | --- | ---
 ![](images/arrayvisualizer_x.png) | ![](images/arrayvisualizer_y.png) | ![](images/arrayvisualizer_xy.png)
+
+
+Array3D Visualizer
+-------------------
+
+When looking at the contents of 3D arrays in the Array Visualizer, it looks like this, but there are many options (contours, etc.) :
+
+![](images/array3dvisualizer.png)
 
 Struct Visualizer
 -----------------
