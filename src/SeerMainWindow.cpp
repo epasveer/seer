@@ -129,7 +129,8 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QMenu* menuVisualizer = new QMenu(this);
     QAction* visualizerMemoryAction          = menuVisualizer->addAction("Memory");
     menuVisualizer->addSeparator();
-    QAction* visualizerArrayAction           = menuVisualizer->addAction("Array");
+    QAction* visualizerArrayAction           = menuVisualizer->addAction("Array 2D");
+    QAction* visualizerArray3DAction         = menuVisualizer->addAction("Array 3D");
     QAction* visualizerMatrixAction          = menuVisualizer->addAction("Matrix");
     QAction* visualizerVarAction             = menuVisualizer->addAction("Struct");
     QAction* visualizerStructAction          = menuVisualizer->addAction("BasicStruct");
@@ -138,6 +139,12 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QAction* visualizerGdbMonitorAction      = menuVisualizer->addAction("GDB Monitor");
 
     actionVisualizers->setMenu(menuVisualizer);
+
+    // Clicking the Visualizers button shows the menu right away. It has no default action.
+    QToolButton* visualizerToolButton = qobject_cast<QToolButton*>(toolBar->widgetForAction(actionVisualizers));
+    if (visualizerToolButton) {
+        visualizerToolButton->setPopupMode(QToolButton::InstantPopup);
+    }
 
     // Set up control menu for recording.
     QActionGroup* recordDirectionActionGroup = new QActionGroup(this);
@@ -159,6 +166,7 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QObject::connect(actionFileQuit,                        &QAction::triggered,                            this,                           &SeerMainWindow::handleFileQuit);
     QObject::connect(actionViewMemoryVisualizer,            &QAction::triggered,                            this,                           &SeerMainWindow::handleViewMemoryVisualizer);
     QObject::connect(actionViewArrayVisualizer,             &QAction::triggered,                            this,                           &SeerMainWindow::handleViewArrayVisualizer);
+    QObject::connect(actionViewArray3DVisualizer,           &QAction::triggered,                            this,                           &SeerMainWindow::handleViewArray3DVisualizer);
     QObject::connect(actionViewMatrixVisualizer,            &QAction::triggered,                            this,                           &SeerMainWindow::handleViewMatrixVisualizer);
     QObject::connect(actionViewStructVisualizer,            &QAction::triggered,                            this,                           &SeerMainWindow::handleViewVarVisualizer);
     QObject::connect(actionViewBasicStructVisualizer,       &QAction::triggered,                            this,                           &SeerMainWindow::handleViewStructVisualizer);
@@ -218,9 +226,9 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QObject::connect(interruptActionSIGUSR1,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGUSR1);
     QObject::connect(interruptActionSIGUSR2,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGUSR2);
 
-    QObject::connect(actionVisualizers,                     &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMemoryVisualizer);
     QObject::connect(visualizerMemoryAction,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMemoryVisualizer);
     QObject::connect(visualizerArrayAction,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbArrayVisualizer);
+    QObject::connect(visualizerArray3DAction,               &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbArray3DVisualizer);
     QObject::connect(visualizerMatrixAction,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMatrixVisualizer);
     QObject::connect(visualizerVarAction,                   &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbVarVisualizer);
     QObject::connect(visualizerStructAction,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStructVisualizer);
@@ -739,6 +747,11 @@ void SeerMainWindow::handleViewMemoryVisualizer () {
 void SeerMainWindow::handleViewArrayVisualizer () {
 
     gdbWidget->handleGdbArrayVisualizer();
+}
+
+void SeerMainWindow::handleViewArray3DVisualizer () {
+
+    gdbWidget->handleGdbArray3DVisualizer();
 }
 
 void SeerMainWindow::handleViewMatrixVisualizer () {

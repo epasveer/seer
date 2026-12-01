@@ -6,15 +6,15 @@
 
 #include <QtCharts/QXYSeries>
 #include <QtWidgets/QWidget>
-#include "ui_SeerArrayVisualizerWidget.h"
+#include "ui_SeerArray2DVisualizerWidget.h"
 
-class SeerArrayVisualizerWidget : public QWidget, protected Ui::SeerArrayVisualizerWidgetForm {
+class SeerArray2DVisualizerWidget : public QWidget, protected Ui::SeerArray2DVisualizerWidgetForm {
 
     Q_OBJECT
 
     public:
-        explicit SeerArrayVisualizerWidget (QWidget* parent = 0);
-       ~SeerArrayVisualizerWidget ();
+        explicit SeerArray2DVisualizerWidget (QWidget* parent = 0);
+       ~SeerArray2DVisualizerWidget ();
 
         void                setAVariableName                     (const QString& name);
         QString             aVariableName                        () const;

@@ -81,6 +81,7 @@
     </widget>
     <addaction name="actionViewMemoryVisualizer"/>
     <addaction name="actionViewArrayVisualizer"/>
+    <addaction name="actionViewArray3DVisualizer"/>
     <addaction name="actionViewMatrixVisualizer"/>
     <addaction name="actionViewStructVisualizer"/>
     <addaction name="actionViewBasicStructVisualizer"/>
@@ -337,10 +338,22 @@
      <normaloff>:/seer/resources/thenounproject/memory.svg</normaloff>:/seer/resources/thenounproject/memory.svg</iconset>
    </property>
    <property name="text">
-    <string>Array Visualizer</string>
+    <string>Array 2D Visualizer</string>
    </property>
    <property name="statusTip">
-    <string>Launch a blank Array Visualizer.</string>
+    <string>Launch a blank Array 2D Visualizer.</string>
+   </property>
+  </action>
+  <action name="actionViewArray3DVisualizer">
+   <property name="icon">
+    <iconset resource="resource.qrc">
+     <normaloff>:/seer/resources/thenounproject/memory.svg</normaloff>:/seer/resources/thenounproject/memory.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Array 3D Visualizer</string>
+   </property>
+   <property name="statusTip">
+    <string>Launch a blank Array 3D Visualizer.</string>
    </property>
   </action>
   <action name="actionControlRestart">
@@ -673,7 +686,7 @@
     <string>Visualizers</string>
    </property>
    <property name="toolTip">
-    <string>Launch a Memory visualizer.&lt;br/&gt;&lt;br/&gt;Hold down for alternate visualizers.</string>
+    <string>Launch a visualizer.</string>
    </property>
   </action>
   <action name="actionViewBasicStructVisualizer">

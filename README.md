@@ -218,10 +218,10 @@ Memory | Disassembly
 --- | ---
 ![](images/memoryvisualizer.png) | ![](images/memoryvisualizer_asm.png)
 
-Array2D Visualizer
+Array 2D Visualizer
 -------------------
 
-When looking at the contents of 2D arrays in the Array Visualizer, it looks like this :
+When looking at the contents of arrays in the Array 2D Visualizer, it looks like this :
 
 Normal | Spline | Scatter
 --- | --- | ---
@@ -240,10 +240,17 @@ X values | Y values | XY Values
 ![](images/arrayvisualizer_x.png) | ![](images/arrayvisualizer_y.png) | ![](images/arrayvisualizer_xy.png)
 
 
-Array3D Visualizer
+Array 3D Visualizer
 -------------------
 
-When looking at the contents of 3D arrays in the Array Visualizer, it looks like this, but there are many options (contours, etc.) :
+The Array 3D Visualizer shows three arrays, X, Y, and Z, as a 3D chart. The arrays can be a grid
+(X has 'nx' values, Y has 'ny' values, and Z has 'nx * ny' values, z = f(x,y)) or scattered points
+(element 'i' of each array makes one point). The chart styles are scatter, line, surface, wireframe,
+surface + wireframe, and heat map. Contour lines can be drawn on the surface and/or on the floor of the chart.
+Drop lines, wall projections, and a color scale can be added. The chart can be rotated, panned, and zoomed
+with the mouse.
+
+The 'tests/hello3dplot' program has example data for surfaces and contours.
 
 ![](images/array3dvisualizer.png)
 

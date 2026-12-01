@@ -5,7 +5,8 @@
 #include "SeerGdbWidget.h"
 #include "SeerLogWidget.h"
 #include "SeerMemoryVisualizerWidget.h"
-#include "SeerArrayVisualizerWidget.h"
+#include "SeerArray2DVisualizerWidget.h"
+#include "SeerArray3DVisualizerWidget.h"
 #include "SeerMatrixVisualizerWidget.h"
 #include "SeerStructVisualizerWidget.h"
 #include "SeerVarVisualizerWidget.h"
@@ -3210,17 +3211,36 @@ void SeerGdbWidget::handleGdbArrayAddExpression (QString expression) {
         return;
     }
 
-    SeerArrayVisualizerWidget* w = new SeerArrayVisualizerWidget(0);
+    SeerArray2DVisualizerWidget* w = new SeerArray2DVisualizerWidget(0);
     w->show();
 
     // Connect things.
-    QObject::connect(_gdbMonitor,  &GdbMonitor::astrixTextOutput,                           w,    &SeerArrayVisualizerWidget::handleText);
-    QObject::connect(_gdbMonitor,  &GdbMonitor::caretTextOutput,                            w,    &SeerArrayVisualizerWidget::handleText);
-    QObject::connect(w,            &SeerArrayVisualizerWidget::evaluateVariableExpression,  this, &SeerGdbWidget::handleGdbDataEvaluateExpression);
-    QObject::connect(w,            &SeerArrayVisualizerWidget::evaluateMemoryExpression,    this, &SeerGdbWidget::handleGdbArrayEvaluateExpression);
+    QObject::connect(_gdbMonitor,  &GdbMonitor::astrixTextOutput,                           w,    &SeerArray2DVisualizerWidget::handleText);
+    QObject::connect(_gdbMonitor,  &GdbMonitor::caretTextOutput,                            w,    &SeerArray2DVisualizerWidget::handleText);
+    QObject::connect(w,            &SeerArray2DVisualizerWidget::evaluateVariableExpression,  this, &SeerGdbWidget::handleGdbDataEvaluateExpression);
+    QObject::connect(w,            &SeerArray2DVisualizerWidget::evaluateMemoryExpression,    this, &SeerGdbWidget::handleGdbArrayEvaluateExpression);
 
     // Tell the visualizer what variable to use.
     w->setAVariableName(expression);
+}
+
+void SeerGdbWidget::handleGdbArray3DAddExpression (QString expression) {
+
+    if (executableLaunchMode() == "") {
+        return;
+    }
+
+    SeerArray3DVisualizerWidget* w = new SeerArray3DVisualizerWidget(0);
+    w->show();
+
+    // Connect things.
+    QObject::connect(_gdbMonitor,  &GdbMonitor::astrixTextOutput,                             w,    &SeerArray3DVisualizerWidget::handleText);
+    QObject::connect(_gdbMonitor,  &GdbMonitor::caretTextOutput,                              w,    &SeerArray3DVisualizerWidget::handleText);
+    QObject::connect(w,            &SeerArray3DVisualizerWidget::evaluateVariableExpression,  this, &SeerGdbWidget::handleGdbDataEvaluateExpression);
+    QObject::connect(w,            &SeerArray3DVisualizerWidget::evaluateMemoryExpression,    this, &SeerGdbWidget::handleGdbArrayEvaluateExpression);
+
+    // Tell the visualizer what variable to use for the X axis.
+    w->setVariableName(SeerArray3DVisualizerWidget::XAxis, expression);
 }
 
 void SeerGdbWidget::handleGdbMatrixAddExpression (QString expression) {
@@ -3411,6 +3431,11 @@ void SeerGdbWidget::handleGdbMemoryVisualizer () {
 void SeerGdbWidget::handleGdbArrayVisualizer () {
 
     handleGdbArrayAddExpression("");
+}
+
+void SeerGdbWidget::handleGdbArray3DVisualizer () {
+
+    handleGdbArray3DAddExpression("");
 }
 
 void SeerGdbWidget::handleGdbMatrixVisualizer () {

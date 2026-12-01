@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>SeerArrayVisualizerWidgetForm</class>
- <widget class="QWidget" name="SeerArrayVisualizerWidgetForm">
+ <class>SeerArray2DVisualizerWidgetForm</class>
+ <widget class="QWidget" name="SeerArray2DVisualizerWidgetForm">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -493,7 +493,7 @@
          <item>
           <widget class="QToolButton" name="helpToolButton">
            <property name="toolTip">
-            <string>Help on Array Visualizer</string>
+            <string>Help on Array 2D Visualizer</string>
            </property>
            <property name="text">
             <string/>

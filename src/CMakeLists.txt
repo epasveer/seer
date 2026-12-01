@@ -62,6 +62,7 @@ set(HEADER_FILES
     QDetachTabWidget.h
     QZoomChartView.h
     QZoomChart.h
+    QChart3DWidget.h
     QClearLineEdit.h
     QIndexTreeWidget.h
     QStringPair.h
@@ -109,7 +110,9 @@ set(HEADER_FILES
     SeerMarixWidget.h
     SeerLogWidget.h
     SeerMainWindow.h
-    SeerArrayVisualizerWidget.h
+    SeerArray2DVisualizerWidget.h
+    SeerArray3DVisualizerWidget.h
+    SeerArray3DWidget.h
     SeerMatrixVisualizerWidget.h
     SeerMemoryVisualizerWidget.h
     SeerStructVisualizerWidget.h
@@ -187,6 +190,7 @@ set(SOURCE_FILES
     QDetachTabWidget.cpp
     QZoomChartView.cpp
     QZoomChart.cpp
+    QChart3DWidget.cpp
     QClearLineEdit.cpp
     QIndexTreeWidget.cpp
     QHistoryLineEdit.cpp
@@ -232,7 +236,9 @@ set(SOURCE_FILES
     SeerMatrixWidget.cpp
     SeerLogWidget.cpp
     SeerMainWindow.cpp
-    SeerArrayVisualizerWidget.cpp
+    SeerArray2DVisualizerWidget.cpp
+    SeerArray3DVisualizerWidget.cpp
+    SeerArray3DWidget.cpp
     SeerMatrixVisualizerWidget.cpp
     SeerMemoryVisualizerWidget.cpp
     SeerStructVisualizerWidget.cpp

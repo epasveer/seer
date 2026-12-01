@@ -1,12 +1,12 @@
-## Array Visualizer
+## Array 2D Visualizer
 
 ### Introduction
 
-The Array Visualizer shows the contents of one or two variables, that are arrays, in a graph/chart view. When providing two arrays, they can be treated as two independant arrays (assigning both to the Y axis) or one array can be the X points and the other array can be the Y points.
+The Array 2D Visualizer shows the contents of one or two variables, that are arrays, in a graph/chart view. When providing two arrays, they can be treated as two independant arrays (assigning both to the Y axis) or one array can be the X points and the other array can be the Y points.
 
 There are different views of the plot (line, spline, scatter) and the array values can be shown as points and/or labels.
 
-The Array Visualizer is made up of 3 main parts:
+The Array 2D Visualizer is made up of 3 main parts:
 
 * Input parameters
 * Values table
