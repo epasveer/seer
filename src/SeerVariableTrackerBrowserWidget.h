@@ -46,6 +46,7 @@ class SeerVariableTrackerBrowserWidget : public QWidget, protected Ui::SeerVaria
         void                addArrayVisualizer              (QString expression);
         void                addMatrixVisualizer             (QString expression);
         void                addStructVisualizer             (QString expression);
+        void                addDataDisplayVisualizer        (QString expression);
         void                raiseTab                        ();
 
     protected:

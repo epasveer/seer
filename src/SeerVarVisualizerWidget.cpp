@@ -521,6 +521,9 @@ void SeerVarVisualizerWidget::handleContextMenu (const QPoint& pos) {
     QAction* addVarVisualizerAction               = new QAction(QString("\"%1\"").arg(variable));
     QAction* addVarAsteriskVisualizerAction       = new QAction(QString("\"*%1\"").arg(variable));
     QAction* addVarAmpersandVisualizerAction      = new QAction(QString("\"&&%1\"").arg(variable));
+    QAction* addDataDisplayVisualizerAction          = new QAction(QString("\"%1\"").arg(variable));
+    QAction* addDataDisplayAsteriskVisualizerAction  = new QAction(QString("\"*%1\"").arg(variable));
+    QAction* addDataDisplayAmpersandVisualizerAction = new QAction(QString("\"&&%1\"").arg(variable));
 
     expandItemAction->setIcon(QIcon(":/seer/resources/RelaxLightIcons/list-add.svg"));
     collapseItemAction->setIcon(QIcon(":/seer/resources/RelaxLightIcons/list-remove.svg"));
@@ -570,6 +573,12 @@ void SeerVarVisualizerWidget::handleContextMenu (const QPoint& pos) {
     structVisualizerMenu.addAction(addVarAsteriskVisualizerAction);
     structVisualizerMenu.addAction(addVarAmpersandVisualizerAction);
     menu.addMenu(&structVisualizerMenu);
+
+    QMenu dataDisplayVisualizerMenu("Add variable to a DataDisplay Visualizer");
+    dataDisplayVisualizerMenu.addAction(addDataDisplayVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAsteriskVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAmpersandVisualizerAction);
+    menu.addMenu(&dataDisplayVisualizerMenu);
 
     // Launch the menu. Get the response.
     QAction* action = menu.exec(variableTreeWidget->viewport()->mapToGlobal(pos));
@@ -746,6 +755,45 @@ void SeerVarVisualizerWidget::handleContextMenu (const QPoint& pos) {
         // Emit the signals.
         if (variable != "") {
             emit addVarVisualizer(QString("&") + variable);
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayVisualizerAction) {
+
+        //qDebug() << "addDataDisplayVisualizer" << variable;
+
+        // Emit the signals.
+        if (variable != "") {
+            emit addDataDisplayVisualizer(variable);
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAsteriskVisualizerAction) {
+
+        //qDebug() << "addDataDisplayAsteriskVisualizer" << variable;
+
+        // Emit the signals.
+        if (variable != "") {
+            emit addDataDisplayVisualizer(QString("*") + variable);
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAmpersandVisualizerAction) {
+
+        //qDebug() << "addDataDisplayAmpersandVisualizer" << variable;
+
+        // Emit the signals.
+        if (variable != "") {
+            emit addDataDisplayVisualizer(QString("&") + variable);
         }
 
         return;

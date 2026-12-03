@@ -1321,6 +1321,7 @@ void SeerEditorWidgetAssemblyArea::showContextMenu (const QPoint& pos, const QPo
     QAction* addArrayAddressVisualizerAction;
     QAction* addMatrixAddressVisualizerAction;
     QAction* addStructAddressVisualizerAction;
+    QAction* addDataDisplayAddressVisualizerAction;
 
     // Enable/disable them depending if the breakpoint already exists.
     if (hasBreakpointAddress(address) == true) {
@@ -1357,6 +1358,7 @@ void SeerEditorWidgetAssemblyArea::showContextMenu (const QPoint& pos, const QPo
     addArrayAddressVisualizerAction  = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
     addMatrixAddressVisualizerAction = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
     addStructAddressVisualizerAction = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
+    addDataDisplayAddressVisualizerAction = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
 
     QMenu menu("Breakpoints", this);
     menu.setTitle("Breakpoints");
@@ -1382,17 +1384,23 @@ void SeerEditorWidgetAssemblyArea::showContextMenu (const QPoint& pos, const QPo
     structVisualizerMenu.addAction(addStructAddressVisualizerAction);
     menu.addMenu(&structVisualizerMenu);
 
+    QMenu dataDisplayVisualizerMenu("Add address to a DataDisplay Visualizer");
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAddressVisualizerAction);
+    menu.addMenu(&dataDisplayVisualizerMenu);
+
     // Enable/disable items based on something being selected or not.
     if (textCursor().selectedText() == "") {
         addMemoryAddressVisualizerAction->setEnabled(false);
         addArrayAddressVisualizerAction->setEnabled(false);
         addMatrixAddressVisualizerAction->setEnabled(false);
         addStructAddressVisualizerAction->setEnabled(false);
+        addDataDisplayAddressVisualizerAction->setEnabled(false);
     }else{
         addMemoryAddressVisualizerAction->setEnabled(true);
         addArrayAddressVisualizerAction->setEnabled(true);
         addMatrixAddressVisualizerAction->setEnabled(true);
         addStructAddressVisualizerAction->setEnabled(true);
+        addDataDisplayAddressVisualizerAction->setEnabled(true);
     }
 
     // Launch the menu. Get the response.
@@ -1496,6 +1504,17 @@ void SeerEditorWidgetAssemblyArea::showContextMenu (const QPoint& pos, const QPo
         // Emit the signals.
         if (textCursor().selectedText() != "") {
             emit addStructVisualizer(textCursor().selectedText());
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAddressVisualizerAction) {
+
+        // Emit the signals.
+        if (textCursor().selectedText() != "") {
+            emit addDataDisplayVisualizer(textCursor().selectedText());
         }
 
         return;

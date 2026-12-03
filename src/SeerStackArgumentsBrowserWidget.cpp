@@ -205,6 +205,9 @@ void SeerStackArgumentsBrowserWidget::handleContextMenu (const QPoint& pos) {
     QAction* addStructVisualizerAction;
     QAction* addStructAsteriskVisualizerAction;
     QAction* addStructAmpersandVisualizerAction;
+    QAction* addDataDisplayVisualizerAction;
+    QAction* addDataDisplayAsteriskVisualizerAction;
+    QAction* addDataDisplayAmpersandVisualizerAction;
 
     addVariableLoggerExpressionAction                   = new QAction(QString("%1").arg(item->text(1)));
     addVariableLoggerAsteriskExpressionAction           = new QAction(QString("*%1").arg(item->text(1)));
@@ -228,6 +231,9 @@ void SeerStackArgumentsBrowserWidget::handleContextMenu (const QPoint& pos) {
     addStructVisualizerAction                           = new QAction(QString("%1").arg(item->text(1)));
     addStructAsteriskVisualizerAction                   = new QAction(QString("*%1").arg(item->text(1)));
     addStructAmpersandVisualizerAction                  = new QAction(QString("&&%1").arg(item->text(1)));
+    addDataDisplayVisualizerAction                      = new QAction(QString("%1").arg(item->text(1)));
+    addDataDisplayAsteriskVisualizerAction              = new QAction(QString("*%1").arg(item->text(1)));
+    addDataDisplayAmpersandVisualizerAction             = new QAction(QString("&&%1").arg(item->text(1)));
 
     QMenu menu("Visualizers", this);
     menu.setTitle("Visualizers");
@@ -271,6 +277,12 @@ void SeerStackArgumentsBrowserWidget::handleContextMenu (const QPoint& pos) {
     structVisualizerMenu.addAction(addStructAsteriskVisualizerAction);
     structVisualizerMenu.addAction(addStructAmpersandVisualizerAction);
     menu.addMenu(&structVisualizerMenu);
+
+    QMenu dataDisplayVisualizerMenu("Add variable to a DataDisplay Visualizer");
+    dataDisplayVisualizerMenu.addAction(addDataDisplayVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAsteriskVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAmpersandVisualizerAction);
+    menu.addMenu(&dataDisplayVisualizerMenu);
 
     // Launch the menu. Get the response.
     QAction* action = menu.exec(argumentsTreeWidget->viewport()->mapToGlobal(pos));
@@ -522,6 +534,39 @@ void SeerStackArgumentsBrowserWidget::handleContextMenu (const QPoint& pos) {
         // Emit the signals.
         if (item->text(1) != "") {
             emit addStructVisualizer(QString("&") + item->text(1));
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayVisualizerAction) {
+
+        // Emit the signals.
+        if (item->text(1) != "") {
+            emit addDataDisplayVisualizer(item->text(1));
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAsteriskVisualizerAction) {
+
+        // Emit the signals.
+        if (item->text(1) != "") {
+            emit addDataDisplayVisualizer(QString("*") + item->text(1));
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAmpersandVisualizerAction) {
+
+        // Emit the signals.
+        if (item->text(1) != "") {
+            emit addDataDisplayVisualizer(QString("&") + item->text(1));
         }
 
         return;

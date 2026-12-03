@@ -1174,6 +1174,9 @@ void SeerEditorWidgetSourceArea::showContextMenu (const QPoint& pos, const QPoin
     QAction* addStructVisualizerAction;
     QAction* addStructAsteriskVisualizerAction;
     QAction* addStructAmpersandVisualizerAction;
+    QAction* addDataDisplayVisualizerAction;
+    QAction* addDataDisplayAsteriskVisualizerAction;
+    QAction* addDataDisplayAmpersandVisualizerAction;
 
     // Enable/disable them depending if the breakpoint already exists.
     if (hasBreakpointLine(lineno) == true) {
@@ -1240,6 +1243,9 @@ void SeerEditorWidgetSourceArea::showContextMenu (const QPoint& pos, const QPoin
     addStructVisualizerAction                           = new QAction(QString("%1").arg(textCursor().selectedText()));
     addStructAsteriskVisualizerAction                   = new QAction(QString("*%1").arg(textCursor().selectedText()));
     addStructAmpersandVisualizerAction                  = new QAction(QString("&&%1").arg(textCursor().selectedText()));
+    addDataDisplayVisualizerAction                      = new QAction(QString("%1").arg(textCursor().selectedText()));
+    addDataDisplayAsteriskVisualizerAction              = new QAction(QString("*%1").arg(textCursor().selectedText()));
+    addDataDisplayAmpersandVisualizerAction             = new QAction(QString("&&%1").arg(textCursor().selectedText()));
 
     QMenu menu("Breakpoints", this);
     menu.setTitle("Breakpoints");
@@ -1292,6 +1298,12 @@ void SeerEditorWidgetSourceArea::showContextMenu (const QPoint& pos, const QPoin
     structVisualizerMenu.addAction(addStructAmpersandVisualizerAction);
     menu.addMenu(&structVisualizerMenu);
 
+    QMenu dataDisplayVisualizerMenu("Add variable to a DataDisplay Visualizer");
+    dataDisplayVisualizerMenu.addAction(addDataDisplayVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAsteriskVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAmpersandVisualizerAction);
+    menu.addMenu(&dataDisplayVisualizerMenu);
+
     // Enable/disable items based on something being selected or not.
     if (textCursor().selectedText() == "") {
         addVariableLoggerExpressionAction->setEnabled(false);
@@ -1315,6 +1327,9 @@ void SeerEditorWidgetSourceArea::showContextMenu (const QPoint& pos, const QPoin
         addStructVisualizerAction->setEnabled(false);
         addStructAsteriskVisualizerAction->setEnabled(false);
         addStructAmpersandVisualizerAction->setEnabled(false);
+        addDataDisplayVisualizerAction->setEnabled(false);
+        addDataDisplayAsteriskVisualizerAction->setEnabled(false);
+        addDataDisplayAmpersandVisualizerAction->setEnabled(false);
     }else{
         addVariableLoggerExpressionAction->setEnabled(true);
         addVariableLoggerAsteriskExpressionAction->setEnabled(true);
@@ -1337,6 +1352,9 @@ void SeerEditorWidgetSourceArea::showContextMenu (const QPoint& pos, const QPoin
         addStructVisualizerAction->setEnabled(true);
         addStructAsteriskVisualizerAction->setEnabled(true);
         addStructAmpersandVisualizerAction->setEnabled(true);
+        addDataDisplayVisualizerAction->setEnabled(true);
+        addDataDisplayAsteriskVisualizerAction->setEnabled(true);
+        addDataDisplayAmpersandVisualizerAction->setEnabled(true);
     }
 
     // Launch the menu. Get the response.
@@ -1739,6 +1757,39 @@ void SeerEditorWidgetSourceArea::showContextMenu (const QPoint& pos, const QPoin
         // Emit the signals.
         if (textCursor().selectedText() != "") {
             emit addStructVisualizer(QString("&") + textCursor().selectedText());
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayVisualizerAction) {
+
+        // Emit the signals.
+        if (textCursor().selectedText() != "") {
+            emit addDataDisplayVisualizer(textCursor().selectedText());
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAsteriskVisualizerAction) {
+
+        // Emit the signals.
+        if (textCursor().selectedText() != "") {
+            emit addDataDisplayVisualizer(QString("*") + textCursor().selectedText());
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAmpersandVisualizerAction) {
+
+        // Emit the signals.
+        if (textCursor().selectedText() != "") {
+            emit addDataDisplayVisualizer(QString("&") + textCursor().selectedText());
         }
 
         return;

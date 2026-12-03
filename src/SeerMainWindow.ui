@@ -87,6 +87,7 @@
     <addaction name="actionViewBasicStructVisualizer"/>
     <addaction name="actionViewImageVisualizer"/>
     <addaction name="actionViewParallelStacksVisualizer"/>
+    <addaction name="actionViewDataDisplayVisualizer"/>
     <addaction name="actionViewAssembly"/>
     <addaction name="actionViewGdbMonitor"/>
     <addaction name="menuConsole"/>
@@ -830,6 +831,15 @@
    </property>
    <property name="text">
     <string>ParallelStacks Visualizer</string>
+   </property>
+  </action>
+  <action name="actionViewDataDisplayVisualizer">
+   <property name="icon">
+    <iconset resource="resource.qrc">
+     <normaloff>:/seer/resources/thenounproject/memory.svg</normaloff>:/seer/resources/thenounproject/memory.svg</iconset>
+   </property>
+   <property name="text">
+    <string>DataDisplay Visualizer</string>
    </property>
   </action>
   <action name="actionControlRunToLine">

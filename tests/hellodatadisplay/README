@@ -1,0 +1,77 @@
+Example data for the DataDisplay Visualizer: scalars, structs, arrays, and pointer-linked data
+structures.
+
+Build:
+
+    $ make
+
+Run:
+
+    $ seergdb --project project.seer
+
+or
+
+    $ seergdb --bl breakpoints.seer hellodatadisplay
+
+The program has nine sections. Each one builds some data and then calls 'stop()'.
+breakpoints.seer puts a breakpoint on each 'stop()' line (marked 'STOP n' in the source).
+At each stop, open a 'Visualizer -> DataDisplay' and display the expressions below. Leave 'Auto'
+checked so the displays refresh, and changed values are highlighted, at each stop.
+The source has the same notes next to each section.
+
+ 1. STOP 1-2    Scalars        i, u, l, f, d, c, b, color, str, buffer, empty
+
+                One-row displays. 'str' is a pointer (a link). 'buffer' and 'empty'
+                show runs of '\000' as <repeats N times>. At STOP 2, i, color, str,
+                and buffer change.
+
+ 2. STOP 3-4    Structs        rect, shape, cfg, people, grid, zeros
+
+                Nested structs, a union, bitfields, an array of structs, a 2D array,
+                and 'zeros', which shows as [1..98] = 0 <98x>. Click the triangles,
+                or use RMB -> 'Hide all details' / 'Show all details'.
+
+ 3. STOP 5-7    Linked list    head   (then prev, cur)
+
+                Double-click 'head', then each 'next', to see the whole list. Then
+                continue. The list is reversed one node per stop (STOP 6). Display
+                'prev' and 'cur' too, and double-click them. Their arrows go to the
+                node displays that already exist (same address).
+
+ 4. STOP 8-9    Ring           ring
+
+                A circular, doubly linked list. Follow 'next' four times; the last
+                arrow goes back to the first node's display. 'prev' arrows go to
+                displays that already exist. At STOP 9, 'ring' moves to the next node.
+
+ 5. STOP 10     Tree           root
+
+                A binary search tree. Follow 'left' and 'right', then press 'Layout'.
+
+ 6. STOP 11-12  Pointers       pp, self, mid, vp, fp, nothing, table, holder
+
+                pp -> *pp -> **pp. 'self' points to itself (drawn as a loop). 'mid'
+                points into an array. 'vp' is a void* (gdb won't dereference it).
+                'fp' (function pointer) and 'nothing' (null) aren't links. 'table'
+                is an array of pointers. At STOP 12, mid and *pp move.
+
+ 7. STOP 13-14  C++            circle, base, ref, text, numbers, ages, owned, shapes
+
+                A base class part ('<Shape2D>') and a vtable pointer. std::string,
+                std::vector, std::map, and std::unique_ptr, through gdb's pretty
+                printers. The elements of 'shapes' and the 'get()' row of 'owned' can
+                be followed. 'ref' is a reference, printed by gdb as '@0x...', so it's
+                not a link.
+
+ 8. STOP 15-17  Scope          counter   (display it at STOP 15)
+
+                'counter' goes out of scope at STOP 16 (the display shows gdb's
+                error), and comes back at STOP 17.
+
+ 9. STOP 16     Aliases        box, inner
+
+                Double-click 'inner'. '*inner' has the same address as 'box', so the
+                arrow goes to the 'box' display instead of making a copy.
+
+                Known limitation: 'box.first' also has the same address as 'box'. If
+                it's displayed too, the arrow may go to it instead.

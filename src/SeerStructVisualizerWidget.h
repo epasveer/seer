@@ -24,6 +24,7 @@ class SeerStructVisualizerWidget : public QWidget, protected Ui::SeerStructVisua
         void                addArrayVisualizer                  (QString expression);
         void                addMatrixVisualizer                 (QString expression);
         void                addStructVisualizer                 (QString expression);
+        void                addDataDisplayVisualizer            (QString expression);
 
     public slots:
         void                handleText                          (const QString& text);

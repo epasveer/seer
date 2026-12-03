@@ -122,6 +122,7 @@ class SeerEditorWidgetAssemblyArea : public SeerPlainTextEdit {
         void                                        addArrayVisualizer                  (QString expression);
         void                                        addMatrixVisualizer                 (QString expression);
         void                                        addStructVisualizer                 (QString expression);
+        void                                        addDataDisplayVisualizer            (QString expression);
         void                                        requestAssembly                     (QString address);
         void                                        requestSourceAndAssembly            (QString address);
         void                                        showSearchBar                       (bool flag);

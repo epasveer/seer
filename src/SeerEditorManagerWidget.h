@@ -104,6 +104,7 @@ class SeerEditorManagerWidget : public QWidget, protected Ui::SeerEditorManagerW
         void                                            handleAddArrayVisualizer            (QString expression);
         void                                            handleAddMatrixVisualizer           (QString expression);
         void                                            handleAddStructVisualizer           (QString expression);
+        void                                            handleAddDataDisplayVisualizer      (QString expression);
         void                                            handleRequestAssembly               (QString address);
         void                                            handleRequestSourceAndAssembly      (QString address);
         void                                            handleAssemblyConfigChanged         ();
@@ -143,6 +144,7 @@ class SeerEditorManagerWidget : public QWidget, protected Ui::SeerEditorManagerW
         void                                            addArrayVisualizer                  (QString expression);
         void                                            addMatrixVisualizer                 (QString expression);
         void                                            addStructVisualizer                 (QString expression);
+        void                                            addDataDisplayVisualizer            (QString expression);
         void                                            requestAssembly                     (QString address);
         void                                            requestSourceAndAssembly            (QString address);
         void                                            showMessage                         (QString message, int time);

@@ -17,11 +17,14 @@
 #include "SeerCheckpointsBrowserWidget.h"
 #include "GdbMonitor.h"
 #include <QtCore/QMap>
+#include <QtCore/QPointer>
 #include <QtCore/QProcess>
 #include <QtCore/QVector>
 #include <QtWidgets/QWidget>
 
 #include "ui_SeerGdbWidget.h"
+
+class SeerDataDisplayVisualizerWidget;
 
 class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
 
@@ -361,6 +364,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbStructAddExpression                (QString expression);
         void                                handleGdbVarAddExpression                   (QString expression);
         void                                handleGdbImageAddExpression                 (QString expression);
+        void                                handleGdbDataDisplayAddExpression                   (QString expression);
         void                                handleGdbMemoryEvaluateExpression           (int expressionid, QString address, int count);
         void                                handleGdbMemoryEvaluateExpression           (int expressionid, QString address, int offset, int count);
         void                                handleGdbAsmEvaluateExpression              (int expressionid, QString address, int count, int mode);
@@ -376,6 +380,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbVarVisualizer                      ();
         void                                handleGdbImageVisualizer                    ();
         void                                handleGdbParallelStacksVisualizer           ();
+        void                                handleGdbDataDisplayVisualizer                      ();
         void                                handleGdbMonitor                            ();
         void                                handleSplitterMoved                         (int pos, int index);
         void                                handleGdbAssemblyDisassemblyFlavor          ();
@@ -471,6 +476,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         bool                                _newExecutableFlag;
 
         GdbMonitor*                         _gdbMonitor;
+        QPointer<SeerDataDisplayVisualizerWidget> _dataDisplayVisualizer; // The one DataDisplay window, like DDD's Data Window.
         QProcess*                           _gdbProcess;
 
         QVector<int>                        _dataExpressionId;
