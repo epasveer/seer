@@ -78,7 +78,16 @@ class SeerDataDisplayItem : public QGraphicsObject {
         const QString&      expression              () const;
         const QString&      address                 () const;
         void                setAddress              (const QString& address);
+        const QString&      dataType                () const;
+        void                setDataType             (const QString& type);
+        const QString&      scope                   () const;
+        void                setScope                (const QString& scope);
         bool                hasResult               () const;
+        bool                hasError                () const;
+        bool                isOutOfScope            () const;
+        void                setOutOfScope           (bool outOfScope);
+        bool                isDisplayDisabled       () const;
+        void                setDisplayDisabled      (bool disabled);
 
         void                setValue                (const QString& valueText);
         void                setError                (const QString& message);
@@ -87,6 +96,7 @@ class SeerDataDisplayItem : public QGraphicsObject {
         int                 rowCount                () const;
         const Row&          row                     (int index) const;
         int                 rowIndexForPath         (const QString& path) const;
+        bool                pointerForPath          (const QString& path, QString* address) const;
         QPointF             rowAnchor               (const QString& path, bool rightSide) const;
         QPointF             titleAnchor             (bool rightSide) const;
         qreal               titleHeight             () const;
@@ -110,6 +120,7 @@ class SeerDataDisplayItem : public QGraphicsObject {
         void                hoverMoveEvent          (QGraphicsSceneHoverEvent* event) override;
 
     private:
+        bool                showsRows               () const;
         void                rebuildRows             ();
         void                addRows                 (const SeerDataDisplayValue& value, int depth);
         void                collectLeaves           (const SeerDataDisplayValue& value, QHash<QString,QString>& leaves) const;
@@ -119,8 +130,13 @@ class SeerDataDisplayItem : public QGraphicsObject {
         int                         _number;
         QString                     _expression;
         QString                     _address;
+        QString                     _type;
+        QString                     _scope;             // Function whose locals the expression uses. "" for globals.
         QString                     _error;
         bool                        _hasResult;
+        bool                        _outOfScope;
+        bool                        _disabled;          // DDD's disabled display. Shows "(disabled)" and isn't refreshed.
+        bool                        _hadValue;          // Has had a valid value. _previousLeaves holds the last one.
         SeerDataDisplayValue                _root;
         QHash<QString,QString>      _previousLeaves;
         QSet<QString>               _changed;
@@ -147,6 +163,8 @@ class SeerDataDisplayEdgeItem : public QGraphicsItem {
         SeerDataDisplayItem* from                    () const;
         SeerDataDisplayItem* to                      () const;
         const QString&      fromPath                () const;
+        const QString&      dataType                () const;
+        void                setDataType             (const QString& type);
         void                detach                  ();
         void                adjust                  ();
 
@@ -157,6 +175,7 @@ class SeerDataDisplayEdgeItem : public QGraphicsItem {
         SeerDataDisplayItem*         _from;
         SeerDataDisplayItem*         _to;
         QString                     _fromPath;
+        QString                     _type;          // Type of what the pointer points to, for alias arrows.
         QPainterPath                _path;
         QPolygonF                   _arrow;
 };
@@ -173,14 +192,21 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
        ~SeerDataDisplayGraphicsView ();
 
         SeerDataDisplayItem*         createDisplay           (const QString& expression, SeerDataDisplayItem* from, const QString& fromPath);
-        SeerDataDisplayEdgeItem*            addEdge                 (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* to);
+        SeerDataDisplayEdgeItem*            addEdge                 (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* to, const QString& type = QString());
+        void                        removeEdge              (SeerDataDisplayEdgeItem* edge);
+        void                        updateEdges             ();
         void                        placeDisplay            (SeerDataDisplayItem* display, SeerDataDisplayItem* from, const QString& fromPath);
         void                        removeDisplay           (SeerDataDisplayItem* display);
         void                        removeSelectedDisplays  ();
         void                        removeAllDisplays       ();
+        void                        setSelectedDisabled     (bool disabled);
+        void                        setDisplaysDisabled     (const QList<SeerDataDisplayItem*>& displays, bool disabled);
+        void                        removeDisplays          (const QList<SeerDataDisplayItem*>& displays);
+        void                        notifyDisplaysChanged   ();
         QList<SeerDataDisplayItem*>  displays                () const;
-        SeerDataDisplayItem*         findDisplayByAddress    (const QString& address) const;
-        SeerDataDisplayItem*         findDisplayByExpression (const QString& expression) const;
+        QList<SeerDataDisplayItem*>  visibleDisplays         () const;
+        SeerDataDisplayItem*         findDisplayByAddress    (const QString& address, const QString& type = QString()) const;
+        SeerDataDisplayItem*         findDisplayByExpression (const QString& expression, const QString& scope = QString()) const;
 
     public slots:
         void                        layoutGraph             ();
@@ -194,6 +220,9 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
         void                        dereferenceRequested    (SeerDataDisplayItem* display, QString path, QString address);
         void                        displayRequested        (QString expression);
         void                        refreshRequested        ();
+        void                        displaysEnabled         (QList<SeerDataDisplayItem*> displays);
+        void                        displaysChanged         ();
+        void                        editDisplaysRequested   ();
 
     protected:
         void                        mouseDoubleClickEvent   (QMouseEvent* event) override;
@@ -205,6 +234,7 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
     private:
         SeerDataDisplayItem*         displayAt               (const QPoint& viewPos, int* rowIndex) const;
         QList<SeerDataDisplayItem*>  childrenOf              (SeerDataDisplayItem* display) const;
+        QRectF                      visibleBoundingRect     () const;
         qreal                       layoutNode              (SeerDataDisplayItem* display, qreal x, qreal y, QSet<SeerDataDisplayItem*>& visited, qreal& right);
 
         QGraphicsScene*             _scene;

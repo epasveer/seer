@@ -128,7 +128,7 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     // Set up Visualizer menu.
     QMenu* menuVisualizer = new QMenu(this);
     QAction* visualizerMemoryAction          = menuVisualizer->addAction("Memory");
-    menuVisualizer->addSeparator();
+    QAction* visualizerDataDisplayAction     = menuVisualizer->addAction("DataDisplay");
     QAction* visualizerArrayAction           = menuVisualizer->addAction("Array 2D");
     QAction* visualizerArray3DAction         = menuVisualizer->addAction("Array 3D");
     QAction* visualizerMatrixAction          = menuVisualizer->addAction("Matrix");
@@ -136,7 +136,6 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QAction* visualizerStructAction          = menuVisualizer->addAction("BasicStruct");
     QAction* visualizerImageAction           = menuVisualizer->addAction("Image");
     QAction* visualizerParallelStacksAction  = menuVisualizer->addAction("ParallelStacks");
-    QAction* visualizerDataDisplayAction             = menuVisualizer->addAction("DataDisplay");
     QAction* visualizerGdbMonitorAction      = menuVisualizer->addAction("GDB Monitor");
 
     actionVisualizers->setMenu(menuVisualizer);
@@ -173,7 +172,7 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QObject::connect(actionViewBasicStructVisualizer,       &QAction::triggered,                            this,                           &SeerMainWindow::handleViewStructVisualizer);
     QObject::connect(actionViewImageVisualizer,             &QAction::triggered,                            this,                           &SeerMainWindow::handleViewImageVisualizer);
     QObject::connect(actionViewParallelStacksVisualizer,    &QAction::triggered,                            this,                           &SeerMainWindow::handleViewParallelStacksVisualizer);
-    QObject::connect(actionViewDataDisplayVisualizer,               &QAction::triggered,                            this,                           &SeerMainWindow::handleViewDataDisplayVisualizer);
+    QObject::connect(actionViewDataDisplayVisualizer,       &QAction::triggered,                            this,                           &SeerMainWindow::handleViewDataDisplayVisualizer);
     QObject::connect(actionViewGdbMonitor,                  &QAction::triggered,                            this,                           &SeerMainWindow::handleViewGdbMonitor);
     QObject::connect(actionViewAssembly,                    &QAction::triggered,                            this,                           &SeerMainWindow::handleViewAssembly);
     QObject::connect(actionConsoleAttached,                 &QAction::triggered,                            this,                           &SeerMainWindow::handleViewConsoleAttached);
@@ -236,7 +235,7 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QObject::connect(visualizerStructAction,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStructVisualizer);
     QObject::connect(visualizerImageAction,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbImageVisualizer);
     QObject::connect(visualizerParallelStacksAction,        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbParallelStacksVisualizer);
-    QObject::connect(visualizerDataDisplayAction,                   &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbDataDisplayVisualizer);
+    QObject::connect(visualizerDataDisplayAction,           &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbDataDisplayVisualizer);
     QObject::connect(visualizerGdbMonitorAction,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMonitor);
 
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  runStatus,                      &SeerRunStatusIndicator::handleText);

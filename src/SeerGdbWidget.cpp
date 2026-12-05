@@ -2189,6 +2189,15 @@ void SeerGdbWidget::handleGdbStackListLocals () {
     handleGdbCommand("-stack-list-variables --all-values");
 }
 
+void SeerGdbWidget::handleGdbStackListVariableNames (int expressionid) {
+
+    if (executableLaunchMode() == "") {
+        return;
+    }
+
+    handleGdbCommand(QString::number(expressionid) + "-stack-list-variables --no-values");
+}
+
 void SeerGdbWidget::handleGdbStackListArguments () {
 
     if (executableLaunchMode() == "") {
@@ -3310,6 +3319,10 @@ void SeerGdbWidget::handleGdbDataDisplayAddExpression (QString expression) {
         QObject::connect(_gdbMonitor,  &GdbMonitor::astrixTextOutput,                            w,    &SeerDataDisplayVisualizerWidget::handleText);
         QObject::connect(_gdbMonitor,  &GdbMonitor::caretTextOutput,                             w,    &SeerDataDisplayVisualizerWidget::handleText);
         QObject::connect(w,            &SeerDataDisplayVisualizerWidget::evaluateVariableExpression,     this, &SeerGdbWidget::handleGdbDataEvaluateExpression);
+        QObject::connect(w,            &SeerDataDisplayVisualizerWidget::varObjCreate,                   this, &SeerGdbWidget::handleGdbVarObjCreate);
+        QObject::connect(w,            &SeerDataDisplayVisualizerWidget::varObjDelete,                   this, &SeerGdbWidget::handleGdbVarObjDelete);
+        QObject::connect(w,            &SeerDataDisplayVisualizerWidget::listStackVariableNames,         this, &SeerGdbWidget::handleGdbStackListVariableNames);
+        QObject::connect(this,         &SeerGdbWidget::sessionTerminated,                                w,    &SeerDataDisplayVisualizerWidget::handleSessionTerminated);
     }
 
     // Bring it to the front, even if it was minimized.

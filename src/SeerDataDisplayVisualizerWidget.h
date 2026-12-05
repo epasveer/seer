@@ -5,6 +5,7 @@
 #pragma once
 
 #include "SeerDataDisplayGraphicsView.h"
+#include "SeerDataDisplayEditorDialog.h"
 #include <QtWidgets/QWidget>
 #include <QtCore/QPointer>
 #include <QtCore/QHash>
@@ -30,9 +31,13 @@ class SeerDataDisplayVisualizerWidget : public QWidget, protected Ui::SeerDataDi
 
     signals:
         void                evaluateVariableExpression          (int expressionid, QString expression);
+        void                varObjCreate                        (int expressionid, QString expression);
+        void                varObjDelete                        (int expressionid, QString objname);
+        void                listStackVariableNames              (int expressionid);
 
     public slots:
         void                handleText                          (const QString& text);
+        void                handleSessionTerminated             ();
 
     protected slots:
         void                handleExpressionLineEdit            (QString expression);
@@ -40,27 +45,46 @@ class SeerDataDisplayVisualizerWidget : public QWidget, protected Ui::SeerDataDi
         void                handleUndisplayAllButton            ();
         void                handleRefreshButton                 ();
         void                handleLayoutButton                  ();
+        void                handleDisplaysButton                ();
         void                handleHelpButton                    ();
         void                handleDereference                   (SeerDataDisplayItem* display, QString path, QString address);
         void                handleDisplayRequested              (QString expression);
+        void                handleDisplaysEnabled               (QList<SeerDataDisplayItem*> displays);
         void                handleThemeChanged                  ();
 
     protected:
         void                addDisplay                          (const QString& expression, SeerDataDisplayItem* from, const QString& fromPath, const QString& address);
         void                evaluate                            (SeerDataDisplayItem* display, bool place, SeerDataDisplayItem* from, const QString& fromPath);
+        void                aliasFound                          (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* existing, const QString& type);
+        void                requestDone                         ();
+        bool                inOtherScope                        (const SeerDataDisplayItem* display) const;
         void                writeSettings                       ();
         void                readSettings                        ();
         void                resizeEvent                         (QResizeEvent* event);
 
     private:
+        enum RequestKind {
+            Value,                                              // Evaluating "expression".
+            Address,                                            // Evaluating "&(expression)".
+            Type,                                               // A varobj for the display's type.
+            Dereference,                                        // A varobj for "*pointer"'s type, before picking an existing display.
+            Scope,                                              // Evaluating "$pc", for the function the display is created in.
+            Locals,                                             // Listing the frame's locals, to see if the display uses any.
+            CurrentScope                                        // Evaluating "$pc", for the function we're stopped in.
+        };
+
         struct Request {
+            RequestKind                     kind      = Value;
             QPointer<SeerDataDisplayItem>    display;
-            bool                            isAddress = false;  // Evaluating "&(expression)".
             bool                            place     = false;  // Place the display once its size is known.
             QPointer<SeerDataDisplayItem>    from;
             QString                         fromPath;
+            QString                         expression;         // Dereference: the "*pointer" expression.
+            QString                         address;            // Dereference: the pointer's value.
         };
 
-        QHash<int,Request>  _requests;
+        QHash<int,Request>                      _requests;
+        QPointer<SeerDataDisplayEditorDialog>   _editor;
+        QString                                 _currentFunction;   // The function we're stopped in.
 };
 

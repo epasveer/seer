@@ -395,6 +395,9 @@ SeerDataDisplayItem::SeerDataDisplayItem (int number, const QString& expression,
     _number      = number;
     _expression  = expression.trimmed();
     _hasResult   = false;
+    _outOfScope  = false;
+    _hadValue    = false;
+    _disabled    = false;
     _width       = 0;
     _height      = 0;
     _titleHeight = 0;
@@ -444,8 +447,72 @@ void SeerDataDisplayItem::setAddress (const QString& address) {
     _address = a;
 }
 
+const QString& SeerDataDisplayItem::dataType () const {
+    return _type;
+}
+
+void SeerDataDisplayItem::setDataType (const QString& type) {
+    _type = type;
+}
+
+const QString& SeerDataDisplayItem::scope () const {
+    return _scope;
+}
+
+void SeerDataDisplayItem::setScope (const QString& scope) {
+    _scope = scope;
+}
+
 bool SeerDataDisplayItem::hasResult () const {
     return _hasResult;
+}
+
+bool SeerDataDisplayItem::hasError () const {
+    return _error != "";
+}
+
+bool SeerDataDisplayItem::isOutOfScope () const {
+    return _outOfScope;
+}
+
+bool SeerDataDisplayItem::isDisplayDisabled () const {
+    return _disabled;
+}
+
+// A disabled display shows just "(disabled)" and isn't refreshed. Its value is
+// kept, and shown again when it's enabled. Its arrows stay, from the title.
+void SeerDataDisplayItem::setDisplayDisabled (bool disabled) {
+
+    if (_disabled == disabled) {
+        return;
+    }
+
+    _disabled = disabled;
+
+    // Highlights from before it was disabled are out of date.
+    _changed.clear();
+
+    rebuildRows();
+}
+
+// Are the rows the value's rows? Not for an error, a pending value, or a disabled display.
+bool SeerDataDisplayItem::showsRows () const {
+    return _disabled == false && _error == "" && _hasResult;
+}
+
+// Hide the display while its variable is out of scope, like DDD. It's still
+// refreshed, and shown again when its value is valid. Its arrows hide with it.
+void SeerDataDisplayItem::setOutOfScope (bool outOfScope) {
+
+    _outOfScope = outOfScope;
+
+    if (outOfScope) {
+        setSelected(false);
+    }
+
+    setVisible(outOfScope == false);
+
+    adjustEdges();
 }
 
 void SeerDataDisplayItem::setValue (const QString& valueText) {
@@ -458,10 +525,11 @@ void SeerDataDisplayItem::setValue (const QString& valueText) {
     QHash<QString,QString> leaves;
     collectLeaves(root, leaves);
 
-    // Highlight values that changed since the last refresh.
+    // Highlight values that changed since the last valid value. That may be from
+    // before an error, such as when the display comes back into scope.
     _changed.clear();
 
-    if (_hasResult && _error == "") {
+    if (_hadValue) {
         for (auto i = leaves.constBegin(); i != leaves.constEnd(); ++i) {
             auto p = _previousLeaves.constFind(i.key());
             if (p == _previousLeaves.constEnd() || p.value() != i.value()) {
@@ -474,6 +542,7 @@ void SeerDataDisplayItem::setValue (const QString& valueText) {
     _root           = root;
     _error          = "";
     _hasResult      = true;
+    _hadValue       = true;
 
     rebuildRows();
 }
@@ -484,8 +553,8 @@ void SeerDataDisplayItem::setError (const QString& message) {
     _hasResult = true;
     _root      = SeerDataDisplayValue();
 
+    // Keep the last valid values, to compare with when the value is valid again.
     _changed.clear();
-    _previousLeaves.clear();
 
     rebuildRows();
 }
@@ -508,7 +577,12 @@ void SeerDataDisplayItem::rebuildRows () {
 
     _rows.clear();
 
-    if (_error != "") {
+    if (_disabled) {
+        Row r;
+        r.value = "(disabled)";
+        _rows.append(r);
+
+    }else if (_error != "") {
         Row r;
         r.value = _error;
         _rows.append(r);
@@ -633,8 +707,8 @@ int SeerDataDisplayItem::rowAt (const QPointF& localPos) const {
         return -1;
     }
 
-    // Error and pending rows aren't real rows.
-    if (_error != "" || _hasResult == false) {
+    // Error, pending, and disabled rows aren't real rows.
+    if (showsRows() == false) {
         return -1;
     }
 
@@ -643,7 +717,7 @@ int SeerDataDisplayItem::rowAt (const QPointF& localPos) const {
 
 int SeerDataDisplayItem::rowIndexForPath (const QString& path) const {
 
-    if (_error != "" || _hasResult == false) {
+    if (showsRows() == false) {
         return -1;
     }
 
@@ -654,6 +728,38 @@ int SeerDataDisplayItem::rowIndexForPath (const QString& path) const {
     }
 
     return -1;
+}
+
+// Finds the leaf value at 'path', even inside a collapsed aggregate.
+// Returns false if there's no such leaf. 'address' is "" if the leaf isn't a non-null pointer.
+static bool findPointer (const SeerDataDisplayValue& value, const QString& path, QString* address) {
+
+    if (value.aggregate == false) {
+        if (value.path == path) {
+            *address = pointerAddress(value.value);
+            return true;
+        }
+        return false;
+    }
+
+    for (const auto& child : value.children) {
+        if (findPointer(child, path, address)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool SeerDataDisplayItem::pointerForPath (const QString& path, QString* address) const {
+
+    address->clear();
+
+    if (_error != "" || _hasResult == false) {
+        return false;
+    }
+
+    return findPointer(_root, path, address);
 }
 
 qreal SeerDataDisplayItem::titleHeight () const {
@@ -669,7 +775,7 @@ QPointF SeerDataDisplayItem::rowAnchor (const QString& path, bool rightSide) con
     int index = rowIndexForPath(path);
 
     // The row may be hidden inside a collapsed aggregate. Use the closest visible ancestor.
-    if (index < 0 && _error == "" && _hasResult) {
+    if (index < 0 && showsRows()) {
 
         int bestLength = -1;
 
@@ -800,8 +906,8 @@ void SeerDataDisplayItem::paint (QPainter* painter, const QStyleOptionGraphicsIt
 
         painter->setFont(font);
 
-        // Error/pending text.
-        if (_error != "" || _hasResult == false) {
+        // Error/pending/disabled text.
+        if (showsRows() == false) {
             QFont ifont = font;
             ifont.setItalic(true);
             painter->setFont(ifont);
@@ -900,7 +1006,9 @@ void SeerDataDisplayItem::hoverMoveEvent (QGraphicsSceneHoverEvent* event) {
 
     if (index < 0) {
         QString tip = QString("%1: %2").arg(_number).arg(_expression);
-        if (_error != "") {
+        if (_disabled) {
+            tip += "\n(disabled)";
+        }else if (_error != "") {
             tip += "\n" + _error;
         }
         setToolTip(tip);
@@ -964,6 +1072,14 @@ const QString& SeerDataDisplayEdgeItem::fromPath () const {
     return _fromPath;
 }
 
+const QString& SeerDataDisplayEdgeItem::dataType () const {
+    return _type;
+}
+
+void SeerDataDisplayEdgeItem::setDataType (const QString& type) {
+    _type = type;
+}
+
 void SeerDataDisplayEdgeItem::detach () {
 
     if (_from) {
@@ -978,11 +1094,35 @@ void SeerDataDisplayEdgeItem::detach () {
     _to   = nullptr;
 }
 
+// Where the line from 'inside' (in 'rect') towards 'outside' crosses the rect's border.
+static QPointF borderPoint (const QRectF& rect, const QPointF& inside, const QPointF& outside) {
+
+    QPointF d = outside - inside;
+    qreal   t = 1.0;
+
+    if (d.x() > 0) {
+        t = qMin(t, (rect.right()  - inside.x()) / d.x());
+    }else if (d.x() < 0) {
+        t = qMin(t, (rect.left()   - inside.x()) / d.x());
+    }
+
+    if (d.y() > 0) {
+        t = qMin(t, (rect.bottom() - inside.y()) / d.y());
+    }else if (d.y() < 0) {
+        t = qMin(t, (rect.top()    - inside.y()) / d.y());
+    }
+
+    return inside + d * qMax(0.0, t);
+}
+
 void SeerDataDisplayEdgeItem::adjust () {
 
     if (_from == nullptr || _to == nullptr) {
         return;
     }
+
+    // Hidden while either end is out of scope.
+    setVisible(_from->isVisible() && _to->isVisible());
 
     prepareGeometryChange();
 
@@ -1005,23 +1145,22 @@ void SeerDataDisplayEdgeItem::adjust () {
 
     }else{
 
+        // Like DDD, a straight line between the two boxes, cut off where it crosses each
+        // box's border, so it can leave and arrive on any of the four sides. It starts from
+        // the pointer row's height, so an arrow to a box beside it leaves next to its row.
         QRectF fr = _from->sceneBoundingRect();
         QRectF tr = _to->sceneBoundingRect();
 
-        bool rightSide = tr.center().x() >= fr.center().x();
+        QPointF from(fr.center().x(), _from->rowAnchor(_fromPath, true).y());
+        QPointF to = tr.center();
 
-        start = _from->rowAnchor(_fromPath, rightSide);
+        start = borderPoint(fr, from, to);
+        end   = borderPoint(tr, to, from);
 
-        qreal titleY = tr.top() + _to->titleHeight() / 2;
-
-        if (start.x() <= tr.left()) {
-            end = QPointF(tr.left(), titleY);
-        }else if (start.x() >= tr.right()) {
-            end = QPointF(tr.right(), titleY);
-        }else if (start.y() < tr.top()) {
-            end = QPointF(tr.center().x(), tr.top());
-        }else{
-            end = QPointF(tr.center().x(), tr.bottom());
+        // Overlapping boxes. Just join the centers.
+        if (fr.intersects(tr)) {
+            start = from;
+            end   = to;
         }
 
         towards = start;
@@ -1107,25 +1246,91 @@ QList<SeerDataDisplayItem*> SeerDataDisplayGraphicsView::displays () const {
     return list;
 }
 
-SeerDataDisplayItem* SeerDataDisplayGraphicsView::findDisplayByAddress (const QString& address) const {
+QList<SeerDataDisplayItem*> SeerDataDisplayGraphicsView::visibleDisplays () const {
+
+    QList<SeerDataDisplayItem*> list;
+
+    for (auto* d : displays()) {
+        if (d->isOutOfScope() == false) {
+            list.append(d);
+        }
+    }
+
+    return list;
+}
+
+// Bounds of what's shown. Out of scope displays and their arrows are left out.
+QRectF SeerDataDisplayGraphicsView::visibleBoundingRect () const {
+
+    QRectF rect;
+
+    for (auto* item : _scene->items()) {
+        if (item->isVisible()) {
+            rect |= item->sceneBoundingRect();
+        }
+    }
+
+    return rect;
+}
+
+// Type text in a form that compares well. "const struct Node *" -> "Node*".
+static QString normalizeType (const QString& type) {
+
+    static const QRegularExpression qualifiers("\\b(?:const|volatile|struct|class|union|enum)\\b");
+    static const QRegularExpression spaces("\\s*([*&()\\[\\],<>])\\s*");
+
+    QString t = type;
+
+    t.remove(qualifiers);
+    t = t.simplified();
+    t.replace(spaces, "\\1");
+
+    return t;
+}
+
+//
+// The display showing the data at 'address'. If 'type' is given, the display's type must
+// match too. A struct and its first member share an address, and the type tells them apart.
+// A display whose type isn't known yet matches on the address alone.
+//
+SeerDataDisplayItem* SeerDataDisplayGraphicsView::findDisplayByAddress (const QString& address, const QString& type) const {
 
     if (address == "") {
         return nullptr;
     }
 
+    QString wanted = normalizeType(type);
+
     for (auto* d : displays()) {
-        if (d->address().compare(address, Qt::CaseInsensitive) == 0) {
-            return d;
+
+        if (d->isOutOfScope() || d->isDisplayDisabled() || d->address().compare(address, Qt::CaseInsensitive) != 0) {
+            continue;
         }
+
+        if (wanted != "" && d->dataType() != "" && normalizeType(d->dataType()) != wanted) {
+            continue;
+        }
+
+        return d;
     }
 
     return nullptr;
 }
 
-SeerDataDisplayItem* SeerDataDisplayGraphicsView::findDisplayByExpression (const QString& expression) const {
+//
+// The display of 'expression'. A display that uses a function's locals only matches
+// in that function, so the same expression in another function is a different display.
+// With no 'scope' given, any display of the expression matches.
+//
+SeerDataDisplayItem* SeerDataDisplayGraphicsView::findDisplayByExpression (const QString& expression, const QString& scope) const {
 
     for (auto* d : displays()) {
-        if (d->expression() == expression.trimmed()) {
+
+        if (d->expression() != expression.trimmed()) {
+            continue;
+        }
+
+        if (scope == "" || d->scope() == "" || d->scope() == scope) {
             return d;
         }
     }
@@ -1145,10 +1350,12 @@ SeerDataDisplayItem* SeerDataDisplayGraphicsView::createDisplay (const QString& 
         addEdge(from, fromPath, display);
     }
 
+    emit displaysChanged();
+
     return display;
 }
 
-SeerDataDisplayEdgeItem* SeerDataDisplayGraphicsView::addEdge (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* to) {
+SeerDataDisplayEdgeItem* SeerDataDisplayGraphicsView::addEdge (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* to, const QString& type) {
 
     // Don't add the same arrow twice.
     for (auto* edge : from->edges()) {
@@ -1159,11 +1366,87 @@ SeerDataDisplayEdgeItem* SeerDataDisplayGraphicsView::addEdge (SeerDataDisplayIt
 
     SeerDataDisplayEdgeItem* edge = new SeerDataDisplayEdgeItem(from, fromPath, to);
 
+    edge->setDataType(type);
+
     _scene->addItem(edge);
 
     edge->adjust();
 
     return edge;
+}
+
+void SeerDataDisplayGraphicsView::removeEdge (SeerDataDisplayEdgeItem* edge) {
+
+    if (edge == nullptr) {
+        return;
+    }
+
+    edge->detach();
+    _scene->removeItem(edge);
+    delete edge;
+}
+
+//
+// Make the arrows match the current pointer values.
+//
+// An arrow to the pointer's own dependent display ("*path") always stays. That display
+// re-evaluates its expression, so it follows the pointer by itself. Any other arrow goes
+// to a display that was picked by address. If the pointer now holds a different address,
+// the arrow moves to the display at that address, or is removed if none is displayed.
+// A null pointer, or a pointer row that no longer exists, also removes it.
+//
+void SeerDataDisplayGraphicsView::updateEdges () {
+
+    for (auto* display : displays()) {
+
+        const QList<SeerDataDisplayEdgeItem*> edges = display->edges();
+
+        for (auto* edge : edges) {
+
+            if (edge->from() != display) {
+                continue;
+            }
+
+            SeerDataDisplayItem* to   = edge->to();
+            QString              path = edge->fromPath();
+
+            if (to->expression() == SeerDataDisplayItem::dereferenceExpression(path)) {
+                continue;
+            }
+
+            // Leave the arrow alone until both displays have a value again (e.g. out of scope).
+            // It's hidden meanwhile.
+            if (display->hasResult() == false || display->hasError() || to->isOutOfScope()) {
+                continue;
+            }
+
+            // Disabled displays aren't refreshed. Their arrows stay as they were.
+            if (display->isDisplayDisabled() || to->isDisplayDisabled()) {
+                continue;
+            }
+
+            QString address;
+            bool    found = display->pointerForPath(path, &address);
+
+            QString type = edge->dataType();
+
+            if (found && address != "" && to->address().compare(address, Qt::CaseInsensitive) == 0) {
+                continue;
+            }
+
+            SeerDataDisplayItem* target = nullptr;
+
+            if (found && address != "") {
+                target = findDisplayByAddress(address, type);
+            }
+
+            removeEdge(edge);
+
+            if (target) {
+                addEdge(display, path, target, type);
+            }
+        }
+    }
 }
 
 void SeerDataDisplayGraphicsView::placeDisplay (SeerDataDisplayItem* display, SeerDataDisplayItem* from, const QString& fromPath) {
@@ -1219,9 +1502,7 @@ void SeerDataDisplayGraphicsView::removeDisplay (SeerDataDisplayItem* display) {
     const QList<SeerDataDisplayEdgeItem*> edges = display->edges();
 
     for (auto* edge : edges) {
-        edge->detach();
-        _scene->removeItem(edge);
-        delete edge;
+        removeEdge(edge);
     }
 
     _scene->removeItem(display);
@@ -1230,6 +1511,8 @@ void SeerDataDisplayGraphicsView::removeDisplay (SeerDataDisplayItem* display) {
     if (displays().isEmpty()) {
         _nextNumber = 1;
     }
+
+    emit displaysChanged();
 }
 
 void SeerDataDisplayGraphicsView::removeSelectedDisplays () {
@@ -1239,6 +1522,53 @@ void SeerDataDisplayGraphicsView::removeSelectedDisplays () {
             removeDisplay(d);
         }
     }
+}
+
+void SeerDataDisplayGraphicsView::setSelectedDisabled (bool disabled) {
+
+    QList<SeerDataDisplayItem*> selected;
+
+    for (auto* item : _scene->selectedItems()) {
+        if (auto* d = dynamic_cast<SeerDataDisplayItem*>(item)) {
+            selected.append(d);
+        }
+    }
+
+    setDisplaysDisabled(selected, disabled);
+}
+
+void SeerDataDisplayGraphicsView::setDisplaysDisabled (const QList<SeerDataDisplayItem*>& displays, bool disabled) {
+
+    QList<SeerDataDisplayItem*> changed;
+
+    for (auto* d : displays) {
+        if (d->isDisplayDisabled() != disabled) {
+            d->setDisplayDisabled(disabled);
+            changed.append(d);
+        }
+    }
+
+    if (changed.isEmpty()) {
+        return;
+    }
+
+    emit displaysChanged();
+
+    // Enabled displays need a fresh value.
+    if (disabled == false) {
+        emit displaysEnabled(changed);
+    }
+}
+
+void SeerDataDisplayGraphicsView::removeDisplays (const QList<SeerDataDisplayItem*>& displays) {
+
+    for (auto* d : displays) {
+        removeDisplay(d);
+    }
+}
+
+void SeerDataDisplayGraphicsView::notifyDisplaysChanged () {
+    emit displaysChanged();
 }
 
 void SeerDataDisplayGraphicsView::removeAllDisplays () {
@@ -1255,7 +1585,7 @@ QList<SeerDataDisplayItem*> SeerDataDisplayGraphicsView::childrenOf (SeerDataDis
     QList<SeerDataDisplayEdgeItem*> outgoing;
 
     for (auto* edge : display->edges()) {
-        if (edge->from() == display && edge->to() != display) {
+        if (edge->from() == display && edge->to() != display && edge->to()->isOutOfScope() == false) {
             outgoing.append(edge);
         }
     }
@@ -1318,7 +1648,7 @@ void SeerDataDisplayGraphicsView::layoutGraph () {
     // root starts past the whole tree. A tree that would go past the right
     // edge of the window wraps to a new row. Displays only reachable through
     // a cycle are picked up afterwards, in display number order.
-    QList<SeerDataDisplayItem*> all = displays();
+    QList<SeerDataDisplayItem*> all = visibleDisplays();
     QList<SeerDataDisplayItem*> roots;
 
     for (auto* d : all) {
@@ -1326,7 +1656,7 @@ void SeerDataDisplayGraphicsView::layoutGraph () {
         bool hasParent = false;
 
         for (auto* edge : d->edges()) {
-            if (edge->to() == d && edge->from() != d) {
+            if (edge->to() == d && edge->from() != d && edge->from()->isOutOfScope() == false) {
                 hasParent = true;
                 break;
             }
@@ -1385,12 +1715,12 @@ void SeerDataDisplayGraphicsView::layoutGraph () {
         x         = right + kHGap;
     }
 
-    _scene->setSceneRect(_scene->itemsBoundingRect().adjusted(-kVGap, -kVGap, kVGap, kVGap));
+    _scene->setSceneRect(visibleBoundingRect().adjusted(-kVGap, -kVGap, kVGap, kVGap));
 }
 
 void SeerDataDisplayGraphicsView::printGraph () {
 
-    if (displays().isEmpty()) {
+    if (visibleDisplays().isEmpty()) {
         return;
     }
 
@@ -1410,7 +1740,7 @@ void SeerDataDisplayGraphicsView::printGraph () {
 
     SeerDataDisplayColors::setPrinting(true);
 
-    QRectF source = _scene->itemsBoundingRect().adjusted(-kGrid, -kGrid, kGrid, kGrid);
+    QRectF source = visibleBoundingRect().adjusted(-kGrid, -kGrid, kGrid, kGrid);
     QRectF page   = printer.pageLayout().paintRectPixels(printer.resolution());
 
     // Print at about screen size. Shrink to fit the page if it's too big.
@@ -1547,10 +1877,30 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
             }
         }
 
+        bool many        = _scene->selectedItems().size() > 1;
+        bool anyEnabled  = false;
+        bool anyDisabled = false;
+
+        for (auto* item : _scene->selectedItems()) {
+            if (auto* d = dynamic_cast<SeerDataDisplayItem*>(item)) {
+                if (d->isDisplayDisabled()) {
+                    anyDisabled = true;
+                }else{
+                    anyEnabled = true;
+                }
+            }
+        }
+
         QAction* showAllAction   = menu.addAction("Show all details");
         QAction* hideAllAction   = menu.addAction("Hide all details");
         menu.addSeparator();
-        QAction* undisplayAction = menu.addAction(_scene->selectedItems().size() > 1 ? "Undisplay selected" : "Undisplay");
+        QAction* disableAction   = anyEnabled  ? menu.addAction(many ? "Disable selected" : "Disable") : nullptr;
+        QAction* enableAction    = anyDisabled ? menu.addAction(many ? "Enable selected"  : "Enable")  : nullptr;
+        menu.addSeparator();
+        QAction* undisplayAction = menu.addAction(many ? "Undisplay selected" : "Undisplay");
+
+        showAllAction->setEnabled(display->isDisplayDisabled() == false);
+        hideAllAction->setEnabled(display->isDisplayDisabled() == false);
 
         QAction* action = menu.exec(event->globalPos());
 
@@ -1568,6 +1918,10 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
             display->setAllCollapsed(false);
         }else if (action == hideAllAction) {
             display->setAllCollapsed(true);
+        }else if (action != nullptr && action == disableAction) {
+            setSelectedDisabled(true);
+        }else if (action != nullptr && action == enableAction) {
+            setSelectedDisabled(false);
         }else if (action == undisplayAction) {
             removeSelectedDisplays();
         }
@@ -1580,6 +1934,7 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
     QAction* layoutAction       = menu.addAction("Layout graph");
     QAction* printAction        = menu.addAction("Print graph...");
     menu.addSeparator();
+    QAction* editAction         = menu.addAction("Edit displays...");
     QAction* selectAllAction    = menu.addAction("Select all");
     QAction* undisplayAllAction = menu.addAction("Undisplay all");
     menu.addSeparator();
@@ -1587,11 +1942,11 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
     QAction* zoomOutAction      = menu.addAction("Zoom out");
     QAction* zoomResetAction    = menu.addAction("Reset zoom");
 
-    bool empty = displays().isEmpty();
+    bool empty = visibleDisplays().isEmpty();
     layoutAction->setEnabled(!empty);
     printAction->setEnabled(!empty);
     selectAllAction->setEnabled(!empty);
-    undisplayAllAction->setEnabled(!empty);
+    undisplayAllAction->setEnabled(displays().isEmpty() == false);
 
     QAction* action = menu.exec(event->globalPos());
 
@@ -1605,8 +1960,10 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
         layoutGraph();
     }else if (action == printAction) {
         printGraph();
+    }else if (action == editAction) {
+        emit editDisplaysRequested();
     }else if (action == selectAllAction) {
-        for (auto* d : displays()) {
+        for (auto* d : visibleDisplays()) {
             d->setSelected(true);
         }
     }else if (action == undisplayAllAction) {
@@ -1629,7 +1986,7 @@ void SeerDataDisplayGraphicsView::keyPressEvent (QKeyEvent* event) {
     }
 
     if (event->matches(QKeySequence::SelectAll)) {
-        for (auto* d : displays()) {
+        for (auto* d : visibleDisplays()) {
             d->setSelected(true);
         }
         event->accept();

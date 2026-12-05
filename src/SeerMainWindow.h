@@ -93,7 +93,7 @@ class SeerMainWindow : public QMainWindow, protected Ui::SeerMainWindowForm {
         void                        handleViewVarVisualizer                 ();
         void                        handleViewImageVisualizer               ();
         void                        handleViewParallelStacksVisualizer      ();
-        void                        handleViewDataDisplayVisualizer                 ();
+        void                        handleViewDataDisplayVisualizer         ();
         void                        handleViewGdbMonitor                    ();
         void                        handleViewAssembly                      ();
         void                        handleViewAssemblyShown                 (bool shown);

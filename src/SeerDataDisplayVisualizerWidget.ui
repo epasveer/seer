@@ -68,6 +68,33 @@
       </widget>
      </item>
      <item>
+      <widget class="QToolButton" name="layoutToolButton">
+       <property name="toolTip">
+        <string>Lay out the displays as a graph.</string>
+       </property>
+       <property name="text">
+        <string>Layout</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="displaysToolButton">
+       <property name="toolTip">
+        <string>List the displays, to enable, disable, or undisplay them.</string>
+       </property>
+       <property name="text">
+        <string>Displays...</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="Line" name="line">
+       <property name="orientation">
+        <enum>Qt::Vertical</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QToolButton" name="refreshToolButton">
        <property name="toolTip">
         <string>Refresh the displays.</string>
@@ -99,16 +126,6 @@
       </widget>
      </item>
      <item>
-      <widget class="QToolButton" name="layoutToolButton">
-       <property name="toolTip">
-        <string>Lay out the displays as a graph.</string>
-       </property>
-       <property name="text">
-        <string>Layout</string>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QToolButton" name="printToolButton">
        <property name="toolTip">
         <string>Print the graph.</string>
@@ -119,13 +136,6 @@
        <property name="icon">
         <iconset resource="resource.qrc">
          <normaloff>:/seer/resources/RelaxLightIcons/document-print.svg</normaloff>:/seer/resources/RelaxLightIcons/document-print.svg</iconset>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="Line" name="line_3">
-       <property name="orientation">
-        <enum>Qt::Vertical</enum>
        </property>
       </widget>
      </item>

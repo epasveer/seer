@@ -21,6 +21,8 @@
 //                    std::vector, std::map, std::unique_ptr.
 //   8. Scope         A local that goes out of scope and comes back.
 //   9. Aliases       A struct and its first member share an address.
+//  10. Block scope   A local leaves its block and comes back into scope.
+//  11. Same name     Two functions with a local of the same name.
 //
 
 #include <stdio.h>
@@ -179,7 +181,13 @@ void section_structs () {
 //    Check 'Auto' and continue. The list is reversed one node per stop.
 //    'prev', 'cur', and 'next' walk the list. Display them too, and
 //    double-click them. Their arrows go to the existing node displays
-//    (same address) instead of making copies.
+//    (same address) instead of making copies. At each stop, those
+//    arrows move to the node the pointer now points to, or are removed
+//    if that node isn't displayed.
+//
+//    At STOP 5, RMB -> 'Disable' the '*head' display. It shows just
+//    '(disabled)' and isn't refreshed. Continue to STOP 6 and RMB ->
+//    'Enable' it. Its 'next' is now 0x0, highlighted as changed.
 // ---------------------------------------------------------------
 
 struct Node {
@@ -450,8 +458,11 @@ void section_cplusplus () {
 //    Display: counter (at STOP 15)
 //
 //    'counter' is local to section_scope(). When main() calls the next
-//    section, it's out of scope and the display shows gdb's error. It
-//    comes back at STOP 17 when section_scope() runs again.
+//    section, it's out of scope and its display is hidden (as in DDD).
+//    It's shown again at STOP 17, when section_scope() runs again, with
+//    'counter' = 200 highlighted as changed.
+//    Also display a name that doesn't exist, like 'nosuch'. A display
+//    that was never valid isn't hidden. It shows gdb's error.
 // ---------------------------------------------------------------
 
 void section_scope (int round) {
@@ -474,11 +485,12 @@ void section_scope (int round) {
 //
 //    'box' and its first member 'box.first' have the same address. So do
 //    '*inner' and 'box'. Double-click 'inner': the arrow goes to the 'box'
-//    display (same address).
+//    display (same address and type).
 //
-//    Known limitation: if 'box.first' is displayed too, it has the same
-//    address as 'box', and the arrow may go to it instead. DDD avoids this
-//    by also comparing types.
+//    Display 'box.first' too, before 'box'. It has the same address as
+//    'box', but its type is Point, not Box, so the arrow still goes to
+//    'box'. Types are compared as gdb names them, so a typedef name and
+//    the struct name it stands for don't match.
 // ---------------------------------------------------------------
 
 struct Box {
@@ -496,6 +508,105 @@ void section_aliases () {
     (void)inner;
 }
 
+// ---------------------------------------------------------------
+// 10. Block scope
+//
+//    Display: inner, outer, &inner (at STOP 18)
+//
+//    'inner' is local to a block inside a loop. Each pass enters the
+//    block (STOP 18) and leaves it (STOP 19).
+//
+//    STOP 18  pass 1  'inner' = 10. Display 'inner', 'outer', and
+//                     '&inner'. Double-click '&inner'. The arrow goes
+//                     to the 'inner' display (same address and type).
+//    STOP 19  pass 1  Out of the block. The 'inner' and '&inner'
+//                     displays, and the arrow, are hidden.
+//    STOP 18  pass 2  Back in scope. They're shown again, in the same
+//                     place. 'inner' = 20 is highlighted as changed.
+//    STOP 19  pass 2  Hidden again.
+//    STOP 20          A different 'outer' shadows the first one. The
+//                     'outer' display isn't hidden. It shows the inner
+//                     'outer' = 99, highlighted as changed.
+// ---------------------------------------------------------------
+
+void section_blocks () {
+
+    int outer = 1;
+
+    for (int pass=1; pass<=2; pass++) {
+
+        {
+            int inner = pass * 10;
+
+            stop("block in");                                   // STOP 18
+
+            (void)inner;
+        }
+
+        stop("block out");                                      // STOP 19
+    }
+
+    {
+        int outer = 99;
+
+        stop("shadowed");                                       // STOP 20
+
+        (void)outer;
+    }
+
+    (void)outer;
+}
+
+// ---------------------------------------------------------------
+// 11. Same name
+//
+//    Display: value, calls (at STOP 21)
+//
+//    first() and second() each have a local named 'value'. 'calls' is a
+//    global. first() runs, then second(), then first() again.
+//
+//    STOP 21  first()   Display 'value' (10) and 'calls'. In the
+//                       'Displays' dialog, 'value' has scope 'first'.
+//                       'calls' has no scope. It's a global.
+//    STOP 22  second()  The 'value' display is hidden. It's first()'s
+//                       'value', not second()'s. 'calls' is still shown.
+//                       Display 'value' again. It's a new display, with
+//                       scope 'second' (20).
+//    STOP 21  first()   first()'s 'value' display is back (11, changed).
+//                       second()'s is hidden.
+// ---------------------------------------------------------------
+
+int calls = 0;
+
+void first (int base) {
+
+    int value = base;
+
+    calls++;
+
+    stop("same name, first");                                   // STOP 21
+
+    (void)value;
+}
+
+void second (int base) {
+
+    int value = base;
+
+    calls++;
+
+    stop("same name, second");                                  // STOP 22
+
+    (void)value;
+}
+
+void section_samename () {
+
+    first(10);
+    second(20);
+    first(11);
+}
+
 int main () {
 
     section_scalars();
@@ -510,6 +621,8 @@ int main () {
     section_scope(1);
     section_aliases();
     section_scope(2);
+    section_blocks();
+    section_samename();
 
     printf("list %d, ring %s, tree %d\n", list->value, ring->name, tree->key);
 
