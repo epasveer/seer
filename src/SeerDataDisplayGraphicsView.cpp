@@ -189,6 +189,11 @@ static QString rootPath (const QString& expression) {
 
 static QString memberPath (const QString& parentPath, const QString& name) {
 
+    // The rows of a Locals or Args display are the variables themselves.
+    if (parentPath == "") {
+        return name;
+    }
+
     // "(*list)" + "next" ==> "list->next"
     static const QRegularExpression derefRe("^\\(\\*(.+)\\)$");
 
@@ -393,6 +398,7 @@ const SeerDataDisplayColors& SeerDataDisplayColors::colors () {
 SeerDataDisplayItem::SeerDataDisplayItem (int number, const QString& expression, QGraphicsItem* parent) : QGraphicsObject(parent) {
 
     _number      = number;
+    _kind        = ExpressionDisplay;
     _expression  = expression.trimmed();
     _hasResult   = false;
     _outOfScope  = false;
@@ -425,6 +431,18 @@ SeerDataDisplayItem::~SeerDataDisplayItem () {
 
 int SeerDataDisplayItem::number () const {
     return _number;
+}
+
+SeerDataDisplayItem::Kind SeerDataDisplayItem::kind () const {
+    return _kind;
+}
+
+void SeerDataDisplayItem::setKind (Kind kind) {
+    _kind = kind;
+}
+
+bool SeerDataDisplayItem::isFrameDisplay () const {
+    return _kind != ExpressionDisplay;
 }
 
 const QString& SeerDataDisplayItem::expression () const {
@@ -518,7 +536,7 @@ void SeerDataDisplayItem::setOutOfScope (bool outOfScope) {
 void SeerDataDisplayItem::setValue (const QString& valueText) {
 
     SeerDataDisplayValue root;
-    root.path = rootPath(_expression);
+    root.path = isFrameDisplay() ? QString() : rootPath(_expression);
 
     parseValue(root, valueText);
 
@@ -1326,11 +1344,23 @@ SeerDataDisplayItem* SeerDataDisplayGraphicsView::findDisplayByExpression (const
 
     for (auto* d : displays()) {
 
-        if (d->expression() != expression.trimmed()) {
+        // "Locals" and "Args" aren't expressions. Someone's variable may have that name.
+        if (d->isFrameDisplay() || d->expression() != expression.trimmed()) {
             continue;
         }
 
         if (scope == "" || d->scope() == "" || d->scope() == scope) {
+            return d;
+        }
+    }
+
+    return nullptr;
+}
+
+SeerDataDisplayItem* SeerDataDisplayGraphicsView::findFrameDisplay (SeerDataDisplayItem::Kind kind) const {
+
+    for (auto* d : displays()) {
+        if (d->kind() == kind) {
             return d;
         }
     }
@@ -1935,6 +1965,8 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
     QAction* printAction        = menu.addAction("Print graph...");
     menu.addSeparator();
     QAction* editAction         = menu.addAction("Edit displays...");
+    QAction* localsAction       = menu.addAction("Display local variables");
+    QAction* argumentsAction    = menu.addAction("Display arguments");
     QAction* selectAllAction    = menu.addAction("Select all");
     QAction* undisplayAllAction = menu.addAction("Undisplay all");
     menu.addSeparator();
@@ -1947,6 +1979,12 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
     printAction->setEnabled(!empty);
     selectAllAction->setEnabled(!empty);
     undisplayAllAction->setEnabled(displays().isEmpty() == false);
+
+    // Checked while shown. Unchecking removes the display.
+    localsAction->setCheckable(true);
+    localsAction->setChecked(findFrameDisplay(SeerDataDisplayItem::LocalsDisplay) != nullptr);
+    argumentsAction->setCheckable(true);
+    argumentsAction->setChecked(findFrameDisplay(SeerDataDisplayItem::ArgumentsDisplay) != nullptr);
 
     QAction* action = menu.exec(event->globalPos());
 
@@ -1962,6 +2000,10 @@ void SeerDataDisplayGraphicsView::contextMenuEvent (QContextMenuEvent* event) {
         printGraph();
     }else if (action == editAction) {
         emit editDisplaysRequested();
+    }else if (action == localsAction) {
+        emit frameDisplayToggled(SeerDataDisplayItem::LocalsDisplay);
+    }else if (action == argumentsAction) {
+        emit frameDisplayToggled(SeerDataDisplayItem::ArgumentsDisplay);
     }else if (action == selectAllAction) {
         for (auto* d : visibleDisplays()) {
             d->setSelected(true);

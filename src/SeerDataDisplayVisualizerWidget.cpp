@@ -51,6 +51,37 @@ static QSet<QString> expressionNames (const QString& expression) {
     return names;
 }
 
+// A Locals or Args display's value, from a "-stack-list-variables --all-values" reply.
+// It's made to look like a struct, so the variables are its members.
+static QString frameVariablesValue (const QString& text, SeerDataDisplayItem::Kind kind) {
+
+    static const QRegularExpression variableRe("\\{name=\"((?:[^\"\\\\]|\\\\.)*)\"(,arg=\"1\")?(?:,value=\"((?:[^\"\\\\]|\\\\.)*)\")?\\}");
+
+    QStringList members;
+
+    QRegularExpressionMatchIterator i = variableRe.globalMatch(text);
+
+    while (i.hasNext()) {
+
+        QRegularExpressionMatch match = i.next();
+
+        bool isArgument = match.captured(2) != "";
+
+        if (isArgument != (kind == SeerDataDisplayItem::ArgumentsDisplay)) {
+            continue;
+        }
+
+        members.append(match.captured(1) + " = " + Seer::filterEscapes(match.captured(3)));
+    }
+
+    // gdb's "info locals" and "info args" wording.
+    if (members.isEmpty()) {
+        return (kind == SeerDataDisplayItem::ArgumentsDisplay) ? "No arguments." : "No locals.";
+    }
+
+    return "{" + members.join(", ") + "}";
+}
+
 SeerDataDisplayVisualizerWidget::SeerDataDisplayVisualizerWidget (QWidget* parent) : QWidget(parent) {
 
     // Set up UI.
@@ -76,6 +107,7 @@ SeerDataDisplayVisualizerWidget::SeerDataDisplayVisualizerWidget (QWidget* paren
     QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::refreshRequested,         this,  &SeerDataDisplayVisualizerWidget::handleRefreshButton);
     QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::displaysEnabled,          this,  &SeerDataDisplayVisualizerWidget::handleDisplaysEnabled);
     QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::editDisplaysRequested,    this,  &SeerDataDisplayVisualizerWidget::handleDisplaysButton);
+    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::frameDisplayToggled,      this,  &SeerDataDisplayVisualizerWidget::handleFrameDisplayToggled);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 3)
     QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,               this,  &SeerDataDisplayVisualizerWidget::handleThemeChanged);
 #endif
@@ -171,6 +203,25 @@ void SeerDataDisplayVisualizerWidget::aliasFound (SeerDataDisplayItem* from, con
 }
 
 void SeerDataDisplayVisualizerWidget::evaluate (SeerDataDisplayItem* display, bool place, SeerDataDisplayItem* from, const QString& fromPath) {
+
+    // Locals and Args are listed, not evaluated. They have no address, type, or scope.
+    if (display->isFrameDisplay()) {
+
+        Request request;
+        request.kind     = Value;
+        request.display  = display;
+        request.place    = place;
+        request.from     = from;
+        request.fromPath = fromPath;
+
+        int id = Seer::createID();
+
+        _requests.insert(id, request);
+
+        emit listStackVariables(id);
+
+        return;
+    }
 
     Request valueRequest;
     valueRequest.kind     = Value;
@@ -336,6 +387,18 @@ void SeerDataDisplayVisualizerWidget::handleText (const QString& text) {
                 request.display->setScope("");
             }
 
+        }else if (request.display->isFrameDisplay()) {
+            // The selected frame's locals or arguments. They're never out of scope.
+            if (done) {
+                request.display->setValue(frameVariablesValue(text, request.display->kind()));
+            }else{
+                request.display->setError(Seer::filterEscapes(Seer::parseFirst(text, "msg=", '"', '"', false)));
+            }
+
+            if (request.place) {
+                graphicsView->placeDisplay(request.display, request.from, request.fromPath);
+            }
+
         }else if (inOtherScope(request.display)) {
             // Created in another function. Its name means something else here, so it's
             // out of scope until we're back in that function.
@@ -451,6 +514,23 @@ void SeerDataDisplayVisualizerWidget::handleDisplaysEnabled (QList<SeerDataDispl
     }
 }
 
+void SeerDataDisplayVisualizerWidget::handleFrameDisplayToggled (SeerDataDisplayItem::Kind kind) {
+
+    // Like DDD's "Display Local Variables" and "Display Arguments", it's a toggle.
+    SeerDataDisplayItem* existing = graphicsView->findFrameDisplay(kind);
+
+    if (existing) {
+        graphicsView->removeDisplay(existing);
+        return;
+    }
+
+    SeerDataDisplayItem* display = graphicsView->createDisplay(kind == SeerDataDisplayItem::ArgumentsDisplay ? "Args" : "Locals", nullptr, QString());
+
+    display->setKind(kind);
+
+    evaluate(display, true, nullptr, QString());
+}
+
 void SeerDataDisplayVisualizerWidget::handleLayoutButton () {
 
     graphicsView->layoutGraph();
@@ -463,7 +543,8 @@ void SeerDataDisplayVisualizerWidget::handleDisplaysButton () {
         _editor = new SeerDataDisplayEditorDialog(graphicsView, this);
         _editor->setWindowFlag(Qt::Window);
 
-        QObject::connect(_editor, &SeerDataDisplayEditorDialog::displayRequested, this, &SeerDataDisplayVisualizerWidget::handleDisplayRequested);
+        QObject::connect(_editor, &SeerDataDisplayEditorDialog::displayRequested,    this, &SeerDataDisplayVisualizerWidget::handleDisplayRequested);
+        QObject::connect(_editor, &SeerDataDisplayEditorDialog::frameDisplayToggled, this, &SeerDataDisplayVisualizerWidget::handleFrameDisplayToggled);
     }
 
     _editor->show();

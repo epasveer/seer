@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "SeerDataDisplayEditorDialog.h"
-#include "SeerDataDisplayGraphicsView.h"
 #include <QtWidgets/QTreeWidget>
 #include <QtWidgets/QHeaderView>
 #include <QtWidgets/QPushButton>
@@ -33,6 +32,8 @@ SeerDataDisplayEditorDialog::SeerDataDisplayEditorDialog (SeerDataDisplayGraphic
     _tree->header()->setStretchLastSection(true);
 
     _displayButton   = new QPushButton("Display...", this);
+    _localsButton    = new QPushButton("Locals",     this);
+    _argumentsButton = new QPushButton("Args",       this);
     _enableButton    = new QPushButton("Enable",     this);
     _disableButton   = new QPushButton("Disable",    this);
     _undisplayButton = new QPushButton("Undisplay",  this);
@@ -40,12 +41,20 @@ SeerDataDisplayEditorDialog::SeerDataDisplayEditorDialog (SeerDataDisplayGraphic
     QPushButton* closeButton = new QPushButton("Close", this);
 
     _displayButton->setToolTip("Display a new expression.");
+    _localsButton->setToolTip("Display the local variables of the selected frame. Press again to remove it.");
+    _argumentsButton->setToolTip("Display the arguments of the selected frame. Press again to remove it.");
     _enableButton->setToolTip("Enable the selected displays.");
+
+    // Down while the display is shown, like the checkable menu items.
+    _localsButton->setCheckable(true);
+    _argumentsButton->setCheckable(true);
     _disableButton->setToolTip("Disable the selected displays.");
     _undisplayButton->setToolTip("Undisplay the selected displays.");
 
     QHBoxLayout* buttons = new QHBoxLayout;
     buttons->addWidget(_displayButton);
+    buttons->addWidget(_localsButton);
+    buttons->addWidget(_argumentsButton);
     buttons->addWidget(_enableButton);
     buttons->addWidget(_disableButton);
     buttons->addWidget(_undisplayButton);
@@ -60,6 +69,8 @@ SeerDataDisplayEditorDialog::SeerDataDisplayEditorDialog (SeerDataDisplayGraphic
 
     QObject::connect(_tree,             &QTreeWidget::itemSelectionChanged,         this, &SeerDataDisplayEditorDialog::handleSelectionChanged);
     QObject::connect(_displayButton,    &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleDisplayButton);
+    QObject::connect(_localsButton,     &QPushButton::clicked,                      this, [this] { emit frameDisplayToggled(SeerDataDisplayItem::LocalsDisplay);    refresh(); });
+    QObject::connect(_argumentsButton,  &QPushButton::clicked,                      this, [this] { emit frameDisplayToggled(SeerDataDisplayItem::ArgumentsDisplay); refresh(); });
     QObject::connect(_enableButton,     &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleEnableButton);
     QObject::connect(_disableButton,    &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleDisableButton);
     QObject::connect(_undisplayButton,  &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleUndisplayButton);
@@ -111,6 +122,9 @@ void SeerDataDisplayEditorDialog::refresh () {
     for (auto* item : _tree->selectedItems()) {
         selected.insert(item->data(NumColumn, Qt::UserRole).toInt());
     }
+
+    _localsButton->setChecked(_view->findFrameDisplay(SeerDataDisplayItem::LocalsDisplay) != nullptr);
+    _argumentsButton->setChecked(_view->findFrameDisplay(SeerDataDisplayItem::ArgumentsDisplay) != nullptr);
 
     _syncing = true;
 

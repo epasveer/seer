@@ -44,6 +44,13 @@ The source has the same notes next to each section.
                 '(disabled)'. Continue to STOP 6, then RMB -> 'Enable'. Its 'next'
                 is now 0x0, highlighted as changed.
 
+                Use RMB on the background -> 'Display local variables'. The
+                'Locals' display lists head, prev, and cur, and from STOP 6 the
+                loop's 'next'. Double-click 'head' in it. Step through the
+                reversal and watch the values change. At STOP 21-22 (section 11)
+                it lists that function's locals instead. 'Display arguments'
+                does the same for 'Args'.
+
  4. STOP 8-9    Ring           ring
 
                 A circular, doubly linked list. Follow 'next' four times; the last

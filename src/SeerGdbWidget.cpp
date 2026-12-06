@@ -2198,6 +2198,15 @@ void SeerGdbWidget::handleGdbStackListVariableNames (int expressionid) {
     handleGdbCommand(QString::number(expressionid) + "-stack-list-variables --no-values");
 }
 
+void SeerGdbWidget::handleGdbStackListVariableValues (int expressionid) {
+
+    if (executableLaunchMode() == "") {
+        return;
+    }
+
+    handleGdbCommand(QString::number(expressionid) + "-stack-list-variables --all-values");
+}
+
 void SeerGdbWidget::handleGdbStackListArguments () {
 
     if (executableLaunchMode() == "") {
@@ -3322,6 +3331,7 @@ void SeerGdbWidget::handleGdbDataDisplayAddExpression (QString expression) {
         QObject::connect(w,            &SeerDataDisplayVisualizerWidget::varObjCreate,                   this, &SeerGdbWidget::handleGdbVarObjCreate);
         QObject::connect(w,            &SeerDataDisplayVisualizerWidget::varObjDelete,                   this, &SeerGdbWidget::handleGdbVarObjDelete);
         QObject::connect(w,            &SeerDataDisplayVisualizerWidget::listStackVariableNames,         this, &SeerGdbWidget::handleGdbStackListVariableNames);
+        QObject::connect(w,            &SeerDataDisplayVisualizerWidget::listStackVariables,             this, &SeerGdbWidget::handleGdbStackListVariableValues);
         QObject::connect(this,         &SeerGdbWidget::sessionTerminated,                                w,    &SeerDataDisplayVisualizerWidget::handleSessionTerminated);
     }
 

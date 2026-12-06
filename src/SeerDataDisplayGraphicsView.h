@@ -71,10 +71,21 @@ class SeerDataDisplayItem : public QGraphicsObject {
             QString         address;            // Pointer target, if 'pointer'.
         };
 
+        // DDD's "Display Local Variables" and "Display Arguments" are displays of the
+        // selected frame's locals or arguments, not of an expression.
+        enum Kind {
+            ExpressionDisplay,
+            LocalsDisplay,
+            ArgumentsDisplay
+        };
+
         explicit SeerDataDisplayItem (int number, const QString& expression, QGraphicsItem* parent = nullptr);
        ~SeerDataDisplayItem ();
 
         int                 number                  () const;
+        Kind                kind                    () const;
+        void                setKind                 (Kind kind);
+        bool                isFrameDisplay          () const;
         const QString&      expression              () const;
         const QString&      address                 () const;
         void                setAddress              (const QString& address);
@@ -128,6 +139,7 @@ class SeerDataDisplayItem : public QGraphicsObject {
         QRectF              toggleRect              (int index) const;
 
         int                         _number;
+        Kind                        _kind;
         QString                     _expression;
         QString                     _address;
         QString                     _type;
@@ -207,6 +219,7 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
         QList<SeerDataDisplayItem*>  visibleDisplays         () const;
         SeerDataDisplayItem*         findDisplayByAddress    (const QString& address, const QString& type = QString()) const;
         SeerDataDisplayItem*         findDisplayByExpression (const QString& expression, const QString& scope = QString()) const;
+        SeerDataDisplayItem*         findFrameDisplay        (SeerDataDisplayItem::Kind kind) const;
 
     public slots:
         void                        layoutGraph             ();
@@ -223,6 +236,7 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
         void                        displaysEnabled         (QList<SeerDataDisplayItem*> displays);
         void                        displaysChanged         ();
         void                        editDisplaysRequested   ();
+        void                        frameDisplayToggled     (SeerDataDisplayItem::Kind kind);
 
     protected:
         void                        mouseDoubleClickEvent   (QMouseEvent* event) override;

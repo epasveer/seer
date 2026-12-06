@@ -64,6 +64,8 @@ Opens a list of all the displays, like DDD's "Displays" dialog. One line per dis
 Select one line, or several with Shift/Ctrl-click, then:
 
 * Display... — asks for a new expression to display.
+* Locals / Args — the same as "Display local variables" and "Display arguments" in the context menu. The
+  button stays down while the display is shown. Press it again to remove the display.
 * Enable / Disable — enables or disables the selected displays.
 * Undisplay — removes the selected displays.
 
@@ -121,6 +123,9 @@ Using the RMB on the background:
 * Layout graph
 * Print graph
 * Edit displays... — same as the Displays button.
+* Display local variables — like DDD, shows one display, "Locals", with all the local variables of the
+  selected frame, like the Locals tab in the Stack Info view. Choose it again to remove it.
+* Display arguments — the same for the function's arguments, "Args", like the Arguments tab.
 * Select all
 * Undisplay all
 * Zoom in / Zoom out / Reset zoom
@@ -141,6 +146,10 @@ Using the RMB on the background:
   error message in the display until the expression is valid again. A new display that was never valid also
   shows the error, so a mistyped name isn't silently dropped. Entering a hidden display's expression again
   shows it, with the error. Undisplay all removes hidden displays too.
+* The Locals and Args displays follow the program. After each stop they list the variables of the function
+  you're stopped in, so they're never out of scope. Double-click a pointer in them to display what it points to,
+  the same as in any display. They aren't expressions, so entering "Locals" makes a display of a variable
+  named Locals.
 * Runs of identical array elements are shown as one row, like `[3..12] = 0 <10x>`.
 * Dependent displays keep their expression (like `*list->next`). After a refresh they show whatever that
   expression points to now.

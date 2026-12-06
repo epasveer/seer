@@ -34,6 +34,7 @@ class SeerDataDisplayVisualizerWidget : public QWidget, protected Ui::SeerDataDi
         void                varObjCreate                        (int expressionid, QString expression);
         void                varObjDelete                        (int expressionid, QString objname);
         void                listStackVariableNames              (int expressionid);
+        void                listStackVariables                  (int expressionid);
 
     public slots:
         void                handleText                          (const QString& text);
@@ -50,6 +51,7 @@ class SeerDataDisplayVisualizerWidget : public QWidget, protected Ui::SeerDataDi
         void                handleDereference                   (SeerDataDisplayItem* display, QString path, QString address);
         void                handleDisplayRequested              (QString expression);
         void                handleDisplaysEnabled               (QList<SeerDataDisplayItem*> displays);
+        void                handleFrameDisplayToggled           (SeerDataDisplayItem::Kind kind);
         void                handleThemeChanged                  ();
 
     protected:

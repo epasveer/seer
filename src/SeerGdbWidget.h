@@ -287,6 +287,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbStackListLocals                    ();
         void                                handleGdbStackListArguments                 ();
         void                                handleGdbStackListVariableNames             (int expressionid);
+        void                                handleGdbStackListVariableValues            (int expressionid);
         void                                handleGdbGenericpointList                   ();
         void                                handleGdbBreakpointDelete                   (QString breakpoints);
         void                                handleGdbBreakpointEnable                   (QString breakpoints);

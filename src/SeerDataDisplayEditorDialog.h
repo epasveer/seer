@@ -7,11 +7,10 @@
 #include <QtWidgets/QDialog>
 #include <QtCore/QList>
 #include <QtCore/QPointer>
+#include "SeerDataDisplayGraphicsView.h"
 
 class QTreeWidget;
 class QPushButton;
-class SeerDataDisplayGraphicsView;
-class SeerDataDisplayItem;
 
 //
 // DDD's "Displays" dialog. Lists every display with its state, scope, and
@@ -28,6 +27,7 @@ class SeerDataDisplayEditorDialog : public QDialog {
 
     signals:
         void                        displayRequested            (QString expression);
+        void                        frameDisplayToggled         (SeerDataDisplayItem::Kind kind);
 
     public slots:
         void                        refresh                     ();
@@ -52,6 +52,8 @@ class SeerDataDisplayEditorDialog : public QDialog {
         QPointer<SeerDataDisplayGraphicsView>   _view;
         QTreeWidget*                _tree;
         QPushButton*                _displayButton;
+        QPushButton*                _localsButton;
+        QPushButton*                _argumentsButton;
         QPushButton*                _enableButton;
         QPushButton*                _disableButton;
         QPushButton*                _undisplayButton;

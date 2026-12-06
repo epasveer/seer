@@ -188,6 +188,10 @@ void section_structs () {
 //    At STOP 5, RMB -> 'Disable' the '*head' display. It shows just
 //    '(disabled)' and isn't refreshed. Continue to STOP 6 and RMB ->
 //    'Enable' it. Its 'next' is now 0x0, highlighted as changed.
+//
+//    RMB on the background -> 'Display local variables' shows a 'Locals'
+//    display with head, prev, cur (and the loop's 'next' from STOP 6).
+//    Its pointers can be followed too. 'Display arguments' shows 'Args'.
 // ---------------------------------------------------------------
 
 struct Node {
