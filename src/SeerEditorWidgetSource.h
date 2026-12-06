@@ -170,6 +170,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         bool                                        viewportEvent                       (QEvent* event) override;
         void                                        contextMenuEvent                    (QContextMenuEvent* event);
         void                                        mouseReleaseEvent                   (QMouseEvent* event);
+        void                                        mouseDoubleClickEvent               (QMouseEvent* event) override;
         bool                                        event                               (QEvent* event);
         void                                        showExpressionTooltip               ();
         void                                        hideExpressionTooltip               ();
@@ -231,6 +232,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         QString                                     _externalEditorCommand;
         bool                                        _autoSourceReload;
         int                                         _ignoreThumbMouseEvent = 0;
+        bool                                        _doubleClicked = false;
 
         // Variables for Goto Definition (Alt + Click)
         static QTimer*                              _altHeldTimer;

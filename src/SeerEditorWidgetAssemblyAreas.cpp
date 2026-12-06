@@ -916,6 +916,32 @@ void SeerEditorWidgetAssemblyArea::contextMenuEvent (QContextMenuEvent* event) {
     showContextMenu(event);
 }
 
+void SeerEditorWidgetAssemblyArea::mouseReleaseEvent (QMouseEvent* event) {
+
+    SeerPlainTextEdit::mouseReleaseEvent(event);
+
+    // A single left click. Select the word under the cursor.
+    if (event->button() == Qt::LeftButton && textCursor().hasSelection() == false) {
+        QTextCursor cursor = textCursor();
+        cursor.select(QTextCursor::WordUnderCursor);
+        setTextCursor(cursor);
+    }
+}
+
+void SeerEditorWidgetAssemblyArea::keyPressEvent (QKeyEvent* event) {
+
+    // ESC clears any selected text.
+    if (event->key() == Qt::Key_Escape && textCursor().hasSelection()) {
+        QTextCursor cursor = textCursor();
+        cursor.clearSelection();
+        setTextCursor(cursor);
+        event->accept();
+        return;
+    }
+
+    SeerPlainTextEdit::keyPressEvent(event);
+}
+
 void SeerEditorWidgetAssemblyArea::refreshExtraSelections () {
 
     //

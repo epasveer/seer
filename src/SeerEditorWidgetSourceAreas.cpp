@@ -460,8 +460,27 @@ void SeerEditorWidgetSourceArea::mouseReleaseEvent (QMouseEvent* event) {
 
     QPlainTextEdit::mouseReleaseEvent(event);
 
+    // Only the release that ends a double click sends the selection to the Logger.
+    bool doubleClicked = _doubleClicked;
+
+    _doubleClicked = false;
+
     if (textCursor().selectedText() == "") {
-        // Nothing selected, clear current expression.
+
+        // A single left click. Select the word under the cursor, but don't send it to the Logger.
+        if (event->button() == Qt::LeftButton && _altHeld == false) {
+            QTextCursor cursor = textCursor();
+            cursor.select(QTextCursor::WordUnderCursor);
+            setTextCursor(cursor);
+        }
+
+        // Nothing logged, clear current expression.
+        clearExpression();
+        return;
+    }
+
+    // A selection made by dragging (or shift-click). Keep it, but don't send it to the Logger.
+    if (doubleClicked == false) {
         clearExpression();
         return;
     }
@@ -487,6 +506,16 @@ void SeerEditorWidgetSourceArea::mouseReleaseEvent (QMouseEvent* event) {
     }
 
     emit addVariableLoggerExpression(_selectedExpressionName); // For the variable logger.
+}
+
+void SeerEditorWidgetSourceArea::mouseDoubleClickEvent (QMouseEvent* event) {
+
+    QPlainTextEdit::mouseDoubleClickEvent(event);
+
+    // Let the following release know it ends a double click.
+    if (event->button() == Qt::LeftButton) {
+        _doubleClicked = true;
+    }
 }
 
 bool SeerEditorWidgetSourceArea::event(QEvent* event) {
@@ -2485,6 +2514,17 @@ void SeerEditorWidgetSourceArea::keyPressEvent(QKeyEvent *event)
     {
         _altHeld = true;
     }
+
+    // ESC clears any selected text.
+    if (event->key() == Qt::Key_Escape && textCursor().hasSelection()) {
+        QTextCursor cursor = textCursor();
+        cursor.clearSelection();
+        setTextCursor(cursor);
+        clearExpression();
+        event->accept();
+        return;
+    }
+
     QPlainTextEdit::keyPressEvent(event);
 }
 
