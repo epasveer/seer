@@ -347,18 +347,21 @@ void SeerVariableLoggerBrowserWidget::handleContextMenu (const QPoint& pos) {
     QTreeWidgetItem* item = variablesTreeWidget->itemAt(pos);
 
     // Construct the menu.
-    QAction* addMemoryVisualizerAction           = new QAction();
-    QAction* addMemoryAsteriskVisualizerAction   = new QAction();
-    QAction* addMemoryAmpersandVisualizerAction  = new QAction();
-    QAction* addArrayVisualizerAction            = new QAction();
-    QAction* addArrayAsteriskVisualizerAction    = new QAction();
-    QAction* addArrayAmpersandVisualizerAction   = new QAction();
-    QAction* addMatrixVisualizerAction           = new QAction();
-    QAction* addMatrixAsteriskVisualizerAction   = new QAction();
-    QAction* addMatrixAmpersandVisualizerAction  = new QAction();
-    QAction* addStructVisualizerAction           = new QAction();
-    QAction* addStructAsteriskVisualizerAction   = new QAction();
-    QAction* addStructAmpersandVisualizerAction  = new QAction();
+    QAction* addMemoryVisualizerAction               = new QAction();
+    QAction* addMemoryAsteriskVisualizerAction       = new QAction();
+    QAction* addMemoryAmpersandVisualizerAction      = new QAction();
+    QAction* addArrayVisualizerAction                = new QAction();
+    QAction* addArrayAsteriskVisualizerAction        = new QAction();
+    QAction* addArrayAmpersandVisualizerAction       = new QAction();
+    QAction* addMatrixVisualizerAction               = new QAction();
+    QAction* addMatrixAsteriskVisualizerAction       = new QAction();
+    QAction* addMatrixAmpersandVisualizerAction      = new QAction();
+    QAction* addStructVisualizerAction               = new QAction();
+    QAction* addStructAsteriskVisualizerAction       = new QAction();
+    QAction* addStructAmpersandVisualizerAction      = new QAction();
+    QAction* addDataDisplayVisualizerAction          = new QAction();
+    QAction* addDataDisplayAsteriskVisualizerAction  = new QAction();
+    QAction* addDataDisplayAmpersandVisualizerAction = new QAction();
 
     QMenu menu("Options", this);
 
@@ -385,6 +388,12 @@ void SeerVariableLoggerBrowserWidget::handleContextMenu (const QPoint& pos) {
     structVisualizerMenu.addAction(addStructAsteriskVisualizerAction);
     structVisualizerMenu.addAction(addStructAmpersandVisualizerAction);
     menu.addMenu(&structVisualizerMenu);
+
+    QMenu dataDisplayVisualizerMenu("Add variable to a DataDisplay Visualizer");
+    dataDisplayVisualizerMenu.addAction(addDataDisplayVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAsteriskVisualizerAction);
+    dataDisplayVisualizerMenu.addAction(addDataDisplayAmpersandVisualizerAction);
+    menu.addMenu(&dataDisplayVisualizerMenu);
 
     QAction* deleteAction        = menu.addAction("Delete selected");
     QAction* deleteAllAction     = menu.addAction("Delete all");
@@ -423,6 +432,9 @@ void SeerVariableLoggerBrowserWidget::handleContextMenu (const QPoint& pos) {
     addStructVisualizerAction->setText(QString("\"%1\"").arg(actionText));
     addStructAsteriskVisualizerAction->setText(QString("\"*%1\"").arg(actionText));
     addStructAmpersandVisualizerAction->setText(QString("\"&&%1\"").arg(actionText));
+    addDataDisplayVisualizerAction->setText(QString("\"%1\"").arg(actionText));
+    addDataDisplayAsteriskVisualizerAction->setText(QString("\"*%1\"").arg(actionText));
+    addDataDisplayAmpersandVisualizerAction->setText(QString("\"&&%1\"").arg(actionText));
 
 
     // If no selected item, disable everything but allow 'copyall' and 'deleteall'.
@@ -431,6 +443,7 @@ void SeerVariableLoggerBrowserWidget::handleContextMenu (const QPoint& pos) {
         arrayVisualizerMenu.setEnabled(false);
         matrixVisualizerMenu.setEnabled(false);
         structVisualizerMenu.setEnabled(false);
+        dataDisplayVisualizerMenu.setEnabled(false);
         deleteAction->setEnabled(false);
         copyAction->setEnabled(false);
     }
@@ -617,6 +630,39 @@ void SeerVariableLoggerBrowserWidget::handleContextMenu (const QPoint& pos) {
         // Emit the signals.
         if (variable != "") {
             emit addStructVisualizer(QString("&") + variable);
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayVisualizerAction) {
+
+        // Emit the signals.
+        if (variable != "") {
+            emit addDataDisplayVisualizer(variable);
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAsteriskVisualizerAction) {
+
+        // Emit the signals.
+        if (variable != "") {
+            emit addDataDisplayVisualizer(QString("*") + variable);
+        }
+
+        return;
+    }
+
+    // Handle adding DataDisplay to visualize.
+    if (action == addDataDisplayAmpersandVisualizerAction) {
+
+        // Emit the signals.
+        if (variable != "") {
+            emit addDataDisplayVisualizer(QString("&") + variable);
         }
 
         return;

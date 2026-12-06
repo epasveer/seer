@@ -150,6 +150,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         void                                        addArrayVisualizer                  (QString expression);
         void                                        addMatrixVisualizer                 (QString expression);
         void                                        addStructVisualizer                 (QString expression);
+        void                                        addDataDisplayVisualizer            (QString expression);
         void                                        showSearchBar                       (bool flag);
         void                                        showAlternateBar                    (bool flag);
         void                                        showReloadBar                       (bool flag);

@@ -1,0 +1,121 @@
+Example data for the DataDisplay Visualizer: scalars, structs, arrays, and pointer-linked data
+structures.
+
+Build:
+
+    $ make
+
+Run:
+
+    $ seergdb --project project.seer
+
+or
+
+    $ seergdb --bl breakpoints.seer hellodatadisplay
+
+The program has eleven sections. Each one builds some data and then calls 'stop()'.
+breakpoints.seer puts a breakpoint on each 'stop()' line (marked 'STOP n' in the source).
+At each stop, open a 'Visualizer -> DataDisplay' and display the expressions below. Leave 'Auto'
+checked so the displays refresh, and changed values are highlighted, at each stop.
+The source has the same notes next to each section.
+
+ 1. STOP 1-2    Scalars        i, u, l, f, d, c, b, color, str, buffer, empty
+
+                One-row displays. 'str' is a pointer (a link). 'buffer' and 'empty'
+                show runs of '\000' as <repeats N times>. At STOP 2, i, color, str,
+                and buffer change.
+
+ 2. STOP 3-4    Structs        rect, shape, cfg, people, grid, zeros
+
+                Nested structs, a union, bitfields, an array of structs, a 2D array,
+                and 'zeros', which shows as [1..98] = 0 <98x>. Click the triangles,
+                or use RMB -> 'Hide all details' / 'Show all details'.
+
+ 3. STOP 5-7    Linked list    head   (then prev, cur)
+
+                Double-click 'head', then each 'next', to see the whole list. Then
+                continue. The list is reversed one node per stop (STOP 6). Display
+                'prev' and 'cur' too, and double-click them. Their arrows go to the
+                node displays that already exist (same address). As the reversal
+                continues, those arrows move to the node each pointer now points
+                to. An arrow to a node that isn't displayed is removed.
+
+                At STOP 5, use RMB -> 'Disable' on the '*head' display. It shows just
+                '(disabled)'. Continue to STOP 6, then RMB -> 'Enable'. Its 'next'
+                is now 0x0, highlighted as changed.
+
+                Use RMB on the background -> 'Display local variables'. The
+                'Locals' display lists head, prev, and cur, and from STOP 6 the
+                loop's 'next'. Double-click 'head' in it. Step through the
+                reversal and watch the values change. At STOP 21-22 (section 11)
+                it lists that function's locals instead. 'Display arguments'
+                does the same for 'Args'.
+
+ 4. STOP 8-9    Ring           ring
+
+                A circular, doubly linked list. Follow 'next' four times; the last
+                arrow goes back to the first node's display. 'prev' arrows go to
+                displays that already exist. At STOP 9, 'ring' moves to the next node.
+
+ 5. STOP 10     Tree           root
+
+                A binary search tree. Follow 'left' and 'right', then press 'Layout'.
+
+ 6. STOP 11-12  Pointers       pp, self, mid, vp, fp, nothing, table, holder
+
+                pp -> *pp -> **pp. 'self' points to itself (drawn as a loop). 'mid'
+                points into an array. 'vp' is a void* (gdb won't dereference it).
+                'fp' (function pointer) and 'nothing' (null) aren't links. 'table'
+                is an array of pointers. At STOP 12, mid and *pp move.
+
+ 7. STOP 13-14  C++            circle, base, ref, text, numbers, ages, owned, shapes
+
+                A base class part ('<Shape2D>') and a vtable pointer. std::string,
+                std::vector, std::map, and std::unique_ptr, through gdb's pretty
+                printers. The elements of 'shapes' and the 'get()' row of 'owned' can
+                be followed. 'ref' is a reference, printed by gdb as '@0x...', so it's
+                not a link.
+
+ 8. STOP 15-17  Scope          counter   (display it at STOP 15)
+
+                'counter' goes out of scope at STOP 16 and its display is hidden,
+                as in DDD. It's shown again at STOP 17, with 'counter' = 200
+                highlighted as changed. A display that was never valid, like
+                'nosuch', isn't hidden. It shows gdb's error.
+
+ 9. STOP 16     Aliases        box, inner
+
+                Double-click 'inner'. '*inner' has the same address and type as 'box',
+                so the arrow goes to the 'box' display instead of making a copy.
+
+                Display 'box.first' too, before 'box'. It has the same address as
+                'box', but it's a Point, not a Box, so the arrow still goes to 'box'.
+
+10. STOP 18-20  Block scope    inner, outer, &inner   (display them at STOP 18)
+
+                'inner' is local to a block inside a loop that runs twice. The
+                block is entered at STOP 18 and left at STOP 19.
+
+                STOP 18  'inner' = 10. Double-click '&inner'. The arrow goes to
+                         the 'inner' display.
+                STOP 19  Out of the block. 'inner', '&inner', and the arrow are
+                         hidden.
+                STOP 18  Back in scope. They're shown again, in the same place.
+                         'inner' = 20 is highlighted as changed.
+                STOP 19  Hidden again.
+                STOP 20  A second 'outer' shadows the first. The 'outer' display
+                         stays, and shows 99, highlighted as changed.
+
+11. STOP 21-22  Same name      value, calls   (display them at STOP 21)
+
+                first() and second() each have a local named 'value'. 'calls' is
+                a global. first() runs, then second(), then first() again.
+
+                STOP 21  In first(). 'value' = 10. In the 'Displays' dialog, its
+                         scope is 'first'. 'calls' has no scope; it's a global.
+                STOP 22  In second(). first()'s 'value' display is hidden, since
+                         second()'s 'value' is a different variable. 'calls' is
+                         still shown. Display 'value' again: it's a new display,
+                         with scope 'second', showing 20.
+                STOP 21  In first() again. first()'s 'value' display is back,
+                         showing 11, highlighted as changed. second()'s is hidden.

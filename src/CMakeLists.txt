@@ -123,6 +123,9 @@ set(HEADER_FILES
     SeerParallelStacksCommon.h
     SeerParallelStacksSettingsDialog.h
     SeerParallelStacksFilterWidget.h
+    SeerDataDisplayVisualizerWidget.h
+    SeerDataDisplayGraphicsView.h
+    SeerDataDisplayEditorDialog.h
     SeerGdbMonitorWidget.h
     SeerRegisterValuesBrowserWidget.h
     SeerRegisterEditValueDialog.h
@@ -249,6 +252,9 @@ set(SOURCE_FILES
     SeerParallelStacksCommon.cpp
     SeerParallelStacksSettingsDialog.cpp
     SeerParallelStacksFilterWidget.cpp
+    SeerDataDisplayVisualizerWidget.cpp
+    SeerDataDisplayGraphicsView.cpp
+    SeerDataDisplayEditorDialog.cpp
     SeerGdbMonitorWidget.cpp
     SeerRegisterValuesBrowserWidget.cpp
     SeerRegisterEditValueDialog.cpp

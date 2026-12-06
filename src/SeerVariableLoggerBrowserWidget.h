@@ -40,6 +40,7 @@ class SeerVariableLoggerBrowserWidget : public QWidget, protected Ui::SeerVariab
         void                addArrayVisualizer                  (QString expression);
         void                addMatrixVisualizer                 (QString expression);
         void                addStructVisualizer                 (QString expression);
+        void                addDataDisplayVisualizer            (QString expression);
         void                raiseTab                            ();
 
     protected:
