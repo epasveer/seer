@@ -136,6 +136,8 @@ class SeerEditorWidgetAssemblyArea : public SeerPlainTextEdit {
         void                                        resizeEvent                         (QResizeEvent* event);
         bool                                        viewportEvent                       (QEvent* event) override;
         void                                        contextMenuEvent                    (QContextMenuEvent* event);
+        void                                        mouseReleaseEvent                   (QMouseEvent* event) override;
+        void                                        keyPressEvent                       (QKeyEvent* event) override;
 
     private slots:
         void                                        refreshExtraSelections              ();
