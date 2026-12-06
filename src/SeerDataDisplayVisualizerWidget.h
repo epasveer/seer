@@ -77,9 +77,9 @@ class SeerDataDisplayVisualizerWidget : public QWidget, protected Ui::SeerDataDi
 
         struct Request {
             RequestKind                     kind      = Value;
-            QPointer<SeerDataDisplayItem>    display;
+            QPointer<SeerDataDisplayItem>   display;
             bool                            place     = false;  // Place the display once its size is known.
-            QPointer<SeerDataDisplayItem>    from;
+            QPointer<SeerDataDisplayItem>   from;
             QString                         fromPath;
             QString                         expression;         // Dereference: the "*pointer" expression.
             QString                         address;            // Dereference: the pointer's value.

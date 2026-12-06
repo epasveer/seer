@@ -67,16 +67,16 @@ SeerDataDisplayEditorDialog::SeerDataDisplayEditorDialog (SeerDataDisplayGraphic
 
     readSettings();
 
-    QObject::connect(_tree,             &QTreeWidget::itemSelectionChanged,         this, &SeerDataDisplayEditorDialog::handleSelectionChanged);
-    QObject::connect(_displayButton,    &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleDisplayButton);
-    QObject::connect(_localsButton,     &QPushButton::clicked,                      this, [this] { emit frameDisplayToggled(SeerDataDisplayItem::LocalsDisplay);    refresh(); });
-    QObject::connect(_argumentsButton,  &QPushButton::clicked,                      this, [this] { emit frameDisplayToggled(SeerDataDisplayItem::ArgumentsDisplay); refresh(); });
-    QObject::connect(_enableButton,     &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleEnableButton);
-    QObject::connect(_disableButton,    &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleDisableButton);
-    QObject::connect(_undisplayButton,  &QPushButton::clicked,                      this, &SeerDataDisplayEditorDialog::handleUndisplayButton);
-    QObject::connect(closeButton,       &QPushButton::clicked,                      this, &QDialog::close);
-    QObject::connect(view,              &SeerDataDisplayGraphicsView::displaysChanged, this, &SeerDataDisplayEditorDialog::refresh);
-    QObject::connect(view->scene(),     &QGraphicsScene::selectionChanged,          this, &SeerDataDisplayEditorDialog::handleSceneSelectionChanged);
+    QObject::connect(_tree,             &QTreeWidget::itemSelectionChanged,             this, &SeerDataDisplayEditorDialog::handleSelectionChanged);
+    QObject::connect(_displayButton,    &QPushButton::clicked,                          this, &SeerDataDisplayEditorDialog::handleDisplayButton);
+    QObject::connect(_localsButton,     &QPushButton::clicked,                          this, [this] { emit frameDisplayToggled(SeerDataDisplayItem::LocalsDisplay);    refresh(); });
+    QObject::connect(_argumentsButton,  &QPushButton::clicked,                          this, [this] { emit frameDisplayToggled(SeerDataDisplayItem::ArgumentsDisplay); refresh(); });
+    QObject::connect(_enableButton,     &QPushButton::clicked,                          this, &SeerDataDisplayEditorDialog::handleEnableButton);
+    QObject::connect(_disableButton,    &QPushButton::clicked,                          this, &SeerDataDisplayEditorDialog::handleDisableButton);
+    QObject::connect(_undisplayButton,  &QPushButton::clicked,                          this, &SeerDataDisplayEditorDialog::handleUndisplayButton);
+    QObject::connect(closeButton,       &QPushButton::clicked,                          this, &QDialog::close);
+    QObject::connect(view,              &SeerDataDisplayGraphicsView::displaysChanged,  this, &SeerDataDisplayEditorDialog::refresh);
+    QObject::connect(view->scene(),     &QGraphicsScene::selectionChanged,              this, &SeerDataDisplayEditorDialog::handleSceneSelectionChanged);
 
     refresh();
     handleSceneSelectionChanged();

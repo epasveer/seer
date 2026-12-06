@@ -94,22 +94,22 @@ SeerDataDisplayVisualizerWidget::SeerDataDisplayVisualizerWidget (QWidget* paren
     autoRefreshCheckBox->setChecked(true);
 
     // Connect things.
-    QObject::connect(expressionLineEdit,            &QHistoryLineEdit::lineExecuted,                this,  &SeerDataDisplayVisualizerWidget::handleExpressionLineEdit);
-    QObject::connect(undisplayToolButton,           &QToolButton::clicked,                          this,  &SeerDataDisplayVisualizerWidget::handleUndisplayButton);
-    QObject::connect(undisplayAllToolButton,        &QToolButton::clicked,                          this,  &SeerDataDisplayVisualizerWidget::handleUndisplayAllButton);
-    QObject::connect(refreshToolButton,             &QToolButton::clicked,                          this,  &SeerDataDisplayVisualizerWidget::handleRefreshButton);
-    QObject::connect(layoutToolButton,              &QToolButton::clicked,                          this,  &SeerDataDisplayVisualizerWidget::handleLayoutButton);
-    QObject::connect(displaysToolButton,            &QToolButton::clicked,                          this,  &SeerDataDisplayVisualizerWidget::handleDisplaysButton);
-    QObject::connect(printToolButton,               &QToolButton::clicked,                          graphicsView,  &SeerDataDisplayGraphicsView::printGraph);
-    QObject::connect(helpToolButton,                &QToolButton::clicked,                          this,  &SeerDataDisplayVisualizerWidget::handleHelpButton);
-    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::dereferenceRequested,     this,  &SeerDataDisplayVisualizerWidget::handleDereference);
-    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::displayRequested,         this,  &SeerDataDisplayVisualizerWidget::handleDisplayRequested);
-    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::refreshRequested,         this,  &SeerDataDisplayVisualizerWidget::handleRefreshButton);
-    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::displaysEnabled,          this,  &SeerDataDisplayVisualizerWidget::handleDisplaysEnabled);
-    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::editDisplaysRequested,    this,  &SeerDataDisplayVisualizerWidget::handleDisplaysButton);
-    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::frameDisplayToggled,      this,  &SeerDataDisplayVisualizerWidget::handleFrameDisplayToggled);
+    QObject::connect(expressionLineEdit,            &QHistoryLineEdit::lineExecuted,                        this,           &SeerDataDisplayVisualizerWidget::handleExpressionLineEdit);
+    QObject::connect(undisplayToolButton,           &QToolButton::clicked,                                  this,           &SeerDataDisplayVisualizerWidget::handleUndisplayButton);
+    QObject::connect(undisplayAllToolButton,        &QToolButton::clicked,                                  this,           &SeerDataDisplayVisualizerWidget::handleUndisplayAllButton);
+    QObject::connect(refreshToolButton,             &QToolButton::clicked,                                  this,           &SeerDataDisplayVisualizerWidget::handleRefreshButton);
+    QObject::connect(layoutToolButton,              &QToolButton::clicked,                                  this,           &SeerDataDisplayVisualizerWidget::handleLayoutButton);
+    QObject::connect(displaysToolButton,            &QToolButton::clicked,                                  this,           &SeerDataDisplayVisualizerWidget::handleDisplaysButton);
+    QObject::connect(printToolButton,               &QToolButton::clicked,                                  graphicsView,   &SeerDataDisplayGraphicsView::printGraph);
+    QObject::connect(helpToolButton,                &QToolButton::clicked,                                  this,           &SeerDataDisplayVisualizerWidget::handleHelpButton);
+    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::dereferenceRequested,     this,           &SeerDataDisplayVisualizerWidget::handleDereference);
+    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::displayRequested,         this,           &SeerDataDisplayVisualizerWidget::handleDisplayRequested);
+    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::refreshRequested,         this,           &SeerDataDisplayVisualizerWidget::handleRefreshButton);
+    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::displaysEnabled,          this,           &SeerDataDisplayVisualizerWidget::handleDisplaysEnabled);
+    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::editDisplaysRequested,    this,           &SeerDataDisplayVisualizerWidget::handleDisplaysButton);
+    QObject::connect(graphicsView,                  &SeerDataDisplayGraphicsView::frameDisplayToggled,      this,           &SeerDataDisplayVisualizerWidget::handleFrameDisplayToggled);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 3)
-    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,               this,  &SeerDataDisplayVisualizerWidget::handleThemeChanged);
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,                       this,           &SeerDataDisplayVisualizerWidget::handleThemeChanged);
 #endif
 
     // Colorize icons for theme.

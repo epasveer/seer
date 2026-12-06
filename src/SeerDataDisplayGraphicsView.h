@@ -21,11 +21,11 @@ class SeerDataDisplayEdgeItem;
 // A parsed gdb value. Either a leaf (value text) or an aggregate (children).
 //
 struct SeerDataDisplayValue {
-    QString                 name;           // Member name, "[3]", or "" for the root.
-    QString                 key;            // Unique key within the display (for collapse/changed state).
-    QString                 path;           // Gdb expression that reaches this value.
-    QString                 value;          // Leaf text. Empty for aggregates.
-    bool                    aggregate = false;
+    QString                         name;           // Member name, "[3]", or "" for the root.
+    QString                         key;            // Unique key within the display (for collapse/changed state).
+    QString                         path;           // Gdb expression that reaches this value.
+    QString                         value;          // Leaf text. Empty for aggregates.
+    bool                            aggregate = false;
     QList<SeerDataDisplayValue>     children;
 };
 
@@ -33,20 +33,20 @@ struct SeerDataDisplayValue {
 // Theme-aware colors for the display boxes and arrows.
 //
 struct SeerDataDisplayColors {
-    QColor                  canvas;
-    QColor                  background;
-    QColor                  titleBackground;
-    QColor                  border;
-    QColor                  text;
-    QColor                  dimText;
-    QColor                  pointer;
-    QColor                  changed;
-    QColor                  selected;
-    QColor                  edge;
-    QColor                  grid;
+    QColor                          canvas;
+    QColor                          background;
+    QColor                          titleBackground;
+    QColor                          border;
+    QColor                          text;
+    QColor                          dimText;
+    QColor                          pointer;
+    QColor                          changed;
+    QColor                          selected;
+    QColor                          edge;
+    QColor                          grid;
 
-    static const SeerDataDisplayColors& colors ();
-    static void                         setPrinting (bool printing);   // Use the light colors, whatever the theme.
+    static const SeerDataDisplayColors&     colors ();
+    static void                             setPrinting (bool printing);   // Use the light colors, whatever the theme.
 };
 
 //
@@ -82,85 +82,86 @@ class SeerDataDisplayItem : public QGraphicsObject {
         explicit SeerDataDisplayItem (int number, const QString& expression, QGraphicsItem* parent = nullptr);
        ~SeerDataDisplayItem ();
 
-        int                 number                  () const;
-        Kind                kind                    () const;
-        void                setKind                 (Kind kind);
-        bool                isFrameDisplay          () const;
-        const QString&      expression              () const;
-        const QString&      address                 () const;
-        void                setAddress              (const QString& address);
-        const QString&      dataType                () const;
-        void                setDataType             (const QString& type);
-        const QString&      scope                   () const;
-        void                setScope                (const QString& scope);
-        bool                hasResult               () const;
-        bool                hasError                () const;
-        bool                isOutOfScope            () const;
-        void                setOutOfScope           (bool outOfScope);
-        bool                isDisplayDisabled       () const;
-        void                setDisplayDisabled      (bool disabled);
+        int                                 number                  () const;
+        Kind                                kind                    () const;
+        void                                setKind                 (Kind kind);
+        bool                                isFrameDisplay          () const;
+        const QString&                      expression              () const;
+        const QString&                      address                 () const;
+        void                                setAddress              (const QString& address);
+        const QString&                      dataType                () const;
+        void                                setDataType             (const QString& type);
+        const QString&                      scope                   () const;
+        void                                setScope                (const QString& scope);
+        bool                                hasResult               () const;
+        bool                                hasError                () const;
+        bool                                isOutOfScope            () const;
+        void                                setOutOfScope           (bool outOfScope);
+        bool                                isDisplayDisabled       () const;
+        void                                setDisplayDisabled      (bool disabled);
 
-        void                setValue                (const QString& valueText);
-        void                setError                (const QString& message);
+        void                                setValue                (const QString& valueText);
+        void                                setError                (const QString& message);
 
-        int                 rowAt                   (const QPointF& localPos) const;
-        int                 rowCount                () const;
-        const Row&          row                     (int index) const;
-        int                 rowIndexForPath         (const QString& path) const;
-        bool                pointerForPath          (const QString& path, QString* address) const;
-        QPointF             rowAnchor               (const QString& path, bool rightSide) const;
-        QPointF             titleAnchor             (bool rightSide) const;
-        qreal               titleHeight             () const;
+        int                                 rowAt                   (const QPointF& localPos) const;
+        int                                 rowCount                () const;
+        const Row&                          row                     (int index) const;
+        int                                 rowIndexForPath         (const QString& path) const;
+        bool                                pointerForPath          (const QString& path, QString* address) const;
+        QPointF                             rowAnchor               (const QString& path, bool rightSide) const;
+        QPointF                             titleAnchor             (bool rightSide) const;
+        qreal                               titleHeight             () const;
 
-        void                toggleCollapsed         (const QString& key);
-        void                setAllCollapsed         (bool collapsed);
+        void                                toggleCollapsed         (const QString& key);
+        void                                setAllCollapsed         (bool collapsed);
 
-        void                addEdge                 (SeerDataDisplayEdgeItem* edge);
-        void                removeEdge              (SeerDataDisplayEdgeItem* edge);
-        const QList<SeerDataDisplayEdgeItem*>& edges        () const;
-        void                adjustEdges             ();
+        void                                addEdge                 (SeerDataDisplayEdgeItem* edge);
+        void                                removeEdge              (SeerDataDisplayEdgeItem* edge);
+        const QList<SeerDataDisplayEdgeItem*>&
+                                            edges                   () const;
+        void                                adjustEdges             ();
 
-        QRectF              boundingRect            () const override;
-        void                paint                   (QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+        QRectF                              boundingRect            () const override;
+        void                                paint                   (QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
 
-        static QString      dereferenceExpression   (const QString& path);
+        static QString                      dereferenceExpression   (const QString& path);
 
     protected:
-        QVariant            itemChange              (GraphicsItemChange change, const QVariant& value) override;
-        void                mousePressEvent         (QGraphicsSceneMouseEvent* event) override;
-        void                hoverMoveEvent          (QGraphicsSceneHoverEvent* event) override;
+        QVariant                            itemChange              (GraphicsItemChange change, const QVariant& value) override;
+        void                                mousePressEvent         (QGraphicsSceneMouseEvent* event) override;
+        void                                hoverMoveEvent          (QGraphicsSceneHoverEvent* event) override;
 
     private:
-        bool                showsRows               () const;
-        void                rebuildRows             ();
-        void                addRows                 (const SeerDataDisplayValue& value, int depth);
-        void                collectLeaves           (const SeerDataDisplayValue& value, QHash<QString,QString>& leaves) const;
-        QRectF              rowRect                 (int index) const;
-        QRectF              toggleRect              (int index) const;
+        bool                                showsRows               () const;
+        void                                rebuildRows             ();
+        void                                addRows                 (const SeerDataDisplayValue& value, int depth);
+        void                                collectLeaves           (const SeerDataDisplayValue& value, QHash<QString,QString>& leaves) const;
+        QRectF                              rowRect                 (int index) const;
+        QRectF                              toggleRect              (int index) const;
 
-        int                         _number;
-        Kind                        _kind;
-        QString                     _expression;
-        QString                     _address;
-        QString                     _type;
-        QString                     _scope;             // Function whose locals the expression uses. "" for globals.
-        QString                     _error;
-        bool                        _hasResult;
-        bool                        _outOfScope;
-        bool                        _disabled;          // DDD's disabled display. Shows "(disabled)" and isn't refreshed.
-        bool                        _hadValue;          // Has had a valid value. _previousLeaves holds the last one.
+        int                                 _number;
+        Kind                                _kind;
+        QString                             _expression;
+        QString                             _address;
+        QString                             _type;
+        QString                             _scope;             // Function whose locals the expression uses. "" for globals.
+        QString                             _error;
+        bool                                _hasResult;
+        bool                                _outOfScope;
+        bool                                _disabled;          // DDD's disabled display. Shows "(disabled)" and isn't refreshed.
+        bool                                _hadValue;          // Has had a valid value. _previousLeaves holds the last one.
         SeerDataDisplayValue                _root;
-        QHash<QString,QString>      _previousLeaves;
-        QSet<QString>               _changed;
-        QSet<QString>               _collapsed;
-        QList<Row>                  _rows;
+        QHash<QString,QString>              _previousLeaves;
+        QSet<QString>                       _changed;
+        QSet<QString>                       _collapsed;
+        QList<Row>                          _rows;
         QList<SeerDataDisplayEdgeItem*>     _edges;
 
-        qreal                       _width;
-        qreal                       _height;
-        qreal                       _titleHeight;
-        qreal                       _rowHeight;
-        qreal                       _nameColumn;
+        qreal                               _width;
+        qreal                               _height;
+        qreal                               _titleHeight;
+        qreal                               _rowHeight;
+        qreal                               _nameColumn;
 };
 
 //
@@ -172,20 +173,20 @@ class SeerDataDisplayEdgeItem : public QGraphicsItem {
         SeerDataDisplayEdgeItem (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* to);
        ~SeerDataDisplayEdgeItem ();
 
-        SeerDataDisplayItem* from                    () const;
-        SeerDataDisplayItem* to                      () const;
-        const QString&      fromPath                () const;
-        const QString&      dataType                () const;
-        void                setDataType             (const QString& type);
-        void                detach                  ();
-        void                adjust                  ();
+        SeerDataDisplayItem*        from                    () const;
+        SeerDataDisplayItem*        to                      () const;
+        const QString&              fromPath                () const;
+        const QString&              dataType                () const;
+        void                        setDataType             (const QString& type);
+        void                        detach                  ();
+        void                        adjust                  ();
 
-        QRectF              boundingRect            () const override;
-        void                paint                   (QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+        QRectF                      boundingRect            () const override;
+        void                        paint                   (QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
 
     private:
-        SeerDataDisplayItem*         _from;
-        SeerDataDisplayItem*         _to;
+        SeerDataDisplayItem*        _from;
+        SeerDataDisplayItem*        _to;
         QString                     _fromPath;
         QString                     _type;          // Type of what the pointer points to, for alias arrows.
         QPainterPath                _path;
@@ -203,8 +204,8 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
         explicit SeerDataDisplayGraphicsView (QWidget* parent = nullptr);
        ~SeerDataDisplayGraphicsView ();
 
-        SeerDataDisplayItem*         createDisplay           (const QString& expression, SeerDataDisplayItem* from, const QString& fromPath);
-        SeerDataDisplayEdgeItem*            addEdge                 (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* to, const QString& type = QString());
+        SeerDataDisplayItem*        createDisplay           (const QString& expression, SeerDataDisplayItem* from, const QString& fromPath);
+        SeerDataDisplayEdgeItem*    addEdge                 (SeerDataDisplayItem* from, const QString& fromPath, SeerDataDisplayItem* to, const QString& type = QString());
         void                        removeEdge              (SeerDataDisplayEdgeItem* edge);
         void                        updateEdges             ();
         void                        placeDisplay            (SeerDataDisplayItem* display, SeerDataDisplayItem* from, const QString& fromPath);
@@ -215,11 +216,11 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
         void                        setDisplaysDisabled     (const QList<SeerDataDisplayItem*>& displays, bool disabled);
         void                        removeDisplays          (const QList<SeerDataDisplayItem*>& displays);
         void                        notifyDisplaysChanged   ();
-        QList<SeerDataDisplayItem*>  displays                () const;
-        QList<SeerDataDisplayItem*>  visibleDisplays         () const;
-        SeerDataDisplayItem*         findDisplayByAddress    (const QString& address, const QString& type = QString()) const;
-        SeerDataDisplayItem*         findDisplayByExpression (const QString& expression, const QString& scope = QString()) const;
-        SeerDataDisplayItem*         findFrameDisplay        (SeerDataDisplayItem::Kind kind) const;
+        QList<SeerDataDisplayItem*> displays                () const;
+        QList<SeerDataDisplayItem*> visibleDisplays         () const;
+        SeerDataDisplayItem*        findDisplayByAddress    (const QString& address, const QString& type = QString()) const;
+        SeerDataDisplayItem*        findDisplayByExpression (const QString& expression, const QString& scope = QString()) const;
+        SeerDataDisplayItem*        findFrameDisplay        (SeerDataDisplayItem::Kind kind) const;
 
     public slots:
         void                        layoutGraph             ();
@@ -246,8 +247,8 @@ class SeerDataDisplayGraphicsView : public QGraphicsView {
         void                        drawBackground          (QPainter* painter, const QRectF& rect) override;
 
     private:
-        SeerDataDisplayItem*         displayAt               (const QPoint& viewPos, int* rowIndex) const;
-        QList<SeerDataDisplayItem*>  childrenOf              (SeerDataDisplayItem* display) const;
+        SeerDataDisplayItem*        displayAt               (const QPoint& viewPos, int* rowIndex) const;
+        QList<SeerDataDisplayItem*> childrenOf              (SeerDataDisplayItem* display) const;
         QRectF                      visibleBoundingRect     () const;
         qreal                       layoutNode              (SeerDataDisplayItem* display, qreal x, qreal y, QSet<SeerDataDisplayItem*>& visited, qreal& right);
 

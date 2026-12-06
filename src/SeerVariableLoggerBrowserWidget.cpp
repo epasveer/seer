@@ -347,18 +347,18 @@ void SeerVariableLoggerBrowserWidget::handleContextMenu (const QPoint& pos) {
     QTreeWidgetItem* item = variablesTreeWidget->itemAt(pos);
 
     // Construct the menu.
-    QAction* addMemoryVisualizerAction           = new QAction();
-    QAction* addMemoryAsteriskVisualizerAction   = new QAction();
-    QAction* addMemoryAmpersandVisualizerAction  = new QAction();
-    QAction* addArrayVisualizerAction            = new QAction();
-    QAction* addArrayAsteriskVisualizerAction    = new QAction();
-    QAction* addArrayAmpersandVisualizerAction   = new QAction();
-    QAction* addMatrixVisualizerAction           = new QAction();
-    QAction* addMatrixAsteriskVisualizerAction   = new QAction();
-    QAction* addMatrixAmpersandVisualizerAction  = new QAction();
-    QAction* addStructVisualizerAction           = new QAction();
-    QAction* addStructAsteriskVisualizerAction   = new QAction();
-    QAction* addStructAmpersandVisualizerAction  = new QAction();
+    QAction* addMemoryVisualizerAction               = new QAction();
+    QAction* addMemoryAsteriskVisualizerAction       = new QAction();
+    QAction* addMemoryAmpersandVisualizerAction      = new QAction();
+    QAction* addArrayVisualizerAction                = new QAction();
+    QAction* addArrayAsteriskVisualizerAction        = new QAction();
+    QAction* addArrayAmpersandVisualizerAction       = new QAction();
+    QAction* addMatrixVisualizerAction               = new QAction();
+    QAction* addMatrixAsteriskVisualizerAction       = new QAction();
+    QAction* addMatrixAmpersandVisualizerAction      = new QAction();
+    QAction* addStructVisualizerAction               = new QAction();
+    QAction* addStructAsteriskVisualizerAction       = new QAction();
+    QAction* addStructAmpersandVisualizerAction      = new QAction();
     QAction* addDataDisplayVisualizerAction          = new QAction();
     QAction* addDataDisplayAsteriskVisualizerAction  = new QAction();
     QAction* addDataDisplayAmpersandVisualizerAction = new QAction();

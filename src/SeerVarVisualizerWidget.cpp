@@ -507,20 +507,20 @@ void SeerVarVisualizerWidget::handleContextMenu (const QPoint& pos) {
     QString variable = fullVariableName(item);
 
     // Create the menus.
-    QAction* expandItemAction                     = new QAction(QString("Expand item"));
-    QAction* collapseItemAction                   = new QAction(QString("Collapse item"));
-    QAction* addMemoryVisualizerAction            = new QAction(QString("\"%1\"").arg(variable));
-    QAction* addMemoryAsteriskVisualizerAction    = new QAction(QString("\"*%1\"").arg(variable));
-    QAction* addMemoryAmpersandVisualizerAction   = new QAction(QString("\"&&%1\"").arg(variable));
-    QAction* addArrayVisualizerAction             = new QAction(QString("\"%1\"").arg(variable));
-    QAction* addArrayAsteriskVisualizerAction     = new QAction(QString("\"*%1\"").arg(variable));
-    QAction* addArrayAmpersandVisualizerAction    = new QAction(QString("\"&&%1\"").arg(variable));
-    QAction* addMatrixVisualizerAction            = new QAction(QString("\"%1\"").arg(variable));
-    QAction* addMatrixAsteriskVisualizerAction    = new QAction(QString("\"*%1\"").arg(variable));
-    QAction* addMatrixAmpersandVisualizerAction   = new QAction(QString("\"&&%1\"").arg(variable));
-    QAction* addVarVisualizerAction               = new QAction(QString("\"%1\"").arg(variable));
-    QAction* addVarAsteriskVisualizerAction       = new QAction(QString("\"*%1\"").arg(variable));
-    QAction* addVarAmpersandVisualizerAction      = new QAction(QString("\"&&%1\"").arg(variable));
+    QAction* expandItemAction                        = new QAction(QString("Expand item"));
+    QAction* collapseItemAction                      = new QAction(QString("Collapse item"));
+    QAction* addMemoryVisualizerAction               = new QAction(QString("\"%1\"").arg(variable));
+    QAction* addMemoryAsteriskVisualizerAction       = new QAction(QString("\"*%1\"").arg(variable));
+    QAction* addMemoryAmpersandVisualizerAction      = new QAction(QString("\"&&%1\"").arg(variable));
+    QAction* addArrayVisualizerAction                = new QAction(QString("\"%1\"").arg(variable));
+    QAction* addArrayAsteriskVisualizerAction        = new QAction(QString("\"*%1\"").arg(variable));
+    QAction* addArrayAmpersandVisualizerAction       = new QAction(QString("\"&&%1\"").arg(variable));
+    QAction* addMatrixVisualizerAction               = new QAction(QString("\"%1\"").arg(variable));
+    QAction* addMatrixAsteriskVisualizerAction       = new QAction(QString("\"*%1\"").arg(variable));
+    QAction* addMatrixAmpersandVisualizerAction      = new QAction(QString("\"&&%1\"").arg(variable));
+    QAction* addVarVisualizerAction                  = new QAction(QString("\"%1\"").arg(variable));
+    QAction* addVarAsteriskVisualizerAction          = new QAction(QString("\"*%1\"").arg(variable));
+    QAction* addVarAmpersandVisualizerAction         = new QAction(QString("\"&&%1\"").arg(variable));
     QAction* addDataDisplayVisualizerAction          = new QAction(QString("\"%1\"").arg(variable));
     QAction* addDataDisplayAsteriskVisualizerAction  = new QAction(QString("\"*%1\"").arg(variable));
     QAction* addDataDisplayAmpersandVisualizerAction = new QAction(QString("\"&&%1\"").arg(variable));

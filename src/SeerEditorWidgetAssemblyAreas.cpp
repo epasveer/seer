@@ -1354,10 +1354,10 @@ void SeerEditorWidgetAssemblyArea::showContextMenu (const QPoint& pos, const QPo
         disableAction->setEnabled(false);
     }
 
-    addMemoryAddressVisualizerAction = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
-    addArrayAddressVisualizerAction  = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
-    addMatrixAddressVisualizerAction = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
-    addStructAddressVisualizerAction = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
+    addMemoryAddressVisualizerAction      = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
+    addArrayAddressVisualizerAction       = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
+    addMatrixAddressVisualizerAction      = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
+    addStructAddressVisualizerAction      = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
     addDataDisplayAddressVisualizerAction = new QAction(QString("\"%1\"").arg(textCursor().selectedText()));
 
     QMenu menu("Breakpoints", this);
