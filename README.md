@@ -218,6 +218,18 @@ Memory | Disassembly
 --- | ---
 ![](images/memoryvisualizer.png) | ![](images/memoryvisualizer_asm.png)
 
+Data Display
+------------
+
+This is the same as the DDD debugger's data display view.
+
+Variables are represented as boxes, with the variable's name and value. Pointers
+can be followed and are shown as a separate box that is linked to the previous box.
+
+Lots of options to manipulate the boxes.
+
+![](images/datadisplayvisualizer.png)
+
 Array 2D Visualizer
 -------------------
 
