@@ -218,8 +218,8 @@ Memory | Disassembly
 --- | ---
 ![](images/memoryvisualizer.png) | ![](images/memoryvisualizer_asm.png)
 
-Data Display
-------------
+Data Display Visualizer
+-----------------------
 
 This is the same as the DDD debugger's data display view.
 
