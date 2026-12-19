@@ -278,6 +278,13 @@ that are basic types can be edited.
 There is also a **Basic Struct Visualizer** that is more light weight, but can not follow pointers and can not
 be edited.
 
+ParallelStacks Visualizer
+-------------------------
+
+View and manage threads in a graph view. Similar to Visual Studio.
+
+![](images/parallelstacksvisualizer.png)
+
 Image Visualizer
 -----------------
 
