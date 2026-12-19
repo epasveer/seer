@@ -1,12 +1,11 @@
 <p align="center">
-  <img src="images/seergdb-logo.svg" alt="Seer logo" width="160">
+  <img src="images/seergdb-logo.svg" alt="Seer logo" width="200">
 </p>
 
 <h1 align="center">Seer</h1>
 
 <p align="center">
-  <b>A gui frontend to gdb for Linux.</b><br>
-  A simple, yet pleasing gui to gdb.
+  <b>A gui frontend to gdb for Linux.</b>
 </p>
 
 <p align="center">
