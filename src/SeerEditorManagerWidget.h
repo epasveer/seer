@@ -87,6 +87,7 @@ class SeerEditorManagerWidget : public QWidget, protected Ui::SeerEditorManagerW
         void                                            handleMaybeOpenAddress              (const QString& file, const QString& fullname, const QString& address);
         void                                            handleInsertBreakpoint              (QString breakpoint);
         void                                            handleInsertPrintpoint              (QString type, QString function, QString channel, QString parameters);
+        void                                            handleInsertTracepoint              (QString parameters, QStringList actions, int passcount);
         void                                            handleDeleteBreakpoints             (QString breakpoints);
         void                                            handleEnableBreakpoints             (QString breakpoints);
         void                                            handleDisableBreakpoints            (QString breakpoints);
@@ -103,6 +104,7 @@ class SeerEditorManagerWidget : public QWidget, protected Ui::SeerEditorManagerW
         void                                            handleAddArrayVisualizer            (QString expression);
         void                                            handleAddMatrixVisualizer           (QString expression);
         void                                            handleAddStructVisualizer           (QString expression);
+        void                                            handleAddDataDisplayVisualizer      (QString expression);
         void                                            handleRequestAssembly               (QString address);
         void                                            handleRequestSourceAndAssembly      (QString address);
         void                                            handleAssemblyConfigChanged         ();
@@ -127,6 +129,7 @@ class SeerEditorManagerWidget : public QWidget, protected Ui::SeerEditorManagerW
         void                                            refreshStackFrames                  ();
         void                                            insertBreakpoint                    (QString breakpoint);
         void                                            insertPrintpoint                    (QString type, QString function, QString channel, QString parameters);
+        void                                            insertTracepoint                    (QString parameters, QStringList actions, int passcount);
         void                                            deleteBreakpoints                   (QString breakpoints);
         void                                            enableBreakpoints                   (QString breakpoints);
         void                                            disableBreakpoints                  (QString breakpoints);
@@ -141,6 +144,7 @@ class SeerEditorManagerWidget : public QWidget, protected Ui::SeerEditorManagerW
         void                                            addArrayVisualizer                  (QString expression);
         void                                            addMatrixVisualizer                 (QString expression);
         void                                            addStructVisualizer                 (QString expression);
+        void                                            addDataDisplayVisualizer            (QString expression);
         void                                            requestAssembly                     (QString address);
         void                                            requestSourceAndAssembly            (QString address);
         void                                            showMessage                         (QString message, int time);

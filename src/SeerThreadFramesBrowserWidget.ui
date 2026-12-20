@@ -87,6 +87,27 @@
       </widget>
      </item>
      <item>
+      <widget class="Line" name="line">
+       <property name="orientation">
+        <enum>Qt::Vertical</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="parallelStacksToolButton">
+       <property name="toolTip">
+        <string>Launch the ParallelStacks Visualizer.</string>
+       </property>
+       <property name="text">
+        <string>...</string>
+       </property>
+       <property name="icon">
+        <iconset resource="resource.qrc">
+         <normaloff>:/seer/resources/thenounproject/memory.svg</normaloff>:/seer/resources/thenounproject/memory.svg</iconset>
+       </property>
+      </widget>
+     </item>
+     <item>
       <spacer name="horizontalSpacer">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
@@ -116,17 +137,17 @@
      </column>
      <column>
       <property name="text">
-       <string>Thread Id</string>
+       <string>ThreadID</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Name</string>
       </property>
      </column>
      <column>
       <property name="text">
        <string>State</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Target Id</string>
       </property>
      </column>
      <column>
@@ -156,12 +177,12 @@
      </column>
      <column>
       <property name="text">
-       <string>Name</string>
+       <string>Level</string>
       </property>
      </column>
      <column>
       <property name="text">
-       <string>Level</string>
+       <string>TargetID</string>
       </property>
      </column>
      <column>

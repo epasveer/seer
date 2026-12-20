@@ -9,6 +9,7 @@
 #include <QtGui/QImageReader>
 #include <QtGui/QImageWriter>
 #include <QtGui/QPainter>
+#include <QtGui/QWheelEvent>
 #include <QtCore/QDebug>
 #include <QtPrintSupport/QPrintDialog>
 
@@ -18,6 +19,8 @@
 //
 
 QImageViewer::QImageViewer (QWidget* parent) : QWidget(parent) {
+
+    setFocusPolicy(Qt::StrongFocus); // So the widget can take focus and receive the +/-/ESC zoom keys.
 
     _zoomFactor = 1.0;
 
@@ -34,9 +37,13 @@ QImageViewer::QImageViewer (QWidget* parent) : QWidget(parent) {
     _scrollArea->setWidget(_imageLabel);
     _scrollArea->setWidgetResizable(false);
 
+    // The scroll area consumes wheel events for scrolling, so watch its
+    // viewport to catch Ctrl+wheel for zooming.
+    _scrollArea->viewport()->installEventFilter(this);
+
     layout->addWidget(_scrollArea);
 
-    _imageLabel->setPixmap(QPixmap::fromImage(_image));
+    clearImage();
 }
 
 QImageViewer::~QImageViewer () {
@@ -98,6 +105,13 @@ void QImageViewer::setImage (const QImage& image) {
 const QImage& QImageViewer::image () const {
 
     return _image;
+}
+
+void QImageViewer::clearImage () {
+
+    _image = QImage();
+
+    _imageLabel->setPixmap(QPixmap());
 }
 
 void QImageViewer::setText (const QString& text) {
@@ -167,7 +181,30 @@ void QImageViewer::keyPressEvent (QKeyEvent* event) {
     }
 }
 
-void QImageViewer::enterEvent (QEvent* event) {
+bool QImageViewer::eventFilter (QObject* object, QEvent* event) {
+
+    // Ctrl+wheel over the image zooms in or out. A plain wheel keeps
+    // scrolling the image as usual.
+    if (object == _scrollArea->viewport() && event->type() == QEvent::Wheel) {
+
+        QWheelEvent* wheelEvent = static_cast<QWheelEvent*>(event);
+
+        if (wheelEvent->modifiers() & Qt::ControlModifier) {
+
+            if (wheelEvent->angleDelta().y() > 0) {
+                zoomIn();
+            }else if (wheelEvent->angleDelta().y() < 0) {
+                zoomOut();
+            }
+
+            return true;
+        }
+    }
+
+    return QWidget::eventFilter(object, event);
+}
+
+void QImageViewer::enterEvent (QEnterEvent* event) {
 
     Q_UNUSED(event);
 

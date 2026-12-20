@@ -95,6 +95,10 @@ void SeerMatrixVisualizerWidget::setVariableName (const QString& name) {
         return;
     }
 
+    // Coalesce this variable's setup (data reset + offset/stride) into
+    // a single table rebuild; the guard flushes it when it leaves scope.
+    SeerMatrixWidget::BulkUpdate bulk(matrixTableWidget);
+
     setVariableAddress("");
 
     // Clear old contents.
@@ -238,8 +242,10 @@ void SeerMatrixVisualizerWidget::handleText (const QString& text) {
                 }
             }
 
-            // Set the variable address.
+            // Set the variable address and read the memory there.
             setVariableAddress(address);
+
+            readMemory();
         }
 
         if (id_text.toInt() == _rowsId) {
@@ -312,6 +318,11 @@ void SeerMatrixVisualizerWidget::handleText (const QString& text) {
 
                 // Give the byte array to the hex widget.
                 bool ok;
+
+                // Coalesce the data/offset/stride/dimensions updates into a
+                // single table rebuild; the guard flushes it when it leaves scope.
+                SeerMatrixWidget::BulkUpdate bulk(matrixTableWidget);
+
                 matrixTableWidget->setData(new SeerMatrixWidget::DataStorageArray(array));
 
                 if (matrixOffsetLineEdit->text() != "") {
@@ -417,8 +428,9 @@ void SeerMatrixVisualizerWidget::handleText (const QString& text) {
             matrixStrideLineEdit->setFocus();
         }
 
-    // At a stopping point, refresh.
-    }else if (text.startsWith("*stopped,reason=\"")) {
+    // At a stopping point, refresh. Skip the "exited" reasons: the program
+    // is gone and reading the matrix would fail with a memory error.
+    }else if (text.startsWith("*stopped,reason=\"") && text.startsWith("*stopped,reason=\"exited") == false) {
 
         if (autoRefreshCheckBox->isChecked()) {
             handleRefreshButton();
@@ -435,6 +447,14 @@ void SeerMatrixVisualizerWidget::handleRefreshButton () {
         return;
     }
 
+    // Re-evaluate the variable's address first: it may have changed since the
+    // last stop (or the variable may not have existed yet). The answer then
+    // reads the memory at the fresh address. See readMemory().
+    emit evaluateVariableExpression(_variableId, variableNameLineEdit->text());
+}
+
+void SeerMatrixVisualizerWidget::readMemory () {
+
     if (variableAddressLineEdit->text() == "") {
         return;
     }
@@ -443,7 +463,18 @@ void SeerMatrixVisualizerWidget::handleRefreshButton () {
         return;
     }
 
+    // A null address can't be read (a matrix before its construction, for
+    // example). Keep the "0x0" visible but don't ask gdb.
+    if (variableAddressLineEdit->text() == "0x0") {
+        return;
+    }
+
     int bytes = matrixRowsLineEdit->text().toInt() * matrixColumnsLineEdit->text().toInt() * Seer::typeBytes(matrixDisplayFormatComboBox->currentText());
+
+    // Nothing to read yet (no rows/columns).
+    if (bytes <= 0) {
+        return;
+    }
 
     // qDebug() << "Asking for" << bytes << "bytes of matrix data.";
 
@@ -528,7 +559,7 @@ void SeerMatrixVisualizerWidget::handleElementStrideLineEdit () {
 
     // A regular integer? Return.
     QRegularExpression re("[0-9]+");
-    QRegularExpressionMatch match = re.match(variableRows());
+    QRegularExpressionMatch match = re.match(variableStride());
 
     if (match.hasMatch()) {
         return;
@@ -618,8 +649,8 @@ void SeerMatrixVisualizerWidget::handleDataChanged () {
 
     // Calculate statistics.
     double val  = 0.0;
-    double min  = 0.0;
-    double max  = 0.0;
+    double min  = values[0];
+    double max  = values[0];
     double sum  = 0.0;
     double sum2 = 0.0;
     double avg  = 0.0;

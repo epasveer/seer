@@ -27,6 +27,8 @@ namespace Seer {
     QString                     filterBareNewLines          (const QString& str);
     QString                     filterEscapes               (const QString& str);
     QStringList                 filterEscapes               (const QStringList& strings);
+    QString                     normalizeSourcePath         (const QString& path);
+    QString                     normalizeFileKey            (const QString& path);
     QString                     expandTabs                  (const QString& str, int tabwidth, bool morph);
     QString                     expandEnv                   (const QString& str, bool* ok = nullptr);
     QStringList                 parse                       (const QString& str, const QString& search, QChar startBracket, QChar endBracket, bool includeSearch);
@@ -35,11 +37,14 @@ namespace Seer {
     bool                        hasBookends                 (const QString& str, QChar startBracket, QChar endBracket);
     QString                     filterBookends              (const QString& str, QChar startBracket, QChar endBracket);
     QStringList                 filterBookends              (const QStringList& strings, QChar startBracket, QChar endBracket);
+    QString                     splitFormatSuffix           (const QString& expression, QString& format);
     QStringList                 parseCommaList              (const QString& str);
     QStringList                 parseCommaList              (const QString& str, QChar startBracket, QChar endBracket);
     QStringList                 parseArray                  (const QString& parentName, const QString& str);
     QMap<QString,QString>       createKeyValueMap           (const QStringList& list, QChar separator);
     QStringPair                 parseNameValue              (const QString& str, QChar separator);
+    QList<QStringPair>          splitMI                     (const QString& text);
+    QMap<QString,QString>       mapMI                       (const QString& text);
     QString                     quoteChars                  (const QString& str, const QString& chars);
     QStringList                 quoteChars                  (const QStringList& strings, const QString& chars);
     QString                     varObjParent                (const QString& str);
@@ -72,6 +77,7 @@ namespace Seer {
     const QString&              iconColorTheme              ();
     void                        colorizeAllIcons            (QWidget* parent, const QString& colorTheme, const QSize& size = QSize(32,32));
     void                        colorizeListWidgetItemIcon  (QListWidgetItem* item, const QString& colorTheme, const QSize& size = QSize(32,32));
+    bool                        isAutoColorThemeDark        ();
     void                        colorizeChartViewItem       (QChartView* item, const QString& colorTheme);
     QIcon                       colorizeIcon                (const QIcon& icon, const QString& colorTheme, const QSize& size = QSize(32,32));
     QIcon                       colorizeIcon                (const QIcon& icon, const QColor& color, const QSize& size = QSize(32,32));

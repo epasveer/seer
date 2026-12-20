@@ -37,6 +37,7 @@ class SeerStackArgumentsBrowserWidget : public QWidget, protected Ui::SeerStackA
         void                addArrayVisualizer                  (QString expression);
         void                addMatrixVisualizer                 (QString expression);
         void                addStructVisualizer                 (QString expression);
+        void                addDataDisplayVisualizer            (QString expression);
 
     protected:
         void                handleItemCreate                    (QTreeWidgetItem* parentItem, const QString& level_text, const QString& name_text, const QString& value_text);

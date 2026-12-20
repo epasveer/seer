@@ -135,6 +135,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
     signals:
         void                                        insertBreakpoint                    (QString breakpoint);
         void                                        insertPrintpoint                    (QString type, QString function, QString channel, QString parameters);
+        void                                        insertTracepoint                    (QString parameters, QStringList actions, int passcount);
         void                                        deleteBreakpoints                   (QString breakpoints);
         void                                        enableBreakpoints                   (QString breakpoints);
         void                                        disableBreakpoints                  (QString breakpoints);
@@ -149,6 +150,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         void                                        addArrayVisualizer                  (QString expression);
         void                                        addMatrixVisualizer                 (QString expression);
         void                                        addStructVisualizer                 (QString expression);
+        void                                        addDataDisplayVisualizer            (QString expression);
         void                                        showSearchBar                       (bool flag);
         void                                        showAlternateBar                    (bool flag);
         void                                        showReloadBar                       (bool flag);
@@ -165,8 +167,10 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
 
     protected:
         void                                        resizeEvent                         (QResizeEvent* event);
+        bool                                        viewportEvent                       (QEvent* event) override;
         void                                        contextMenuEvent                    (QContextMenuEvent* event);
         void                                        mouseReleaseEvent                   (QMouseEvent* event);
+        void                                        mouseDoubleClickEvent               (QMouseEvent* event) override;
         bool                                        event                               (QEvent* event);
         void                                        showExpressionTooltip               ();
         void                                        hideExpressionTooltip               ();
@@ -182,6 +186,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         void                                        updateBreakPointArea                (const QRect& rect, int dy);
         void                                        updateMiniMapArea                   (const QRect& rect, int dy);
         void                                        invalidateMiniMapCache              ();
+        void                                        updateMiniMapGeometry               ();
 
     private:
         void                                        handleCursorPositionChanged         ();
@@ -218,7 +223,6 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         SeerEditorWidgetSourceMiniMapArea*          _miniMapArea;
         QPixmap                                     _miniMapPixmap;
         bool                                        _miniMapPixmapDirty;
-        qreal                                       _miniMapContentHeight;
 
         SeerSourceHighlighter*                      _sourceHighlighter;
         SeerHighlighterSettings                     _sourceHighlighterSettings;
@@ -228,6 +232,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         QString                                     _externalEditorCommand;
         bool                                        _autoSourceReload;
         int                                         _ignoreThumbMouseEvent = 0;
+        bool                                        _doubleClicked = false;
 
         // Variables for Goto Definition (Alt + Click)
         static QTimer*                              _altHeldTimer;
@@ -289,10 +294,16 @@ class SeerEditorWidgetSourceMiniMapArea : public QWidget {
         void                                        mousePressEvent                     (QMouseEvent* event) override;
         void                                        mouseMoveEvent                      (QMouseEvent* event) override;
         void                                        mouseReleaseEvent                   (QMouseEvent* event) override;
+        void                                        leaveEvent                          (QEvent* event) override;
+        void                                        wheelEvent                          (QWheelEvent* event) override;
 
     private:
         SeerEditorWidgetSourceArea*                 _editorWidget;
         bool                                        _dragging;
+        int                                         _dragStartY;
+        int                                         _dragStartValue;
+        SeerPlainTextMiniMapPreview*                _preview;
+        QTimer*                                     _scrollTipTimer;
 };
 
 #include "ui_SeerEditorWidgetSource.h"

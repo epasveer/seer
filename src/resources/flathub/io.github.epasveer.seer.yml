@@ -24,6 +24,6 @@ modules:
     sources:
       - type: git
         url: https://github.com/epasveer/seer.git
-        commit: 6f93e7eca6077faa2152a9130eb16d4b40a856a9
-        # tag: v2.7
+        tag: v2.8.1
+        commit: 97076f16ef808317c14238cbbb60b9f2da9b6cb8
 

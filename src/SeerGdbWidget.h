@@ -13,9 +13,13 @@
 #include "SeerWatchpointsBrowserWidget.h"
 #include "SeerCatchpointsBrowserWidget.h"
 #include "SeerPrintpointsBrowserWidget.h"
+#include "SeerTracepointsBrowserWidget.h"
 #include "SeerCheckpointsBrowserWidget.h"
+#include "SeerDataDisplayVisualizerWidget.h"
 #include "GdbMonitor.h"
 #include "SeerOpenOCDWidget.h"
+#include <QtCore/QMap>
+#include <QtCore/QPointer>
 #include <QtCore/QProcess>
 #include <QtCore/QVector>
 #include <QtWidgets/QWidget>
@@ -318,6 +322,8 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbStackSelectFrame                   (int frameno);
         void                                handleGdbStackListLocals                    ();
         void                                handleGdbStackListArguments                 ();
+        void                                handleGdbStackListVariableNames             (int expressionid);
+        void                                handleGdbStackListVariableValues            (int expressionid);
         void                                handleGdbGenericpointList                   ();
         void                                handleGdbBreakpointDelete                   (QString breakpoints);
         void                                handleGdbBreakpointEnable                   (QString breakpoints);
@@ -344,10 +350,22 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbPrintpointEnable                   (QString breakpoints);
         void                                handleGdbPrintpointDisable                  (QString breakpoints);
         void                                handleGdbPrintpointInsert                   (QString type, QString function, QString channel, QString parameters);
+        void                                handleGdbTracepointInsert                   (QString parameters, QStringList actions, int passcount);
+        void                                handleGdbTracepointPasscount                (QString tracepoint, int count);
+        void                                handleGdbTracepointReplies                  (const QString& text);
+        void                                handleGdbTraceStart                         ();
+        void                                handleGdbTraceStop                          ();
+        void                                handleGdbTraceStatus                        ();
+        void                                handleGdbTraceFind                          (int frameno);
+        void                                handleGdbTraceScan                          (QList<int> frames, int selectedFrame);
+        void                                handleGdbTraceScanReply                     (const QString& text);
+        void                                handleGdbTraceCollected                     ();
+        void                                handleGdbTraceSave                          (QString filename);
         void                                handleGdbThreadListFrames                   ();
         void                                handleGdbThreadListIds                      ();
         void                                handleGdbThreadListGroups                   ();
         void                                handleGdbThreadSelectId                     (int threadid);
+        void                                handleGdbThreadSelectFrame                  (int threadid, int frameno);
         void                                handleGdbAdaListTasks                       ();
         void                                handleGdbAdaListExceptions                  ();
         void                                handleGdbSkipList                           ();
@@ -366,6 +384,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbSignalListValues                   (QString names);
         void                                handleGdbSignalSetValue                     (QString name, QString stop, QString print, QString pass);
         void                                handleGdbDataEvaluateExpression             (int expressionid, QString expression);
+        void                                handleGdbDataEvaluateExpressionFormat       (int expressionid, QString expression, QString format);
         void                                handleGdbVarObjCreate                       (int expressionid, QString expression);
         void                                handleGdbVarObjListChildren                 (int expressionid, QString objname);
         void                                handleGdbVarObjUpdate                       (int expressionid, QString objname);
@@ -378,22 +397,28 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbDataDeleteExpressions              (QString expressionids);
         void                                handleGdbMemoryAddExpression                (QString expression);
         void                                handleGdbArrayAddExpression                 (QString expression);
+        void                                handleGdbArray3DAddExpression               (QString expression);
         void                                handleGdbMatrixAddExpression                (QString expression);
         void                                handleGdbStructAddExpression                (QString expression);
         void                                handleGdbVarAddExpression                   (QString expression);
         void                                handleGdbImageAddExpression                 (QString expression);
+        void                                handleGdbDataDisplayAddExpression           (QString expression);
         void                                handleGdbMemoryEvaluateExpression           (int expressionid, QString address, int count);
         void                                handleGdbMemoryEvaluateExpression           (int expressionid, QString address, int offset, int count);
         void                                handleGdbAsmEvaluateExpression              (int expressionid, QString address, int count, int mode);
         void                                handleGdbArrayEvaluateExpression            (int expressionid, QString address, int count);
         void                                handleGdbGetAssembly                        (QString address);
         void                                handleGdbGetSourceAndAssembly               (QString address);
+        void                                handleGdbParallelStackFrames                (int expressionid);
         void                                handleGdbMemoryVisualizer                   ();
         void                                handleGdbArrayVisualizer                    ();
+        void                                handleGdbArray3DVisualizer                  ();
         void                                handleGdbMatrixVisualizer                   ();
         void                                handleGdbStructVisualizer                   ();
         void                                handleGdbVarVisualizer                      ();
         void                                handleGdbImageVisualizer                    ();
+        void                                handleGdbParallelStacksVisualizer           ();
+        void                                handleGdbDataDisplayVisualizer              ();
         void                                handleGdbMonitor                            ();
         void                                handleSplitterMoved                         (int pos, int index);
         void                                handleGdbAssemblyDisassemblyFlavor          ();
@@ -414,6 +439,8 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                firePendingDebugOnInitCommand               ();
 
     signals:
+        void                                traceFrameScanned                           (int frameno, QString tracepoint);
+        void                                traceScanFinished                           ();
         void                                stoppingPointReached                        ();
         void                                sessionTerminated                           ();
         void                                changeWindowTitle                           (QString title);
@@ -446,6 +473,15 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         bool                                _gdbASyncMode;
         bool                                _gdbNonStopMode;
         bool                                _gdbServerDebug;
+        bool                                _targetRunning;
+        bool                                _traceFrameSelected;
+        int                                 _traceFindIgnore;
+        int                                 _traceScanID;               // Zero if not scanning.
+        int                                 _traceScanEndID;
+        QList<int>                          _traceScanFrames;
+        int                                 _traceScanSelected;
+        QMap<int,QStringList>               _pendingTracepointActions;
+        QMap<int,int>                       _pendingTracepointPasscounts;
         bool                                _gdbHandleTerminatingException;
         bool                                _gdbRandomizeStartAddress;
         bool                                _gdbEnablePrettyPrinting;
@@ -486,6 +522,8 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         QVector<QString>                    _dataExpressionName;
 
         QStringList                         _ignoreFilePatterns;
+
+        QPointer<SeerDataDisplayVisualizerWidget> _dataDisplayVisualizer; // The one DataDisplay window, like DDD's Data Window.
 
         // OpenOCD variables
         SeerOpenOCDWidget*                  _openocdWidget;

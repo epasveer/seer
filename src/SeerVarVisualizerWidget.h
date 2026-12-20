@@ -30,6 +30,7 @@ class SeerVarVisualizerWidget : public QWidget, protected Ui::SeerVarVisualizerW
         void                addArrayVisualizer                  (QString expression);
         void                addMatrixVisualizer                 (QString expression);
         void                addVarVisualizer                    (QString expression);
+        void                addDataDisplayVisualizer            (QString expression);
 
     public slots:
         void                handleText                          (const QString& text);

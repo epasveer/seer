@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10.0)
 
-project(seergdb VERSION 2.8.0 LANGUAGES CXX)
+project(seergdb VERSION 2.8.1 LANGUAGES CXX)
 
 set(PROJECT_NAME seergdb)
 
@@ -32,7 +32,6 @@ if(${QTVERSION} STREQUAL "QT6")
     find_package(Qt6 COMPONENTS REQUIRED PrintSupport)
     find_package(Qt6 COMPONENTS REQUIRED Charts)
     find_package(Qt6 COMPONENTS REQUIRED Svg)
-    find_package(Qt6 COMPONENTS REQUIRED OpenGL)
     find_package(Qt6 COMPONENTS REQUIRED Network)
     find_package(Qt6 COMPONENTS REQUIRED SerialPort)
 
@@ -52,6 +51,7 @@ elseif(${QTVERSION} STREQUAL "QT5")
     set(CMAKE_CXX_EXTENSIONS OFF)
 endif()
 
+
 # Define the source location of header files
 set(HEADER_FILES
     GdbMonitor.h
@@ -63,6 +63,7 @@ set(HEADER_FILES
     QDetachTabWidget.h
     QZoomChartView.h
     QZoomChart.h
+    QChart3DWidget.h
     QClearLineEdit.h
     QIndexTreeWidget.h
     QStringPair.h
@@ -80,6 +81,9 @@ set(HEADER_FILES
     SeerCatchpointsBrowserWidget.h
     SeerPrintpointCreateDialog.h
     SeerPrintpointsBrowserWidget.h
+    SeerTracepointCreateDialog.h
+    SeerTracepointOutputBrowserWidget.h
+    SeerTracepointsBrowserWidget.h
     SeerCheckpointsBrowserWidget.h
     SeerCommandLogsWidget.h
     SeerSeerLogWidget.h
@@ -107,12 +111,22 @@ set(HEADER_FILES
     SeerMarixWidget.h
     SeerLogWidget.h
     SeerMainWindow.h
-    SeerArrayVisualizerWidget.h
+    SeerArray2DVisualizerWidget.h
+    SeerArray3DVisualizerWidget.h
+    SeerArray3DWidget.h
     SeerMatrixVisualizerWidget.h
     SeerMemoryVisualizerWidget.h
     SeerStructVisualizerWidget.h
     SeerVarVisualizerWidget.h
     SeerImageVisualizerWidget.h
+    SeerParallelStacksVisualizerWidget.h
+    SeerParallelStacksGraphicsView.h
+    SeerParallelStacksCommon.h
+    SeerParallelStacksSettingsDialog.h
+    SeerParallelStacksFilterWidget.h
+    SeerDataDisplayVisualizerWidget.h
+    SeerDataDisplayGraphicsView.h
+    SeerDataDisplayEditorDialog.h
     SeerGdbMonitorWidget.h
     SeerRegisterValuesBrowserWidget.h
     SeerRegisterEditValueDialog.h
@@ -151,6 +165,7 @@ set(HEADER_FILES
     SeerWatchpointsBrowserWidget.h
     SeerSourceHighlighter.h
     SeerAdaSourceHighlighter.h
+    SeerFortranSourceHighlighter.h
     SeerCppSourceHighlighter.h
     SeerOdinSourceHighlighter.h
     SeerRustSourceHighlighter.h
@@ -182,6 +197,7 @@ set(SOURCE_FILES
     QDetachTabWidget.cpp
     QZoomChartView.cpp
     QZoomChart.cpp
+    QChart3DWidget.cpp
     QClearLineEdit.cpp
     QIndexTreeWidget.cpp
     QHistoryLineEdit.cpp
@@ -198,6 +214,9 @@ set(SOURCE_FILES
     SeerCatchpointsBrowserWidget.cpp
     SeerPrintpointCreateDialog.cpp
     SeerPrintpointsBrowserWidget.cpp
+    SeerTracepointCreateDialog.cpp
+    SeerTracepointOutputBrowserWidget.cpp
+    SeerTracepointsBrowserWidget.cpp
     SeerCheckpointsBrowserWidget.cpp
     SeerCommandLogsWidget.cpp
     SeerSeerLogWidget.cpp
@@ -224,12 +243,22 @@ set(SOURCE_FILES
     SeerMatrixWidget.cpp
     SeerLogWidget.cpp
     SeerMainWindow.cpp
-    SeerArrayVisualizerWidget.cpp
+    SeerArray2DVisualizerWidget.cpp
+    SeerArray3DVisualizerWidget.cpp
+    SeerArray3DWidget.cpp
     SeerMatrixVisualizerWidget.cpp
     SeerMemoryVisualizerWidget.cpp
     SeerStructVisualizerWidget.cpp
     SeerVarVisualizerWidget.cpp
     SeerImageVisualizerWidget.cpp
+    SeerParallelStacksVisualizerWidget.cpp
+    SeerParallelStacksGraphicsView.cpp
+    SeerParallelStacksCommon.cpp
+    SeerParallelStacksSettingsDialog.cpp
+    SeerParallelStacksFilterWidget.cpp
+    SeerDataDisplayVisualizerWidget.cpp
+    SeerDataDisplayGraphicsView.cpp
+    SeerDataDisplayEditorDialog.cpp
     SeerGdbMonitorWidget.cpp
     SeerRegisterValuesBrowserWidget.cpp
     SeerRegisterEditValueDialog.cpp
@@ -268,6 +297,7 @@ set(SOURCE_FILES
     SeerWatchpointsBrowserWidget.cpp
     SeerSourceHighlighter.cpp
     SeerAdaSourceHighlighter.cpp
+    SeerFortranSourceHighlighter.cpp
     SeerCppSourceHighlighter.cpp
     SeerOdinSourceHighlighter.cpp
     SeerRustSourceHighlighter.cpp
@@ -316,7 +346,7 @@ add_executable(${PROJECT_NAME} ${SYSTEM_TYPE} ${SOURCE_FILES})
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
 
 if(${QTVERSION} STREQUAL "QT6")
-    target_link_libraries(${PROJECT_NAME} Qt6::Widgets Qt6::Gui Qt6::Core Qt6::PrintSupport Qt6::Charts Qt6::Svg Qt6::OpenGL Qt6::Network Qt6::SerialPort)
+    target_link_libraries(${PROJECT_NAME} Qt6::Widgets Qt6::Gui Qt6::Core Qt6::PrintSupport Qt6::Charts Qt6::Svg Qt6::Network Qt6::SerialPort)
 elseif(${QTVERSION} STREQUAL "QT5")
     target_link_libraries(${PROJECT_NAME} Qt5::Widgets Qt5::Gui Qt5::Core Qt5::PrintSupport Qt5::Charts)
 endif()

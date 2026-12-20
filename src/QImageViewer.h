@@ -24,6 +24,7 @@ class QImageViewer : public QWidget {
         bool                    saveFileDialog          (const QString& file);
         void                    setImage                (const QImage& image);
         const QImage&           image                   () const;
+        void                    clearImage              ();
         void                    setText                 (const QString& text);
 
         double                  zoomFactor              () const;
@@ -37,8 +38,9 @@ class QImageViewer : public QWidget {
 
     protected slots:
         void                    keyPressEvent           (QKeyEvent* event);
-        void                    enterEvent              (QEvent*    event);
-        void                    leaveEvent              (QEvent*    event);
+        bool                    eventFilter             (QObject* object, QEvent* event) override;
+        void                    enterEvent              (QEnterEvent* event) override;
+        void                    leaveEvent              (QEvent*    event) override;
 
     private:
         QImage                  _image;

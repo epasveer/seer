@@ -20,6 +20,7 @@
 #include <QtCore/QTextStream>
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
+#include <QtCore/QDir>
 #include <QtCore/QDebug>
 #include <QScrollBar>
 #include <QPlainTextEdit>
@@ -140,7 +141,7 @@ void SeerEditorManagerWidget::dumpEntries () const {
 
 bool SeerEditorManagerWidget::hasEntry (const QString& fullname) const {
 
-    if (_entries.find(fullname) != _entries.end()) {
+    if (_entries.find(Seer::normalizeFileKey(fullname)) != _entries.end()) {
         return true;
     }
 
@@ -151,21 +152,26 @@ SeerEditorManagerEntries::iterator SeerEditorManagerWidget::addEntry (const QStr
 
     //qDebug() << "Add entry:" << fullname << file;
 
+    // The key folds separators and case (Windows filesystems are
+    // case-insensitive); the stored fullname keeps the forward-slash
+    // spelling with its original case.
+    const QString normalized = Seer::normalizeSourcePath(fullname);
+
     SeerEditorManagerEntry entry;
 
-    entry.fullname = fullname;
+    entry.fullname = normalized;
     entry.file     = file;
     entry.widget   = 0;
 
-    return _entries.insert(fullname, entry);
+    return _entries.insert(Seer::normalizeFileKey(fullname), entry);
 }
 
 SeerEditorManagerEntries::iterator SeerEditorManagerWidget::findEntry (const QString& fullname) {
-    return _entries.find(fullname);
+    return _entries.find(Seer::normalizeFileKey(fullname));
 }
 
 SeerEditorManagerEntries::const_iterator SeerEditorManagerWidget::findEntry (const QString& fullname) const {
-    return _entries.find(fullname);
+    return _entries.find(Seer::normalizeFileKey(fullname));
 }
 
 SeerEditorManagerEntries::iterator SeerEditorManagerWidget::beginEntry () {
@@ -417,7 +423,16 @@ bool SeerEditorManagerWidget::editorMinimapEnabled () const {
 
 void SeerEditorManagerWidget::setEditorAlternateDirectories (const QStringList alternateDirectories) {
 
-    _editorAlternateDirectories = alternateDirectories;
+    // Normalize to forward slashes so the joins in
+    // SeerEditorWidgetSourceArea::findFile() stay consistent no matter
+    // which form the directory dialog returned.
+    QStringList normalized;
+
+    for (const QString& directory : alternateDirectories) {
+        normalized << Seer::normalizeSourcePath(directory);
+    }
+
+    _editorAlternateDirectories = normalized;
 
     // Update current editors.
     SeerEditorManagerEntries::iterator b = beginEntry();
@@ -1110,11 +1125,12 @@ SeerEditorWidgetSource* SeerEditorManagerWidget::createEditorWidgetTab (const QS
     // Set the tooltip for the tab.
     int tabno = tabWidget->addTab(editorWidget, QFileInfo(file).fileName());
 
-    tabWidget->setTabToolTip(tabno, QFileInfo(file).fileName() + " : " + fullname);
+    tabWidget->setTabToolTip(tabno, QFileInfo(file).fileName() + " : " + QDir::toNativeSeparators(fullname));
 
     // Connect signals.
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::insertBreakpoint,              this, &SeerEditorManagerWidget::handleInsertBreakpoint);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::insertPrintpoint,              this, &SeerEditorManagerWidget::handleInsertPrintpoint);
+    QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::insertTracepoint,              this, &SeerEditorManagerWidget::handleInsertTracepoint);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::deleteBreakpoints,             this, &SeerEditorManagerWidget::handleDeleteBreakpoints);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::enableBreakpoints,             this, &SeerEditorManagerWidget::handleEnableBreakpoints);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::disableBreakpoints,            this, &SeerEditorManagerWidget::handleDisableBreakpoints);
@@ -1129,6 +1145,7 @@ SeerEditorWidgetSource* SeerEditorManagerWidget::createEditorWidgetTab (const QS
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addArrayVisualizer,            this, &SeerEditorManagerWidget::handleAddArrayVisualizer);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addMatrixVisualizer,           this, &SeerEditorManagerWidget::handleAddMatrixVisualizer);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addStructVisualizer,           this, &SeerEditorManagerWidget::handleAddStructVisualizer);
+    QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addDataDisplayVisualizer,      this, &SeerEditorManagerWidget::handleAddDataDisplayVisualizer);
     QObject::connect(editorWidget,               &SeerEditorWidgetSource::addAlternateDirectory,             this, &SeerEditorManagerWidget::handleAddAlternateDirectory);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addToMouseNavigation,          this, &SeerEditorManagerWidget::handleAddToMouseNavigation);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::signalGotoDefinition,          this, &SeerEditorManagerWidget::gotoDefinitionForwarder);
@@ -1176,11 +1193,12 @@ SeerEditorWidgetSource* SeerEditorManagerWidget::createEditorWidgetTab (const QS
     // Set the tooltip for the tab.
     int tabno = tabWidget->addTab(editorWidget, QFileInfo(file).fileName());
 
-    tabWidget->setTabToolTip(tabno, QFileInfo(file).fileName() + " : " + fullname);
+    tabWidget->setTabToolTip(tabno, QFileInfo(file).fileName() + " : " + QDir::toNativeSeparators(fullname));
 
     // Connect signals.
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::insertBreakpoint,              this, &SeerEditorManagerWidget::handleInsertBreakpoint);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::insertPrintpoint,              this, &SeerEditorManagerWidget::handleInsertPrintpoint);
+    QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::insertTracepoint,              this, &SeerEditorManagerWidget::handleInsertTracepoint);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::deleteBreakpoints,             this, &SeerEditorManagerWidget::handleDeleteBreakpoints);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::enableBreakpoints,             this, &SeerEditorManagerWidget::handleEnableBreakpoints);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::disableBreakpoints,            this, &SeerEditorManagerWidget::handleDisableBreakpoints);
@@ -1195,6 +1213,7 @@ SeerEditorWidgetSource* SeerEditorManagerWidget::createEditorWidgetTab (const QS
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addArrayVisualizer,            this, &SeerEditorManagerWidget::handleAddArrayVisualizer);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addMatrixVisualizer,           this, &SeerEditorManagerWidget::handleAddMatrixVisualizer);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addStructVisualizer,           this, &SeerEditorManagerWidget::handleAddStructVisualizer);
+    QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addDataDisplayVisualizer,      this, &SeerEditorManagerWidget::handleAddDataDisplayVisualizer);
     QObject::connect(editorWidget,               &SeerEditorWidgetSource::addAlternateDirectory,             this, &SeerEditorManagerWidget::handleAddAlternateDirectory);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::addToMouseNavigation,          this, &SeerEditorManagerWidget::handleAddToMouseNavigation);
     QObject::connect(editorWidget->sourceArea(), &SeerEditorWidgetSourceArea::signalGotoDefinition,          this, &SeerEditorManagerWidget::gotoDefinitionForwarder);
@@ -1297,6 +1316,7 @@ SeerEditorWidgetAssembly* SeerEditorManagerWidget::createAssemblyWidgetTab () {
     QObject::connect(assemblyWidget->assemblyArea(), &SeerEditorWidgetAssemblyArea::addArrayVisualizer,             this, &SeerEditorManagerWidget::handleAddArrayVisualizer);
     QObject::connect(assemblyWidget->assemblyArea(), &SeerEditorWidgetAssemblyArea::addMatrixVisualizer,            this, &SeerEditorManagerWidget::handleAddMatrixVisualizer);
     QObject::connect(assemblyWidget->assemblyArea(), &SeerEditorWidgetAssemblyArea::addStructVisualizer,            this, &SeerEditorManagerWidget::handleAddStructVisualizer);
+    QObject::connect(assemblyWidget->assemblyArea(), &SeerEditorWidgetAssemblyArea::addDataDisplayVisualizer,       this, &SeerEditorManagerWidget::handleAddDataDisplayVisualizer);
     QObject::connect(assemblyWidget,                 &SeerEditorWidgetAssembly::evaluateVariableExpression,         this, &SeerEditorManagerWidget::handleEvaluateVariableExpression);
 
     // Load the file.
@@ -1457,6 +1477,12 @@ void SeerEditorManagerWidget::handleInsertPrintpoint (QString type, QString func
     emit insertPrintpoint (type, function, channel, parameters);
 }
 
+void SeerEditorManagerWidget::handleInsertTracepoint (QString parameters, QStringList actions, int passcount) {
+
+    // rethrow
+    emit insertTracepoint (parameters, actions, passcount);
+}
+
 void SeerEditorManagerWidget::handleDeleteBreakpoints (QString breakpoints) {
 
     // rethrow
@@ -1567,6 +1593,12 @@ void SeerEditorManagerWidget::handleAddStructVisualizer (QString expression) {
 
     // rethrow
     emit addStructVisualizer (expression);
+}
+
+void SeerEditorManagerWidget::handleAddDataDisplayVisualizer (QString expression) {
+
+    // rethrow
+    emit addDataDisplayVisualizer (expression);
 }
 
 void SeerEditorManagerWidget::handleRequestAssembly (QString address) {

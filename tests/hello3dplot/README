@@ -1,0 +1,60 @@
+Example data for the Array 3D Visualizer, with an emphasis on surfaces and contours.
+
+Build:
+
+    $ make
+
+Run:
+
+    $ seergdb --project project.seer
+
+or
+
+    $ seergdb --bl breakpoints.seer hello3dplot
+
+The program has five sections. Each one fills X, Y, and Z arrays and then calls a
+'stop_*()' function. breakpoints.seer puts a breakpoint on each of them. At each stop,
+open a 'Visualizer -> Array 3D' and fill in the rows as below. The source has the same
+notes next to each section.
+
+1. stop_peaks      Grid, Z[y][x]. Hills and pits. The best one for contours.
+
+       X: peaks_x    length 49
+       Y: peaks_y    length 41
+       Z: peaks_z    length 2009   float64
+
+       Try 'Surface + wireframe' with contours on 'Surface + floor', 15 levels.
+       Try 'Heat map' with contours for a topographic map.
+
+2. stop_saddle     Grid, Z[x][y]. A saddle. The floor contours are hyperbolas.
+
+       X: saddle_x   length 31
+       Y: saddle_y   length 21
+       Z: saddle_z   length 651    float32  (all three rows)
+
+       Set 'Z order' to Z[x][y]. Z[y][x] gives a scrambled surface.
+
+3. stop_ripple     Grid, animated over 40 steps. A moving circular wave.
+
+       X: ripple_x   length 61
+       Y: ripple_y   length 61
+       Z: ripple_z   length 3721   float64
+
+       Check 'Auto' and continue. The chart updates at each stop.
+
+4. stop_scattered  Scattered. 1500 random X,Y points on a sombrero (sin(r)/r).
+
+       X: scatter_x  length 1500
+       Y: scatter_y  length 1500
+       Z: scatter_z  length 1500   float64
+
+       Try 'Scatter' with drop lines, then 'Surface' with contours. The surface is
+       built by triangulating the X,Y points.
+
+5. stop_helix      One interleaved array: x0,y0,z0, x1,y1,z1, ...
+
+       X: helix_xyz  length 1200  offset 0  stride 3
+       Y: helix_xyz  length 1200  offset 1  stride 3
+       Z: helix_xyz  length 1200  offset 2  stride 3   float64
+
+       Set layout to 'Scattered'. Try 'Line' with projections.

@@ -21,6 +21,7 @@
 #include <QtGui/QStyleHints>
 #endif
 #include <QtCore/QCoreApplication>
+#include <QtCore/QDir>
 #include <QtCore/QTimer>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QSettings>
@@ -129,16 +130,24 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
 
     // Set up Visualizer menu.
     QMenu* menuVisualizer = new QMenu(this);
-    QAction* visualizerMemoryAction     = menuVisualizer->addAction("Memory");
-    menuVisualizer->addSeparator();
-    QAction* visualizerArrayAction      = menuVisualizer->addAction("Array");
-    QAction* visualizerMatrixAction     = menuVisualizer->addAction("Matrix");
-    QAction* visualizerVarAction        = menuVisualizer->addAction("Struct");
-    QAction* visualizerStructAction     = menuVisualizer->addAction("Basic Struct");
-    QAction* visualizerImageAction      = menuVisualizer->addAction("Image");
-    QAction* visualizerGdbMonitorAction = menuVisualizer->addAction("GDB Monitor");
+    QAction* visualizerMemoryAction          = menuVisualizer->addAction("Memory");
+    QAction* visualizerDataDisplayAction     = menuVisualizer->addAction("DataDisplay");
+    QAction* visualizerArrayAction           = menuVisualizer->addAction("Array 2D");
+    QAction* visualizerArray3DAction         = menuVisualizer->addAction("Array 3D");
+    QAction* visualizerMatrixAction          = menuVisualizer->addAction("Matrix");
+    QAction* visualizerVarAction             = menuVisualizer->addAction("Struct");
+    QAction* visualizerStructAction          = menuVisualizer->addAction("BasicStruct");
+    QAction* visualizerImageAction           = menuVisualizer->addAction("Image");
+    QAction* visualizerParallelStacksAction  = menuVisualizer->addAction("ParallelStacks");
+    QAction* visualizerGdbMonitorAction      = menuVisualizer->addAction("GDB Monitor");
 
     actionVisualizers->setMenu(menuVisualizer);
+
+    // Clicking the Visualizers button shows the menu right away. It has no default action.
+    QToolButton* visualizerToolButton = qobject_cast<QToolButton*>(toolBar->widgetForAction(actionVisualizers));
+    if (visualizerToolButton) {
+        visualizerToolButton->setPopupMode(QToolButton::InstantPopup);
+    }
 
     // Set up control menu for recording.
     QActionGroup* recordDirectionActionGroup = new QActionGroup(this);
@@ -155,105 +164,110 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     //
     // Set up signals/slots.
     //
-    QObject::connect(actionFileDebug,                   &QAction::triggered,                            this,                           &SeerMainWindow::handleFileDebugWithOutDefaultProject);
-    QObject::connect(actionFileArguments,               &QAction::triggered,                            this,                           &SeerMainWindow::handleFileArguments);
-    QObject::connect(actionFileQuit,                    &QAction::triggered,                            this,                           &SeerMainWindow::handleFileQuit);
-    QObject::connect(actionViewMemoryVisualizer,        &QAction::triggered,                            this,                           &SeerMainWindow::handleViewMemoryVisualizer);
-    QObject::connect(actionViewArrayVisualizer,         &QAction::triggered,                            this,                           &SeerMainWindow::handleViewArrayVisualizer);
-    QObject::connect(actionViewMatrixVisualizer,        &QAction::triggered,                            this,                           &SeerMainWindow::handleViewMatrixVisualizer);
-    QObject::connect(actionViewStructVisualizer,        &QAction::triggered,                            this,                           &SeerMainWindow::handleViewVarVisualizer);
-    QObject::connect(actionViewBasicStructVisualizer,   &QAction::triggered,                            this,                           &SeerMainWindow::handleViewStructVisualizer);
-    QObject::connect(actionViewImageVisualizer,         &QAction::triggered,                            this,                           &SeerMainWindow::handleViewImageVisualizer);
-    QObject::connect(actionViewGdbMonitor,              &QAction::triggered,                            this,                           &SeerMainWindow::handleViewGdbMonitor);
-    QObject::connect(actionViewAssembly,                &QAction::triggered,                            this,                           &SeerMainWindow::handleViewAssembly);
-    QObject::connect(actionConsoleAttached,             &QAction::triggered,                            this,                           &SeerMainWindow::handleViewConsoleAttached);
-    QObject::connect(actionConsoleDetached,             &QAction::triggered,                            this,                           &SeerMainWindow::handleViewConsoleDetached);
-    QObject::connect(actionConsoleDetachedMinimized,    &QAction::triggered,                            this,                           &SeerMainWindow::handleViewConsoleDetachedMinimized);
-    QObject::connect(actionHelpAbout,                   &QAction::triggered,                            this,                           &SeerMainWindow::handleHelpAbout);
+    QObject::connect(actionFileDebug,                       &QAction::triggered,                            this,                           &SeerMainWindow::handleFileDebugWithOutDefaultProject);
+    QObject::connect(actionFileArguments,                   &QAction::triggered,                            this,                           &SeerMainWindow::handleFileArguments);
+    QObject::connect(actionFileQuit,                        &QAction::triggered,                            this,                           &SeerMainWindow::handleFileQuit);
+    QObject::connect(actionViewMemoryVisualizer,            &QAction::triggered,                            this,                           &SeerMainWindow::handleViewMemoryVisualizer);
+    QObject::connect(actionViewArrayVisualizer,             &QAction::triggered,                            this,                           &SeerMainWindow::handleViewArrayVisualizer);
+    QObject::connect(actionViewArray3DVisualizer,           &QAction::triggered,                            this,                           &SeerMainWindow::handleViewArray3DVisualizer);
+    QObject::connect(actionViewMatrixVisualizer,            &QAction::triggered,                            this,                           &SeerMainWindow::handleViewMatrixVisualizer);
+    QObject::connect(actionViewStructVisualizer,            &QAction::triggered,                            this,                           &SeerMainWindow::handleViewVarVisualizer);
+    QObject::connect(actionViewBasicStructVisualizer,       &QAction::triggered,                            this,                           &SeerMainWindow::handleViewStructVisualizer);
+    QObject::connect(actionViewImageVisualizer,             &QAction::triggered,                            this,                           &SeerMainWindow::handleViewImageVisualizer);
+    QObject::connect(actionViewParallelStacksVisualizer,    &QAction::triggered,                            this,                           &SeerMainWindow::handleViewParallelStacksVisualizer);
+    QObject::connect(actionViewDataDisplayVisualizer,       &QAction::triggered,                            this,                           &SeerMainWindow::handleViewDataDisplayVisualizer);
+    QObject::connect(actionViewGdbMonitor,                  &QAction::triggered,                            this,                           &SeerMainWindow::handleViewGdbMonitor);
+    QObject::connect(actionViewAssembly,                    &QAction::triggered,                            this,                           &SeerMainWindow::handleViewAssembly);
+    QObject::connect(actionConsoleAttached,                 &QAction::triggered,                            this,                           &SeerMainWindow::handleViewConsoleAttached);
+    QObject::connect(actionConsoleDetached,                 &QAction::triggered,                            this,                           &SeerMainWindow::handleViewConsoleDetached);
+    QObject::connect(actionConsoleDetachedMinimized,        &QAction::triggered,                            this,                           &SeerMainWindow::handleViewConsoleDetachedMinimized);
+    QObject::connect(actionHelpAbout,                       &QAction::triggered,                            this,                           &SeerMainWindow::handleHelpAbout);
 
-    QObject::connect(actionControlRestart,              &QAction::triggered,                            this,                           &SeerMainWindow::handleRestartExecutable);
-    QObject::connect(actionControlTerminate,            &QAction::triggered,                            this,                           &SeerMainWindow::handleTerminateExecutable);
-    QObject::connect(actionControlContinue,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbContinue);
-    QObject::connect(actionControlNext,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNext);
-    QObject::connect(actionControlStep,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStep);
-    QObject::connect(actionControlNexti,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNexti);
-    QObject::connect(actionControlStepi,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStepi);
-    QObject::connect(actionControlFinish,               &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbFinish);
-    QObject::connect(actionControlRunToLine,            &QAction::triggered,                            gdbWidget->editorManager(),     &SeerEditorManagerWidget::handleRunToSelectedLine);
-    QObject::connect(actionControlReverseContinue,      &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseContinue);
-    QObject::connect(actionControlReverseNext,          &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseNext);
-    QObject::connect(actionControlReverseStep,          &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseStep);
-    QObject::connect(actionControlReverseNexti,         &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseNexti);
-    QObject::connect(actionControlReverseStepi,         &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseStepi);
-    QObject::connect(actionControlReverseFinish,        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseFinish);
-    QObject::connect(actionControlRecordStart,          &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordStart);
-    QObject::connect(actionControlRecordForward,        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordForward);
-    QObject::connect(actionControlRecordReverse,        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordReverse);
-    QObject::connect(actionControlRecordStop,           &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordStop);
-    QObject::connect(actionControlInterrupt,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterrupt);
-    QObject::connect(actionDebugOnInit,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleDebugOnInit);
+    QObject::connect(actionControlRestart,                  &QAction::triggered,                            this,                           &SeerMainWindow::handleRestartExecutable);
+    QObject::connect(actionControlTerminate,                &QAction::triggered,                            this,                           &SeerMainWindow::handleTerminateExecutable);
+    QObject::connect(actionControlContinue,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbContinue);
+    QObject::connect(actionControlNext,                     &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNext);
+    QObject::connect(actionControlStep,                     &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStep);
+    QObject::connect(actionControlNexti,                    &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNexti);
+    QObject::connect(actionControlStepi,                    &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStepi);
+    QObject::connect(actionControlFinish,                   &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbFinish);
+    QObject::connect(actionControlRunToLine,                &QAction::triggered,                            gdbWidget->editorManager(),     &SeerEditorManagerWidget::handleRunToSelectedLine);
+    QObject::connect(actionControlReverseContinue,          &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseContinue);
+    QObject::connect(actionControlReverseNext,              &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseNext);
+    QObject::connect(actionControlReverseStep,              &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseStep);
+    QObject::connect(actionControlReverseNexti,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseNexti);
+    QObject::connect(actionControlReverseStepi,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseStepi);
+    QObject::connect(actionControlReverseFinish,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbReverseFinish);
+    QObject::connect(actionControlRecordStart,              &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordStart);
+    QObject::connect(actionControlRecordForward,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordForward);
+    QObject::connect(actionControlRecordReverse,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordReverse);
+    QObject::connect(actionControlRecordStop,               &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordStop);
+    QObject::connect(actionControlInterrupt,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterrupt);
+    QObject::connect(actionDebugOnInit,                     &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleDebugOnInit);
 
-    QObject::connect(actionSettingsConfiguration,       &QAction::triggered,                            this,                           &SeerMainWindow::handleSettingsConfiguration);
-    QObject::connect(actionSettingsSaveConfiguration,   &QAction::triggered,                            this,                           &SeerMainWindow::handleSettingsSaveConfiguration);
+    QObject::connect(actionSettingsConfiguration,           &QAction::triggered,                            this,                           &SeerMainWindow::handleSettingsConfiguration);
+    QObject::connect(actionSettingsSaveConfiguration,       &QAction::triggered,                            this,                           &SeerMainWindow::handleSettingsSaveConfiguration);
 
-    QObject::connect(actionGdbLaunch,                   &QAction::triggered,                            this,                           &SeerMainWindow::handleFileDebugWithOutDefaultProject);
-    QObject::connect(actionGdbTerminate,                &QAction::triggered,                            this,                           &SeerMainWindow::handleTerminateExecutable);
-    QObject::connect(actionGdbRestart,                  &QAction::triggered,                            this,                           &SeerMainWindow::handleRestartExecutable);
-    QObject::connect(_themeStyleMenuActionGroup,        &QActionGroup::triggered,                       this,                           &SeerMainWindow::handleThemeStyleMenuChanged);
-    QObject::connect(_iconColorMenuActionGroup,         &QActionGroup::triggered,                       this,                           &SeerMainWindow::handleIconColorMenuChanged);
-    QObject::connect(actionGdbContinue,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbContinue);
-    QObject::connect(actionGdbNext,                     &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNext);
-    QObject::connect(actionGdbStep,                     &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStep);
-    QObject::connect(actionGdbNexti,                    &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNexti);
-    QObject::connect(actionGdbStepi,                    &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStepi);
-    QObject::connect(actionGdbFinish,                   &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbFinish);
-    QObject::connect(actionRecordProcess,               &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordStartStopToggle);
-    QObject::connect(actionRecordDirection,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordDirectionToggle);
+    QObject::connect(actionGdbLaunch,                       &QAction::triggered,                            this,                           &SeerMainWindow::handleFileDebugWithOutDefaultProject);
+    QObject::connect(actionGdbTerminate,                    &QAction::triggered,                            this,                           &SeerMainWindow::handleTerminateExecutable);
+    QObject::connect(actionGdbRestart,                      &QAction::triggered,                            this,                           &SeerMainWindow::handleRestartExecutable);
+    QObject::connect(_themeStyleMenuActionGroup,            &QActionGroup::triggered,                       this,                           &SeerMainWindow::handleThemeStyleMenuChanged);
+    QObject::connect(_iconColorMenuActionGroup,             &QActionGroup::triggered,                       this,                           &SeerMainWindow::handleIconColorMenuChanged);
+    QObject::connect(actionGdbContinue,                     &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbContinue);
+    QObject::connect(actionGdbNext,                         &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNext);
+    QObject::connect(actionGdbStep,                         &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStep);
+    QObject::connect(actionGdbNexti,                        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbNexti);
+    QObject::connect(actionGdbStepi,                        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStepi);
+    QObject::connect(actionGdbFinish,                       &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbFinish);
+    QObject::connect(actionRecordProcess,                   &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordStartStopToggle);
+    QObject::connect(actionRecordDirection,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbRecordDirectionToggle);
 
-    QObject::connect(actionInterruptProcess,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterrupt);
-    QObject::connect(_interruptAction,                  &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterrupt);
-    QObject::connect(interruptActionSIGINT,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGINT);
-    QObject::connect(interruptActionSIGKILL,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGKILL);
-    QObject::connect(interruptActionSIGFPE,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGFPE);
-    QObject::connect(interruptActionSIGSEGV,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGSEGV);
-    QObject::connect(interruptActionSIGUSR1,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGUSR1);
-    QObject::connect(interruptActionSIGUSR2,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGUSR2);
+    QObject::connect(actionInterruptProcess,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterrupt);
+    QObject::connect(_interruptAction,                      &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterrupt);
+    QObject::connect(interruptActionSIGINT,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGINT);
+    QObject::connect(interruptActionSIGKILL,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGKILL);
+    QObject::connect(interruptActionSIGFPE,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGFPE);
+    QObject::connect(interruptActionSIGSEGV,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGSEGV);
+    QObject::connect(interruptActionSIGUSR1,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGUSR1);
+    QObject::connect(interruptActionSIGUSR2,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbInterruptSIGUSR2);
 
-    QObject::connect(actionVisualizers,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMemoryVisualizer);
-    QObject::connect(visualizerMemoryAction,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMemoryVisualizer);
-    QObject::connect(visualizerArrayAction,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbArrayVisualizer);
-    QObject::connect(visualizerMatrixAction,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMatrixVisualizer);
-    QObject::connect(visualizerVarAction,               &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbVarVisualizer);
-    QObject::connect(visualizerStructAction,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStructVisualizer);
-    QObject::connect(visualizerImageAction,             &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbImageVisualizer);
-    QObject::connect(visualizerGdbMonitorAction,        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMonitor);
+    QObject::connect(visualizerMemoryAction,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMemoryVisualizer);
+    QObject::connect(visualizerArrayAction,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbArrayVisualizer);
+    QObject::connect(visualizerArray3DAction,               &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbArray3DVisualizer);
+    QObject::connect(visualizerMatrixAction,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMatrixVisualizer);
+    QObject::connect(visualizerVarAction,                   &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbVarVisualizer);
+    QObject::connect(visualizerStructAction,                &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbStructVisualizer);
+    QObject::connect(visualizerImageAction,                 &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbImageVisualizer);
+    QObject::connect(visualizerParallelStacksAction,        &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbParallelStacksVisualizer);
+    QObject::connect(visualizerDataDisplayAction,           &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbDataDisplayVisualizer);
+    QObject::connect(visualizerGdbMonitorAction,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMonitor);
 
-    QObject::connect(gdbWidget->gdbMonitor(),           &GdbMonitor::astrixTextOutput,                  runStatus,                      &SeerRunStatusIndicator::handleText);
-    QObject::connect(gdbWidget->gdbMonitor(),           &GdbMonitor::equalTextOutput,                   runStatus,                      &SeerRunStatusIndicator::handleText);
-    QObject::connect(gdbWidget->gdbMonitor(),           &GdbMonitor::astrixTextOutput,                  this,                           &SeerMainWindow::handleText);
-    QObject::connect(gdbWidget->gdbMonitor(),           &GdbMonitor::caretTextOutput,                   this,                           &SeerMainWindow::handleText);
-    QObject::connect(gdbWidget->gdbMonitor(),           &GdbMonitor::equalTextOutput,                   this,                           &SeerMainWindow::handleText);
-    QObject::connect(gdbWidget->editorManager(),        &SeerEditorManagerWidget::showMessage,          this,                           &SeerMainWindow::handleShowMessage);
-    QObject::connect(gdbWidget->editorManager(),        &SeerEditorManagerWidget::assemblyTabShown,     this,                           &SeerMainWindow::handleViewAssemblyShown);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  runStatus,                      &SeerRunStatusIndicator::handleText);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::equalTextOutput,                   runStatus,                      &SeerRunStatusIndicator::handleText);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  this,                           &SeerMainWindow::handleText);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::caretTextOutput,                   this,                           &SeerMainWindow::handleText);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::equalTextOutput,                   this,                           &SeerMainWindow::handleText);
+    QObject::connect(gdbWidget->editorManager(),            &SeerEditorManagerWidget::showMessage,          this,                           &SeerMainWindow::handleShowMessage);
+    QObject::connect(gdbWidget->editorManager(),            &SeerEditorManagerWidget::assemblyTabShown,     this,                           &SeerMainWindow::handleViewAssemblyShown);
 
-    QObject::connect(gdbWidget,                         &SeerGdbWidget::recordSettingsChanged,          this,                           &SeerMainWindow::handleRecordSettingsChanged);
-    QObject::connect(gdbWidget,                         &SeerGdbWidget::changeWindowTitle,              this,                           &SeerMainWindow::handleChangeWindowTitle);
-    QObject::connect(gdbWidget,                         &SeerGdbWidget::stateChanged,                   this,                           &SeerMainWindow::handleGdbStateChanged);
+    QObject::connect(gdbWidget,                             &SeerGdbWidget::recordSettingsChanged,          this,                           &SeerMainWindow::handleRecordSettingsChanged);
+    QObject::connect(gdbWidget,                             &SeerGdbWidget::changeWindowTitle,              this,                           &SeerMainWindow::handleChangeWindowTitle);
+    QObject::connect(gdbWidget,                             &SeerGdbWidget::stateChanged,                   this,                           &SeerMainWindow::handleGdbStateChanged);
 
-    QObject::connect(runStatus,                         &SeerRunStatusIndicator::statusChanged,         this,                           &SeerMainWindow::handleRunStatusChanged);
-    QObject::connect(qApp,                              &QApplication::aboutToQuit,                     gdbWidget,                      &SeerGdbWidget::handleGdbShutdown);
+    QObject::connect(runStatus,                             &SeerRunStatusIndicator::statusChanged,         this,                           &SeerMainWindow::handleRunStatusChanged);
+    QObject::connect(qApp,                                  &QApplication::aboutToQuit,                     gdbWidget,                      &SeerGdbWidget::handleGdbShutdown);
 
-    QObject::connect(helpToolButton,                    &QToolButton::clicked,                          this,                           &SeerMainWindow::handleHelpToolButtonClicked);
+    QObject::connect(helpToolButton,                        &QToolButton::clicked,                          this,                           &SeerMainWindow::handleHelpToolButtonClicked);
 
-    QObject::connect(gdbWidget,                         &SeerGdbWidget::sessionTerminated,              runStatus,                      &SeerRunStatusIndicator::handleSessionTerminated);
+    QObject::connect(gdbWidget,                             &SeerGdbWidget::sessionTerminated,              runStatus,                      &SeerRunStatusIndicator::handleSessionTerminated);
 
     // This handle button state when target state changes
-    QObject::connect(gdbWidget->gdbMonitor(),           &GdbMonitor::astrixTextOutput,                  this,                           &SeerMainWindow::handleStatusChanged);
-    QObject::connect(gdbWidget->gdbMonitor(),           &GdbMonitor::caretTextOutput,                   this,                           &SeerMainWindow::handleStatusChanged);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  this,                           &SeerMainWindow::handleStatusChanged);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::caretTextOutput,                   this,                           &SeerMainWindow::handleStatusChanged);
 
     // Handle when theme is changed. Change the color of all icons.
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 3)
-    QObject::connect(QGuiApplication::styleHints(),     &QStyleHints::colorSchemeChanged,               this,                           &SeerMainWindow::handleThemeChanged);
+    QObject::connect(QGuiApplication::styleHints(),     &QStyleHints::colorSchemeChanged,                   this,                           &SeerMainWindow::handleThemeChanged);
 #endif
 
     // Colorize icons for theme.
@@ -606,6 +620,9 @@ void SeerMainWindow::setStyleName (const QString& name) {
         }
 
         QTextStream ts(&s);
+        // Set before the stylesheet; applying it sends StyleChange events
+        // whose handlers call Seer::isAutoColorThemeDark().
+        qApp->setProperty("seerStyleName", name);
         qApp->setStyleSheet(ts.readAll());
 
         _styleName = name;
@@ -617,6 +634,8 @@ void SeerMainWindow::setStyleName (const QString& name) {
 
         _styleName = name;
     }
+
+    handleThemeChanged(); // "auto" icons follow the style.
 }
 
 const QString& SeerMainWindow::styleName () {
@@ -758,6 +777,11 @@ void SeerMainWindow::handleViewArrayVisualizer () {
     gdbWidget->handleGdbArrayVisualizer();
 }
 
+void SeerMainWindow::handleViewArray3DVisualizer () {
+
+    gdbWidget->handleGdbArray3DVisualizer();
+}
+
 void SeerMainWindow::handleViewMatrixVisualizer () {
 
     gdbWidget->handleGdbMatrixVisualizer();
@@ -776,6 +800,16 @@ void SeerMainWindow::handleViewVarVisualizer () {
 void SeerMainWindow::handleViewImageVisualizer () {
 
     gdbWidget->handleGdbImageVisualizer();
+}
+
+void SeerMainWindow::handleViewParallelStacksVisualizer () {
+
+    gdbWidget->handleGdbParallelStacksVisualizer();
+}
+
+void SeerMainWindow::handleViewDataDisplayVisualizer () {
+
+    gdbWidget->handleGdbDataDisplayVisualizer();
 }
 
 void SeerMainWindow::handleViewGdbMonitor() {
@@ -1755,7 +1789,7 @@ void SeerMainWindow::handleChangeWindowTitle (QString title) {
     if (title == "") {
         setWindowTitle("Seer Debugger");
     }else{
-        setWindowTitle("Seer Debugger - '" + title + "'");
+        setWindowTitle("Seer Debugger - '" + QDir::toNativeSeparators(title) + "'");
     }
 }
 
@@ -1846,10 +1880,11 @@ void SeerMainWindow::writeConfigSettings () {
                 } settings.endGroup();
             }
 
-            settings.setValue("cppsuffixes",  highlighter.cppSourceSuffixes());
-            settings.setValue("odinsuffixes", highlighter.odinSourceSuffixes());
-            settings.setValue("rustsuffixes", highlighter.rustSourceSuffixes());
-            settings.setValue("adasuffixes",  highlighter.adaSourceSuffixes());
+            settings.setValue("cppsuffixes",     highlighter.cppSourceSuffixes());
+            settings.setValue("odinsuffixes",    highlighter.odinSourceSuffixes());
+            settings.setValue("rustsuffixes",    highlighter.rustSourceSuffixes());
+            settings.setValue("adasuffixes",     highlighter.adaSourceSuffixes());
+            settings.setValue("fortransuffixes", highlighter.fortranSourceSuffixes());
         } settings.endGroup();
 
     } settings.endGroup();
@@ -1971,10 +2006,11 @@ void SeerMainWindow::readConfigSettings () {
                 } settings.endGroup();
             }
 
-            if (settings.contains("cppsuffixes"))  highlighter.setCppSourceSuffixes(settings.value("cppsuffixes").toString());
-            if (settings.contains("odinsuffixes")) highlighter.setOdinSourceSuffixes(settings.value("odinsuffixes").toString());
-            if (settings.contains("rustsuffixes")) highlighter.setRustSourceSuffixes(settings.value("rustsuffixes").toString());
-            if (settings.contains("adasuffixes"))  highlighter.setAdaSourceSuffixes(settings.value("adasuffixes").toString());
+            if (settings.contains("cppsuffixes"))     highlighter.setCppSourceSuffixes(settings.value("cppsuffixes").toString());
+            if (settings.contains("odinsuffixes"))    highlighter.setOdinSourceSuffixes(settings.value("odinsuffixes").toString());
+            if (settings.contains("rustsuffixes"))    highlighter.setRustSourceSuffixes(settings.value("rustsuffixes").toString());
+            if (settings.contains("adasuffixes"))     highlighter.setAdaSourceSuffixes(settings.value("adasuffixes").toString());
+            if (settings.contains("fortransuffixes")) highlighter.setFortranSourceSuffixes(settings.value("fortransuffixes").toString());
 
             gdbWidget->editorManager()->setEditorHighlighterSettings(highlighter);
 
