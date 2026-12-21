@@ -2115,10 +2115,7 @@ void SeerEditorWidgetSourceArea::handleText (const QString& text) {
 
             _selectedExpressionValue = Seer::filterEscapes(Seer::parseFirst(text, "msg=", '"', '"', false));
 
-            // Refresh the tooltip event.
-            QHelpEvent* event = new QHelpEvent(QEvent::ToolTip, _selectedExpressionPosition, this->mapToGlobal(_selectedExpressionPosition));
-
-            QCoreApplication::postEvent(this, event);
+            showExpressionTooltip();
         }
 
         if (id_text.toInt() == _selectedBreakpointId && _selectedBreakpointPosition != QPoint()) {
