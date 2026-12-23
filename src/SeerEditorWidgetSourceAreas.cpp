@@ -52,6 +52,7 @@ SeerEditorWidgetSourceArea::SeerEditorWidgetSourceArea(QWidget* parent) : SeerPl
     _sourceTabSize              = 4;
     _autoSourceReload           = false;
     _selectedExpressionId       = Seer::createID();
+    _selectedExpressionError    = false;
     _selectedBreakpointId       = Seer::createID();
 
     QFont font("monospace");
@@ -488,6 +489,7 @@ void SeerEditorWidgetSourceArea::mouseReleaseEvent (QMouseEvent* event) {
     _selectedExpressionCursor   = textCursor();
     _selectedExpressionPosition = event->pos();
     _selectedExpressionValue    = "";
+    _selectedExpressionError    = false;
 
     // Look for a keyboard modifier to prepend a '*', '&', or '*&'.
     Qt::KeyboardModifiers modifiers = QGuiApplication::keyboardModifiers();
@@ -543,11 +545,24 @@ bool SeerEditorWidgetSourceArea::event(QEvent* event) {
                 break;
             }
 
+            // Don't ask gdb to evaluate punctuation. It's never a variable, and "!()" aborts gdb 15.1 in Rust.
+            static const QRegularExpression wordCharacter("\\w", QRegularExpression::UseUnicodePropertiesOption);
+
+            if (word.contains(wordCharacter) == false) {
+                hideExpressionTooltip();
+                break;
+            }
+
             // Is our cursor the same as the previous.
             if (cursor == _selectedExpressionCursor) {
 
                 // Same word as before? Display the tooltip value.
                 if (word == _selectedExpressionName) {
+
+                    // Gdb couldn't evaluate this word. Don't ask again on every mouse move.
+                    if (_selectedExpressionError) {
+                        break;
+                    }
 
                     // If the tooltip is already visible, refreshen it with
                     // the same value, possibly at a new postion.
@@ -585,6 +600,11 @@ bool SeerEditorWidgetSourceArea::event(QEvent* event) {
         return true;
     }
 
+    // The mouse left the editor, maybe to select another frame. Allow a failed word to be tried again.
+    if (event->type() == QEvent::Leave) {
+        _selectedExpressionError = false;
+    }
+
     // Pass any others to the base class.
     return QPlainTextEdit::event(event);
 }
@@ -605,6 +625,7 @@ void SeerEditorWidgetSourceArea::hideExpressionTooltip () {
     _selectedExpressionPosition = QPoint();
     _selectedExpressionName     = "";
     _selectedExpressionValue    = "";
+    _selectedExpressionError    = false;
 }
 
 void SeerEditorWidgetSourceArea::refreshExtraSelections () {
@@ -1890,6 +1911,7 @@ void SeerEditorWidgetSourceArea::clearExpression() {
     _selectedExpressionPosition = QPoint();
     _selectedExpressionName     = "";
     _selectedExpressionValue    = "";
+    _selectedExpressionError    = false;
     _selectedBreakpointPosition = QPoint();
 }
 
@@ -2054,6 +2076,9 @@ void SeerEditorWidgetSourceArea::handleText (const QString& text) {
         // stopped-threads="all",
         // core="6"
 
+        // The program moved. A word that failed before may have a value now.
+        _selectedExpressionError = false;
+
         QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
 
         QString frame_text = Seer::parseFirst(newtext, "frame=", '{', '}', false);
@@ -2086,6 +2111,7 @@ void SeerEditorWidgetSourceArea::handleText (const QString& text) {
         if (id_text.toInt() == _selectedExpressionId) {
 
             _selectedExpressionValue = Seer::filterEscapes(Seer::parseFirst(text, "value=", '"', '"', false));
+            _selectedExpressionError = false;
 
             showExpressionTooltip();
         }
@@ -2113,9 +2139,9 @@ void SeerEditorWidgetSourceArea::handleText (const QString& text) {
 
         if (id_text.toInt() == _selectedExpressionId) {
 
-            _selectedExpressionValue = Seer::filterEscapes(Seer::parseFirst(text, "msg=", '"', '"', false));
-
-            showExpressionTooltip();
+            // Not a variable (a keyword, a type, ...). Don't show a tooltip for it.
+            _selectedExpressionValue = "";
+            _selectedExpressionError = true;
         }
 
         if (id_text.toInt() == _selectedBreakpointId && _selectedBreakpointPosition != QPoint()) {
