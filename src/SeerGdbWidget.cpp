@@ -1015,6 +1015,8 @@ void SeerGdbWidget::handleGdbRunExecutable (const QString& breakMode, bool loadS
                 handleGdbCommand("-gdb-set non-stop off");
             }
 
+            handleGdbCommand("-gdb-set print sevenbit-strings off"); // MI can pass UTF-8 characters through raw.
+
             handleGdbLoadMICommands();
             handleGdbSourceScripts();
             handleGdbLoadSkips();
@@ -1158,6 +1160,8 @@ void SeerGdbWidget::handleGdbAttachExecutable (bool loadSessionBreakpoints) {
                 handleGdbCommand("-gdb-set mi-async on"); // Turn on async mode so the 'interrupt' can happen.
             }
 
+            handleGdbCommand("-gdb-set print sevenbit-strings off"); // MI can pass UTF-8 characters through raw.
+
             handleGdbLoadMICommands();
             handleGdbSourceScripts();
             handleGdbLoadSkips();
@@ -1261,6 +1265,8 @@ void SeerGdbWidget::handleGdbConnectExecutable (bool loadSessionBreakpoints) {
                 QMessageBox::critical(this, tr("Error"), tr("Can't start gdb."));
                 break;
             }
+
+            handleGdbCommand("-gdb-set print sevenbit-strings off"); // MI can pass UTF-8 characters through raw.
 
             handleGdbLoadMICommands();
             handleGdbSourceScripts();
@@ -1503,6 +1509,8 @@ void SeerGdbWidget::handleGdbCoreFileExecutable () {
             if (gdbAsyncMode()) {
                 handleGdbCommand("-gdb-set mi-async on"); // Turn on async mode so the 'interrupt' can happen.
             }
+
+            handleGdbCommand("-gdb-set print sevenbit-strings off"); // MI can pass UTF-8 characters through raw.
 
             handleGdbLoadMICommands();
             handleGdbSourceScripts();
@@ -3875,6 +3883,7 @@ bool SeerGdbWidget::startGdb () {
     // filters will not work.
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("LANG", "C");
+    env.insert("LC_CTYPE", "C.UTF-8");
     _gdbProcess->setProcessEnvironment(env);
 
     // Start the gdb process.
@@ -3947,6 +3956,7 @@ bool SeerGdbWidget::startGdbRR () {
     // filters will not work.
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("LANG", "C");
+    env.insert("LC_CTYPE", "C.UTF-8");
     _gdbProcess->setProcessEnvironment(env);
 
     // Start the gdb process.
