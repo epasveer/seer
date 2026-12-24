@@ -20,7 +20,7 @@
   </description>
 
   <launchable type="desktop-id">seergdb.desktop</launchable>
-  <url type="homepage">https://github.com/epasveer/seer</url>
+  <url type="homepage">https://epasveer.github.io</url>
   <url type="bugtracker">https://github.com/epasveer/seer/issues</url>
   <content_rating type="oars-1.1" />
 
