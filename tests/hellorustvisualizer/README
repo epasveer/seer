@@ -1,0 +1,77 @@
+
+Test program for Rust's debugger_visualizer attribute.
+
+    https://github.com/epasveer/seer/issues/257
+    https://doc.rust-lang.org/reference/attributes/debugger.html
+
+A crate can carry its own gdb pretty-printers. rustc embeds the python
+script (hellorustvisualizer.py) in the executable. Only rustc is needed to
+build it, no cargo. The attribute needs Rust 1.71 or newer.
+
+    $ make
+
+Two gdb settings are involved. They are independent of each other.
+
+    o rust-gdb, instead of gdb, finds the pretty-printers that come with
+      Rust (String, Vec, ...). It is installed with Rust.
+
+    o 'add-auto-load-safe-path .' lets gdb run the script embedded in the
+      executable. Without it, gdb declines and prints a warning.
+      project.seer has it as a pre-gdb command. The '.' is the directory
+      Seer is started from, so start Seer from this directory.
+
+      Only do this for programs you trust. It allows gdb to run python code
+      that comes from the executable.
+
+
+Test 1. Everything enabled.
+
+    $ seergdb --project project.seer --gdb-program rust-gdb
+
+Click "Launch" in the dialog. The program stops at line 29. Open the "Locals"
+tab.
+
+    room       20.00 C (visualizer)
+    name       "kitchen"
+    samples    Vec(size=3) = {1.5, 2.5, 4}
+
+
+Test 2. Without the pretty-printers that come with Rust.
+
+    $ seergdb --project project.seer --gdb-program gdb
+
+    room       20.00 C (visualizer)
+    name       alloc::string::String {vec: ...
+    samples    alloc::vec::Vec<f64, alloc::alloc::Global> {buf: ...
+
+
+Test 3. Without the embedded visualizer.
+
+Same as Test 1, but remove 'add-auto-load-safe-path .' from the pre-gdb
+commands in the dialog before clicking "Launch".
+
+    room       hellorustvisualizer::Temperature {millikelvin: 293150}
+    name       "kitchen"
+    samples    Vec(size=3) = {1.5, 2.5, 4}
+
+
+Non-ASCII values.
+
+'corner' and 'city' contain a non-ASCII character on purpose. With Test 1,
+they are currently not shown correctly:
+
+    corner     (empty)
+    city       "Orl\351\000\000\000ans"
+
+Seer starts gdb with LANG=C, so gdb's python can only write ASCII. And gdb
+escapes non-ASCII characters by default when it is run by a frontend. To see
+the correct values, add this to the pre-gdb commands in the dialog
+
+    set print sevenbit-strings off
+
+and start Seer with
+
+    $ LC_CTYPE=C.UTF-8 seergdb --project project.seer --gdb-program rust-gdb
+
+    corner     90.0° (visualizer)
+    city       "Orléans"
