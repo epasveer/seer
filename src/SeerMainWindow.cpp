@@ -1280,29 +1280,35 @@ void SeerMainWindow::handleText (const QString& text) {
             return;
         }
 
-        if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
-            return;
-        }
+        // Evaluating an expression (hovering over a word, a visualizer, ...) always has an id. Its syntax and symbol
+        // errors are expected. The same errors without an id are from a command the user gave, like a bad breakpoint
+        // condition. Don't filter those.
+        if (text.startsWith("^") == false) {
 
-        if (newtext.contains("^error,msg=\"No symbol \"")) {
-            return;
-        }
+            if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
+                return;
+            }
 
-        // gdb's Rust expression parser reports syntax errors differently than the C one.
-        if (newtext.contains("^error,msg=\"unexpected token\"")) {
-            return;
-        }
+            if (newtext.contains("^error,msg=\"No symbol \"")) {
+                return;
+            }
 
-        if (newtext.contains("^error,msg=\"identifier expected\"")) {
-            return;
-        }
+            // gdb's Rust expression parser reports syntax errors differently than the C one.
+            if (newtext.contains("^error,msg=\"unexpected token\"")) {
+                return;
+            }
 
-        if (newtext.contains("^error,msg=\"'::' expected\"")) {
-            return;
-        }
+            if (newtext.contains("^error,msg=\"identifier expected\"")) {
+                return;
+            }
 
-        if (newtext.contains("^error,msg=\"Syntax error near '")) {
-            return;
+            if (newtext.contains("^error,msg=\"'::' expected\"")) {
+                return;
+            }
+
+            if (newtext.contains("^error,msg=\"Syntax error near '")) {
+                return;
+            }
         }
 
         // Display the error message.
@@ -1313,7 +1319,7 @@ void SeerMainWindow::handleText (const QString& text) {
         }
 
         // Show error on status bar.
-        handleShowMessage(Seer::filterBookends(msg_text, '"', '"'), 3000);
+        handleShowMessage(Seer::filterEscapes(Seer::filterBookends(msg_text, '"', '"')), 3000);
 
         // Break early for certain errors.
         if (msg_text == "No symbol \"disassembly\" in current context.") {
