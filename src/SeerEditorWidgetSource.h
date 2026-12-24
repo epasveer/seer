@@ -215,6 +215,7 @@ class SeerEditorWidgetSourceArea : public SeerPlainTextEdit {
         int                                         _selectedExpressionId;
         QString                                     _selectedExpressionName;
         QString                                     _selectedExpressionValue;
+        bool                                        _selectedExpressionError;
         QPoint                                      _selectedBreakpointPosition;
         int                                         _selectedBreakpointId;
 
