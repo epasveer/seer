@@ -58,20 +58,11 @@ commands in the dialog before clicking "Launch".
 Non-ASCII values.
 
 'corner' and 'city' contain a non-ASCII character on purpose. With Test 1,
-they are currently not shown correctly:
-
-    corner     (empty)
-    city       "Orl\351\000\000\000ans"
-
-Seer starts gdb with LANG=C, so gdb's python can only write ASCII. And gdb
-escapes non-ASCII characters by default when it is run by a frontend. To see
-the correct values, add this to the pre-gdb commands in the dialog
-
-    set print sevenbit-strings off
-
-and start Seer with
-
-    $ LC_CTYPE=C.UTF-8 seergdb --project project.seer --gdb-program rust-gdb
+they are shown as
 
     corner     90.0° (visualizer)
     city       "Orléans"
+
+Seer takes care of this when it starts gdb. It sets LC_CTYPE=C.UTF-8, so gdb's
+python can write non-ASCII characters, and 'set print sevenbit-strings off',
+so gdb doesn't escape them.
