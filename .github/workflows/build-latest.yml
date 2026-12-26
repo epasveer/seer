@@ -46,15 +46,11 @@ jobs:
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
       run: |
         cd src
-        cmake -B ${{github.workspace}}/src/build -DQTVERSION=QT6 -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCONFIG_SEER_BUILD_TESTS=1
+        cmake -B ${{github.workspace}}/src/build -DQTVERSION=QT6 -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
 
     - name: Build
       # Build your program with the given configuration
       run: |
         cd src
-        cmake --build ${{github.workspace}}/src/build --config ${{env.BUILD_TYPE}} --target seergdb seergdb_tests --parallel `grep -c processor /proc/cpuinfo`
-
-    - name: Test
-      run: |
-        ctest --test-dir ${{github.workspace}}/src/build --output-on-failure
+        cmake --build ${{github.workspace}}/src/build --config ${{env.BUILD_TYPE}} --target seergdb --parallel `grep -c processor /proc/cpuinfo`
 

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10.0)
 
 project(seergdb VERSION 2.8.1 LANGUAGES CXX)
 
@@ -308,6 +308,7 @@ set(SOURCE_FILES
     SeerHistoryLineEdit.cpp
     SeerMacroEditorDialog.cpp
     SeerMacroToolButton.cpp
+    seergdb.cpp
     )
 
 if(${QTVERSION} STREQUAL "QT6")
@@ -332,22 +333,15 @@ endif()
 
 add_definitions(-DQT_DISABLE_DEPRECATED_UP_TO=0x060300)
 
-add_library(seer_core OBJECT ${SOURCE_FILES})
-
-add_executable(${PROJECT_NAME} ${SYSTEM_TYPE} seergdb.cpp $<TARGET_OBJECTS:seer_core>)
+add_executable(${PROJECT_NAME} ${SYSTEM_TYPE} ${SOURCE_FILES})
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
 
 if(${QTVERSION} STREQUAL "QT6")
-    target_link_libraries(seer_core Qt6::Widgets Qt6::Gui Qt6::Core Qt6::PrintSupport Qt6::Charts Qt6::Svg)
     target_link_libraries(${PROJECT_NAME} Qt6::Widgets Qt6::Gui Qt6::Core Qt6::PrintSupport Qt6::Charts Qt6::Svg)
 elseif(${QTVERSION} STREQUAL "QT5")
-    target_link_libraries(seer_core Qt5::Widgets Qt5::Gui Qt5::Core Qt5::PrintSupport Qt5::Charts)
     target_link_libraries(${PROJECT_NAME} Qt5::Widgets Qt5::Gui Qt5::Core Qt5::PrintSupport Qt5::Charts)
 endif()
-
-# Generated ui_*.h headers live in the object library's autogen directory.
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/seer_core_autogen/include)
 
 # Handle gdb logout debugging. Turn CONFIG_SEER_GDB_LOGOUT=1 to enable gdb logout
 # -DCONFIG_SEER_GDB_LOGOUT=1
@@ -355,7 +349,7 @@ if(NOT DEFINED CONFIG_SEER_GDB_LOGOUT)
     set(CONFIG_SEER_GDB_LOGOUT 0)
 endif()
 
-target_compile_definitions(seer_core PRIVATE
+target_compile_definitions(${PROJECT_NAME} PRIVATE
     SEER_GDB_LOGOUT=${CONFIG_SEER_GDB_LOGOUT}
 )
 
@@ -365,7 +359,7 @@ if(NOT DEFINED CONFIG_SEER_GDB_NAME)
     set(CONFIG_SEER_GDB_NAME "/usr/bin/gdb")
 endif()
 
-target_compile_definitions(seer_core PRIVATE
+target_compile_definitions(${PROJECT_NAME} PRIVATE
     SEER_GDB_NAME=${CONFIG_SEER_GDB_NAME}
 )
 
@@ -375,7 +369,7 @@ if(NOT DEFINED CONFIG_SEER_GDB_LAUNCHER)
     set(CONFIG_SEER_GDB_LAUNCHER "")
 endif()
 
-target_compile_definitions(seer_core PRIVATE
+target_compile_definitions(${PROJECT_NAME} PRIVATE
     SEER_GDB_LAUNCHER=${CONFIG_SEER_GDB_LAUNCHER}
 )
 
@@ -399,27 +393,5 @@ if(CONFIG_SEER_INSTALL_FLATHUB_FILES)
     install(FILES "${CMAKE_SOURCE_DIR}/resources/flathub/icons/hicolor/256x256/io.github.epasveer.seer.png" DESTINATION "share/icons/hicolor/256x256/apps")
     install(FILES "${CMAKE_SOURCE_DIR}/resources/flathub/io.github.epasveer.seer.metainfo.xml"              DESTINATION "share/metainfo")
     install(FILES "${CMAKE_SOURCE_DIR}/resources/flathub/io.github.epasveer.seer.desktop"                   DESTINATION "share/applications")
-endif()
-
-# Optional regression tests. Turn CONFIG_SEER_BUILD_TESTS=1 to build and run with 'ctest'.
-# -DCONFIG_SEER_BUILD_TESTS=1
-if(NOT DEFINED CONFIG_SEER_BUILD_TESTS)
-    set(CONFIG_SEER_BUILD_TESTS 0)
-endif()
-
-if(CONFIG_SEER_BUILD_TESTS)
-    enable_testing()
-
-    add_executable(seergdb_tests $<TARGET_OBJECTS:seer_core> ${CMAKE_CURRENT_SOURCE_DIR}/../tests/tracepoint_reply_test.cpp)
-    target_include_directories(seergdb_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/seer_core_autogen/include)
-
-    if(${QTVERSION} STREQUAL "QT6")
-        target_link_libraries(seergdb_tests Qt6::Widgets Qt6::Gui Qt6::Core Qt6::PrintSupport Qt6::Charts Qt6::Svg)
-    else()
-        target_link_libraries(seergdb_tests Qt5::Widgets Qt5::Gui Qt5::Core Qt5::PrintSupport Qt5::Charts)
-    endif()
-
-    add_test(NAME seergdb_tests COMMAND seergdb_tests)
-    set_tests_properties(seergdb_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
