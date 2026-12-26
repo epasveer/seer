@@ -118,13 +118,11 @@ void SeerBreakpointsBrowserWidget::handleText (const QString& text) {
 
         //qDebug().noquote() << bkpt_list;
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
         QString body_text = Seer::parseFirst(text, "body=", '[', ']', false);
 
         if (body_text != "") {
 
-            QStringList bkpt_list = Seer::parse(newtext, "bkpt=", '{', '}', false);
+            QStringList bkpt_list = Seer::filterEscapes(Seer::parse(text, "bkpt=", '{', '}', false)); // Filter escaped characters.
 
             for (const auto& bkpt_text : bkpt_list) {
 

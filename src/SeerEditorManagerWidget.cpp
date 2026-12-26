@@ -540,9 +540,7 @@ void SeerEditorManagerWidget::handleText (const QString& text) {
 
         //qDebug() << ":stopped:" << text;
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString frame_text = Seer::parseFirst(newtext, "frame=", '{', '}', false);
+        QString frame_text = Seer::filterEscapes(Seer::parseFirst(text, "frame=", '{', '}', false)); // Filter escaped characters.
 
         if (frame_text == "") {
             return;
@@ -596,10 +594,10 @@ void SeerEditorManagerWidget::handleText (const QString& text) {
         }
 
         // Handle certain reasons uniquely.
-        QString reason_text = Seer::parseFirst(newtext, "reason=", '"', '"', false);
+        QString reason_text = Seer::parseFirst(text, "reason=", '"', '"', false);
 
         if (reason_text == "breakpoint-hit") {
-            QString disp_text = Seer::parseFirst(newtext, "disp=", '"', '"', false);
+            QString disp_text = Seer::parseFirst(text, "disp=", '"', '"', false);
 
             // Ask for the breakpoint list to be resent, in case the encountered breakpoint was temporary.
             if (disp_text == "del") {
@@ -638,15 +636,13 @@ void SeerEditorManagerWidget::handleText (const QString& text) {
         }
 
         // Now parse the table and re-add the breakpoints.
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString body_text = Seer::parseFirst(newtext, "body=", '[', ']', false);
+        QString body_text = Seer::parseFirst(text, "body=", '[', ']', false);
 
         //qDebug() << body_text;
 
         if (body_text != "") {
 
-            QStringList bkpt_list = Seer::parse(newtext, "bkpt=", '{', '}', false);
+            QStringList bkpt_list = Seer::filterEscapes(Seer::parse(text, "bkpt=", '{', '}', false)); // Filter escaped characters.
 
             for ( const auto& bkpt_text : bkpt_list  ) {
                 QString number_text            = Seer::parseFirst(bkpt_text, "number=",            '"', '"', false);
@@ -720,9 +716,7 @@ void SeerEditorManagerWidget::handleText (const QString& text) {
         //
 
         // Now parse the table and re-add the breakpoints.
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString stack_text = Seer::parseFirst(newtext, "stack=", '[', ']', false);
+        QString stack_text = Seer::parseFirst(text, "stack=", '[', ']', false);
 
         if (stack_text != "") {
 
@@ -737,7 +731,7 @@ void SeerEditorManagerWidget::handleText (const QString& text) {
             }
 
             // Parse through the frame list and set the current lines that are in the frame list.
-            QStringList frame_list = Seer::parse(newtext, "frame=", '{', '}', false);
+            QStringList frame_list = Seer::filterEscapes(Seer::parse(text, "frame=", '{', '}', false)); // Filter escaped characters.
             _lastFrameList = frame_list;
             SeerEditorManagerEntries::iterator i_later=endEntry();
             int lineToPrintLater = -1;

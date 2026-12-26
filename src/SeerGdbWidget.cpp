@@ -3104,7 +3104,7 @@ void SeerGdbWidget::handleGdbDataListExpressions () {
         if (i != 0) {
             text += ",";
         }
-        text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + _dataExpressionName[i] + "\"}";
+        text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[i], "\\\"") + "\"}";
     }
 
     text += "}";
@@ -3133,7 +3133,7 @@ void SeerGdbWidget::handleGdbDataAddExpression (QString expression) {
     //     expression="a"
     // }
 
-    QString text = QString("^done,DataExpressionAdded={id=\"%1\",expression=\"%2\"}").arg(_dataExpressionId.back()).arg(_dataExpressionName.back());
+    QString text = QString("^done,DataExpressionAdded={id=\"%1\",expression=\"%2\"}").arg(_dataExpressionId.back()).arg(Seer::quoteChars(_dataExpressionName.back(), "\\\""));
 
     //qDebug() << text;
 
@@ -3168,7 +3168,7 @@ void SeerGdbWidget::handleGdbDataDeleteExpressions (QString expressionids) {
                 text += ",";
             }
 
-            text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + _dataExpressionName[i] + "\"}";
+            text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[i], "\\\"") + "\"}";
             first = false;
         }
 
@@ -3196,7 +3196,7 @@ void SeerGdbWidget::handleGdbDataDeleteExpressions (QString expressionids) {
                 text += ",";
             }
 
-            text += "entry={id=\"" + QString::number(_dataExpressionId[index]) + "\",expression=\"" + _dataExpressionName[index] + "\"}";
+            text += "entry={id=\"" + QString::number(_dataExpressionId[index]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[index], "\\\"") + "\"}";
             first = false;
 
             _dataExpressionId.remove(index);
