@@ -74,9 +74,8 @@ int main (int argc, char* argv[]) {
     widget->setExecutableLaunchMode("run");
 
     // The tracepoint insert uses the next id from Seer::createID().
-    int id = Seer::createID() + 1;
-
     messages->clear();
+    int id = Seer::createID() + 1;
     widget->handleGdbTracepointInsert("-a -c \"foo == 1\" --source t.c --line 2", QStringList() << "collect $args", 0);
     widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(id));
     QCoreApplication::processEvents();
@@ -85,34 +84,36 @@ int main (int argc, char* argv[]) {
     check("unknown symbol error text", messageText(messages, 0), "No symbol \"foo\" in current context.");
 
     messages->clear();
+    id = Seer::createID() + 1;
     widget->handleGdbTracepointInsert("-a -c \"x == )\" --source t.c --line 2", QStringList(), 0);
-    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"A syntax error in expression, near `)'.\"").arg(id + 1));
+    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"A syntax error in expression, near `)'.\"").arg(id));
     QCoreApplication::processEvents();
 
     check("syntax error is shown once", QString::number(messages->topLevelItemCount()), "1");
     check("syntax error text", messageText(messages, 0), "A syntax error in expression, near `)'.");
 
-    int conditionId = Seer::createID() + 1;
-
     messages->clear();
+    id = Seer::createID() + 1;
     widget->handleGdbBreakpointCondition("2", "foo == 1");
-    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(conditionId));
+    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(id));
     QCoreApplication::processEvents();
 
     check("breakpoint condition error is shown once", QString::number(messages->topLevelItemCount()), "1");
     check("breakpoint condition error text", messageText(messages, 0), "No symbol \"foo\" in current context.");
 
     messages->clear();
+    id = Seer::createID() + 1;
     widget->handleGdbTracepointInsert("-a --source missing.c --line 2", QStringList(), 0);
-    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No source file named missing.c.\"").arg(id + 2));
+    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No source file named missing.c.\"").arg(id));
     QCoreApplication::processEvents();
 
     check("other insert error is shown once", QString::number(messages->topLevelItemCount()), "1");
     check("other insert error text", messageText(messages, 0), "\"No source file named missing.c.\"");
 
     messages->clear();
+    id = Seer::createID() + 1;
     widget->handleGdbTracepointInsert("-a --source t.c --line 2", QStringList(), 0);
-    widget->gdbMonitor()->handleTextOutput(QString("%1^done,bkpt={number=\"1\",type=\"tracepoint\"}").arg(id + 3));
+    widget->gdbMonitor()->handleTextOutput(QString("%1^done,bkpt={number=\"1\",type=\"tracepoint\"}").arg(id));
     QCoreApplication::processEvents();
 
     check("successful insert has no error", QString::number(messages->topLevelItemCount()), "0");

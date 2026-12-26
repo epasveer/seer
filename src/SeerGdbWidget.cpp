@@ -2566,7 +2566,6 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
     // SeerMainWindow, so show it here.
     if (caret > 0 && _pendingGdbReplyIds.remove(id)) {
         showFilteredError(text.mid(caret));
-        handleGdbGenericpointList();
         return;
     }
 
