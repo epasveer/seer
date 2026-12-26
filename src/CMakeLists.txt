@@ -308,7 +308,6 @@ set(SOURCE_FILES
     SeerHistoryLineEdit.cpp
     SeerMacroEditorDialog.cpp
     SeerMacroToolButton.cpp
-    seergdb.cpp
     )
 
 if(${QTVERSION} STREQUAL "QT6")
@@ -333,7 +332,7 @@ endif()
 
 add_definitions(-DQT_DISABLE_DEPRECATED_UP_TO=0x060300)
 
-add_executable(${PROJECT_NAME} ${SYSTEM_TYPE} ${SOURCE_FILES})
+add_executable(${PROJECT_NAME} ${SYSTEM_TYPE} ${SOURCE_FILES} seergdb.cpp)
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
 
@@ -393,5 +392,32 @@ if(CONFIG_SEER_INSTALL_FLATHUB_FILES)
     install(FILES "${CMAKE_SOURCE_DIR}/resources/flathub/icons/hicolor/256x256/io.github.epasveer.seer.png" DESTINATION "share/icons/hicolor/256x256/apps")
     install(FILES "${CMAKE_SOURCE_DIR}/resources/flathub/io.github.epasveer.seer.metainfo.xml"              DESTINATION "share/metainfo")
     install(FILES "${CMAKE_SOURCE_DIR}/resources/flathub/io.github.epasveer.seer.desktop"                   DESTINATION "share/applications")
+endif()
+
+# Optional regression tests. Turn CONFIG_SEER_BUILD_TESTS=1 to build and run with 'ctest'.
+# -DCONFIG_SEER_BUILD_TESTS=1
+if(NOT DEFINED CONFIG_SEER_BUILD_TESTS)
+    set(CONFIG_SEER_BUILD_TESTS 0)
+endif()
+
+if(CONFIG_SEER_BUILD_TESTS)
+    enable_testing()
+
+    add_executable(seergdb_tests ${SOURCE_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/../tests/tracepoint_reply_test.cpp)
+
+    if(${QTVERSION} STREQUAL "QT6")
+        target_link_libraries(seergdb_tests Qt6::Widgets Qt6::Gui Qt6::Core Qt6::PrintSupport Qt6::Charts Qt6::Svg)
+    else()
+        target_link_libraries(seergdb_tests Qt5::Widgets Qt5::Gui Qt5::Core Qt5::PrintSupport Qt5::Charts)
+    endif()
+
+    target_compile_definitions(seergdb_tests PRIVATE
+        SEER_GDB_LOGOUT=${CONFIG_SEER_GDB_LOGOUT}
+        SEER_GDB_NAME=${CONFIG_SEER_GDB_NAME}
+        SEER_GDB_LAUNCHER=${CONFIG_SEER_GDB_LAUNCHER}
+    )
+
+    add_test(NAME seergdb_tests COMMAND seergdb_tests)
+    set_tests_properties(seergdb_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 

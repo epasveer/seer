@@ -2576,6 +2576,15 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
                 handleGdbBreakpointCommands(number, actions);
             }
         }
+
+    }else if (text.mid(caret).startsWith("^error,msg=")) {
+
+        // gdb rejects a tracepoint with a bad condition or location. Show its error.
+        QString msg_text = Seer::filterEscapes(Seer::parseFirst(text, "msg=", '"', '"', false));
+
+        if (msg_text != "") {
+            addMessage(msg_text, QMessageBox::Warning);
+        }
     }
 
     handleGdbGenericpointList();
