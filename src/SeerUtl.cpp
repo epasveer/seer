@@ -281,26 +281,33 @@ namespace Seer {
 
             // Set things up to look for the matching end bracket.
             int  start        = index + search.size() + 1; // Positioned after 'frame={'
-            int  end          = start + 1;
-            int  bracketLevel = 1; // Start with one start bracket already encountered.
+            int  end          = start;
+            int  bracketLevel = 1;     // Start with one start bracket already encountered.
+            bool inquotes     = false; // Inside a quoted string, like value="125 '}'".
 
             for (end=start; end<str.size(); end++) { // Start is already 1 past the opening bracket.
 
-                bool escaped = false;
+                if (str[end] == '\\') { // Skip the escaped character. It's never a bracket or a quote.
+                    end++;
+                    continue;
+                }
 
-                if (end-1 >= 0) {
-                    if (str[end-1] == '\\') {
-                        escaped = true;
-                    }
+                if (str[end] == '"' && endBracket != '"') { // Entering or leaving a quoted string.
+                    inquotes = !inquotes;
+                    continue;
+                }
+
+                if (inquotes) { // Brackets in a quoted string are just text.
+                    continue;
                 }
 
                 if (startBracket != endBracket) { // Do this test if brackets are not the same character.
-                    if (str[end] == startBracket && escaped == false) { // Encountered another start bracket, increment the level.
+                    if (str[end] == startBracket) { // Encountered another start bracket, increment the level.
                         bracketLevel++;
                     }
                 }
 
-                if (str[end] == endBracket && escaped == false) { // Encountered an end bracket, decrement the level.
+                if (str[end] == endBracket) { // Encountered an end bracket, decrement the level.
                     bracketLevel--;
 
                     if (bracketLevel == 0) { // If the level is 0, we're done.

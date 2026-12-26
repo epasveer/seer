@@ -97,7 +97,7 @@ void SeerVariableTrackerBrowserWidget::handleText (const QString& text) {
 
                 QString entry_text      = entries_list[i];
                 QString id_text         = Seer::parseFirst(entry_text, "id=",         '"', '"', false);
-                QString expression_text = Seer::parseFirst(entry_text, "expression=", '"', '"', false);
+                QString expression_text = Seer::filterEscapes(Seer::parseFirst(entry_text, "expression=", '"', '"', false));
 
                 QList<QTreeWidgetItem*> matches = variablesTreeWidget->findItems(id_text, Qt::MatchExactly, 2);
 
@@ -123,7 +123,7 @@ void SeerVariableTrackerBrowserWidget::handleText (const QString& text) {
 
             QString frame_text      = Seer::parseFirst(text,       "DataExpressionAdded=", '{', '}', false);
             QString id_text         = Seer::parseFirst(frame_text, "id=",                  '"', '"', false);
-            QString expression_text = Seer::parseFirst(frame_text, "expression=",          '"', '"', false);
+            QString expression_text = Seer::filterEscapes(Seer::parseFirst(frame_text, "expression=", '"', '"', false));
 
             QList<QTreeWidgetItem*> matches = variablesTreeWidget->findItems(id_text, Qt::MatchExactly, 2);
 
@@ -158,7 +158,7 @@ void SeerVariableTrackerBrowserWidget::handleText (const QString& text) {
 
                 QString entry_text      = entries_list[i];
                 QString id_text         = Seer::parseFirst(entry_text, "id=",         '"', '"', false);
-                QString expression_text = Seer::parseFirst(entry_text, "expression=", '"', '"', false);
+                QString expression_text = Seer::filterEscapes(Seer::parseFirst(entry_text, "expression=", '"', '"', false));
 
                 QList<QTreeWidgetItem*> matches = variablesTreeWidget->findItems(id_text, Qt::MatchExactly, 2);
 
