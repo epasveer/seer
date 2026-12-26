@@ -133,9 +133,9 @@ namespace Seer {
         return list;
     }
 
-    bool isFilteredGdbError (const QString& text) {
+    bool isFilteredGdbError (const QString& text, bool hasId) {
 
-        // Filter out expression evaluation errors that are expected.
+        // State errors are never useful, whether or not gdb tagged them with an id.
         QString newtext = filterEscapes(text);
 
         if (newtext.contains("^error,msg=\"No registers.\"")) {
@@ -152,6 +152,22 @@ namespace Seer {
 
         if (newtext.contains("^error,msg=\"The current thread has terminated\"")) {
             return true;
+        }
+
+        QString msg_text = parseFirst(text, "msg=", false);
+
+        if (msg_text == "") {
+            return false;
+        }
+
+        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
+            return true;
+        }
+
+        // Expression evaluations always have an id. Un-id'd expression errors are
+        // from user commands like tracepoint, breakpoint or condition edits.
+        if (hasId == false) {
+            return false;
         }
 
         if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
@@ -176,16 +192,6 @@ namespace Seer {
         }
 
         if (newtext.contains("^error,msg=\"Syntax error near '")) {
-            return true;
-        }
-
-        QString msg_text = parseFirst(text, "msg=", false);
-
-        if (msg_text == "") {
-            return false;
-        }
-
-        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
             return true;
         }
 

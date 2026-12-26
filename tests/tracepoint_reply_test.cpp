@@ -128,6 +128,12 @@ int main (int argc, char* argv[]) {
     check("syntax error text", messageText(messages, 0), "A syntax error in expression, near `)'.");
 
     messages->clear();
+    widget->gdbMonitor()->handleTextOutput("^error,msg=\"No registers.\"");
+    QCoreApplication::processEvents();
+
+    check("state error is filtered", QString::number(messages->topLevelItemCount()), "0");
+
+    messages->clear();
     widget->handleGdbBreakpointCondition("2", "s == \"foo\"");
     widget->gdbMonitor()->handleTextOutput("^error,msg=\"No symbol \\\"foo\\\" in current context.\"");
     QCoreApplication::processEvents();

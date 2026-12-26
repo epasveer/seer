@@ -27,7 +27,7 @@ namespace Seer {
     QString                     filterBareNewLines          (const QString& str);
     QString                     filterEscapes               (const QString& str);
     QStringList                 filterEscapes               (const QStringList& strings);
-    bool                        isFilteredGdbError          (const QString& text);
+    bool                        isFilteredGdbError          (const QString& text, bool hasId);
     QString                     normalizeSourcePath         (const QString& path);
     QString                     normalizeFileKey            (const QString& path);
     QString                     expandTabs                  (const QString& str, int tabwidth, bool morph);

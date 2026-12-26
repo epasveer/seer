@@ -2548,7 +2548,7 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
     int id    = text.left(caret).toInt();
 
     auto showFilteredError = [this](const QString& reply) {
-        if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply)) {
+        if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply, true)) {
             QString msg_text = Seer::filterEscapes(Seer::parseFirst(reply, "msg=", '"', '"', false));
 
             if (msg_text != "") {
