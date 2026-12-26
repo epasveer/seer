@@ -2304,7 +2304,7 @@ void SeerGdbWidget::handleGdbBreakpointCondition (QString breakpoint, QString co
 
     _pendingGdbReplyIds.insert(id);
 
-    handleGdbCommand(QString("%1-break-condition %2 \"%3\"").arg(id).arg(breakpoint).arg(condition));
+    handleGdbCommand(QString("%1-break-condition %2 \"%3\"").arg(id).arg(breakpoint).arg(str));
     handleGdbGenericpointList();
 }
 

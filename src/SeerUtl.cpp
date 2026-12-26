@@ -179,6 +179,28 @@ namespace Seer {
             return true;
         }
 
+        QString msg_text = parseFirst(text, "msg=", false);
+
+        if (msg_text == "") {
+            return false;
+        }
+
+        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
+            return true;
+        }
+
+        if (msg_text.startsWith("\"Invalid character ")) {
+            return true;
+        }
+
+        if (msg_text.startsWith("\"Problem parsing arguments: data-evaluate-expression")) {
+            return true;
+        }
+
+        if (msg_text == "\"Attempt to use a type name as an expression\"") {
+            return true;
+        }
+
         return false;
     }
 

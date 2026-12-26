@@ -13,8 +13,11 @@
 #include "SeerUtl.h"
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QTreeWidget>
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QFile>
 #include <QtCore/QProcess>
+#include <QtCore/QTemporaryDir>
+#include <QtCore/QThread>
 #include <cstdlib>
 #include <iostream>
 
@@ -41,13 +44,38 @@ static QString messageText (QTreeWidget* messages, int row) {
     return messages->topLevelItem(row)->text(2);
 }
 
+static bool waitForLoggedCommand (const QString& path, const QString& expected) {
+
+    QElapsedTimer timer;
+    timer.start();
+
+    while (timer.elapsed() < 2000) {
+        QFile file(path);
+        if (file.open(QIODevice::ReadOnly) && QString::fromUtf8(file.readAll()).contains(expected)) {
+            return true;
+        }
+        QCoreApplication::processEvents();
+        QThread::msleep(10);
+    }
+
+    return false;
+}
+
 int main (int argc, char* argv[]) {
 
-    // Act as the fake gdb: block until Seer closes stdin.
-    if (argc == 2 && qstrcmp(argv[1], "--fake-gdb") == 0) {
+    // Act as the fake gdb: log every command until Seer closes stdin.
+    if (argc == 3 && qstrcmp(argv[1], "--fake-gdb") == 0) {
         QFile in;
-        if (in.open(stdin, QIODevice::ReadOnly)) {
-            in.readAll();
+        QFile log(argv[2]);
+        if (in.open(stdin, QIODevice::ReadOnly) && log.open(QIODevice::WriteOnly | QIODevice::Append)) {
+            while (true) {
+                QByteArray line = in.readLine();
+                if (line.isEmpty()) {
+                    break;
+                }
+                log.write(line);
+                log.flush();
+            }
         }
         return 0;
     }
@@ -64,8 +92,15 @@ int main (int argc, char* argv[]) {
         std::_Exit(2);
     }
 
+    QTemporaryDir tempDir;
+    if (tempDir.isValid() == false) {
+        std::cout << "  FAIL temp dir not created" << std::endl;
+        std::_Exit(2);
+    }
+    QString commandsPath = tempDir.filePath("gdb-commands.txt");
+
     QProcess* fakeGdb = widget->gdbProcess();
-    fakeGdb->start(QCoreApplication::applicationFilePath(), QStringList() << "--fake-gdb");
+    fakeGdb->start(QCoreApplication::applicationFilePath(), QStringList() << "--fake-gdb" << commandsPath);
     if (fakeGdb->waitForStarted(2000) == false) {
         std::cout << "  FAIL fake gdb did not start" << std::endl;
         std::_Exit(2);
@@ -94,10 +129,11 @@ int main (int argc, char* argv[]) {
 
     messages->clear();
     id = Seer::createID() + 1;
-    widget->handleGdbBreakpointCondition("2", "foo == 1");
+    widget->handleGdbBreakpointCondition("2", "s == \"foo\"");
     widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(id));
     QCoreApplication::processEvents();
 
+    check("breakpoint condition command has id and escapes quotes", waitForLoggedCommand(commandsPath, QString("%1-break-condition 2 \"s == \\\"foo\\\"\"").arg(id)) ? "yes" : "no", "yes");
     check("breakpoint condition error is shown once", QString::number(messages->topLevelItemCount()), "1");
     check("breakpoint condition error text", messageText(messages, 0), "No symbol \"foo\" in current context.");
 

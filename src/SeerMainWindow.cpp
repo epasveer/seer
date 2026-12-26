@@ -1276,39 +1276,6 @@ void SeerMainWindow::handleText (const QString& text) {
         // Show error on status bar.
         handleShowMessage(Seer::filterBookends(msg_text, '"', '"'), 3000);
 
-        // Break early for certain errors.
-        if (msg_text == "No symbol \"disassembly\" in current context.") {
-            return;
-        }
-
-        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
-            return;
-        }
-
-        if (msg_text == "\"No symbol \"disassembly\" in current context.\"") {
-            return;
-        }
-
-        if (msg_text.startsWith("\"A syntax error in expression, near")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"Invalid character ")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"No symbol ")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"Problem parsing arguments: data-evaluate-expression")) {
-            return;
-        }
-
-        if (msg_text == "\"Attempt to use a type name as an expression\"") {
-            return;
-        }
-
         gdbWidget->addMessage(Seer::filterEscapes(msg_text), QMessageBox::Warning);
 
         return;
