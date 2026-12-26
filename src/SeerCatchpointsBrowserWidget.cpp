@@ -149,14 +149,22 @@ void SeerCatchpointsBrowserWidget::handleText (const QString& text) {
                 QString cond_text              = Seer::parseFirst(bkpt_text, "cond=",              '"', '"', false);
                 QString times_text             = Seer::parseFirst(bkpt_text, "times=",             '"', '"', false);
                 QString ignore_text            = Seer::parseFirst(bkpt_text, "ignore=",            '"', '"', false);
-                QString script_text            = Seer::filterEscapes(Seer::parseFirst(bkpt, "script=", '{', '}', false));
 
                 // Only look for 'catchpoint' type break points.
                 if (type_text != "catchpoint") {
                     continue;
                 }
 
-                script_text = Seer::filterBookends(Seer::parseCommaList(script_text, '{', '}'), '"', '"').join('\n');
+                // One command per line. Older gdb's use {} for scripts and newer ones use [].
+                QStringList commands;
+
+                const QList<QStringPair> scripts = Seer::splitMI(Seer::mapMI(bkpt)["script"]);
+
+                for (const auto& script : scripts) {
+                    commands.append(script.second);
+                }
+
+                QString script_text = commands.join('\n');
 
                 // Hack for library 'load' and 'unload' catchpoints.
                 // Unlike 'catch' catchpoints, the "regexp" field is blank. The

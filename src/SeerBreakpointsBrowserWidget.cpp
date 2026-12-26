@@ -122,43 +122,63 @@ void SeerBreakpointsBrowserWidget::handleText (const QString& text) {
 
         if (body_text != "") {
 
-            QStringList bkpt_list = Seer::filterEscapes(Seer::parse(text, "bkpt=", '{', '}', false)); // Filter escaped characters.
+            QStringList bkpt_list = Seer::parse(text, "bkpt=", '{', '}', false);
 
             for (const auto& bkpt_text : bkpt_list) {
 
                 //
-                // A different way (better?) of parsing the table output
+                // Divide the text into a map of its top-level fields. Quoted values have their quotes
+                // and escapes removed. Brackets and commas in them are just text, like: cond="*p == '['"
                 //
-                // Divide test into a list, delimited by a ','.
-                // Then morph that list into a map, delimited by a '='.
-                // Remove bookends.
-                //
-                QStringList items = Seer::parseCommaList(bkpt_text, '[', ']');
+                QMap<QString,QString> keyValueMap = Seer::mapMI(bkpt_text);
 
-                QMap<QString,QString> keyValueMap = Seer::createKeyValueMap(items, '=');
-
-                QString number_text            = Seer::filterBookends(keyValueMap["number"],            '"', '"');
-                QString type_text              = Seer::filterBookends(keyValueMap["type"],              '"', '"');
-                QString disp_text              = Seer::filterBookends(keyValueMap["disp"],              '"', '"');
-                QString enabled_text           = Seer::filterBookends(keyValueMap["enabled"],           '"', '"');
-                QString addr_text              = Seer::filterBookends(keyValueMap["addr"],              '"', '"');
-                QString func_text              = Seer::filterBookends(keyValueMap["func"],              '"', '"');
-                QString file_text              = Seer::filterBookends(keyValueMap["file"],              '"', '"');
-                QString fullname_text          = Seer::filterBookends(keyValueMap["fullname"],          '"', '"');
-                QString line_text              = Seer::filterBookends(keyValueMap["line"],              '"', '"');
-                QString thread_groups_text     = Seer::filterBookends(keyValueMap["thread-groups"],     '[', ']');
-                QString cond_text              = Seer::filterBookends(keyValueMap["cond"],              '"', '"');
-                QString times_text             = Seer::filterBookends(keyValueMap["times"],             '"', '"');
-                QString ignore_text            = Seer::filterBookends(keyValueMap["ignore"],            '"', '"');
-                QString script_text            = Seer::filterBookends(keyValueMap["script"],            '[', ']');
-                QString original_location_text = Seer::filterBookends(keyValueMap["original-location"], '"', '"');
+                QString number_text            = keyValueMap["number"];
+                QString type_text              = keyValueMap["type"];
+                QString disp_text              = keyValueMap["disp"];
+                QString enabled_text           = keyValueMap["enabled"];
+                QString addr_text              = keyValueMap["addr"];
+                QString func_text              = keyValueMap["func"];
+                QString file_text              = keyValueMap["file"];
+                QString fullname_text          = keyValueMap["fullname"];
+                QString line_text              = keyValueMap["line"];
+                QString thread_groups_text     = keyValueMap["thread-groups"];
+                QString cond_text              = keyValueMap["cond"];
+                QString times_text             = keyValueMap["times"];
+                QString ignore_text            = keyValueMap["ignore"];
+                QString original_location_text = keyValueMap["original-location"];
 
                 // Only look for 'breakpoint' type break points.
                 if (type_text != "breakpoint") {
                     continue;
                 }
 
-                script_text = Seer::filterBookends(Seer::parseCommaList(script_text, '{', '}'), '"', '"').join('\n');
+                // A breakpoint with multiple locations has these fields in each location. Use the first one.
+                //
+                // addr="<MULTIPLE>",...,locations=[{number="1.1",...,func="add<int>(int, int)",file="ml.cpp",...},{number="1.2",...}]
+                const QList<QStringPair> locations = Seer::splitMI(keyValueMap["locations"]);
+
+                if (locations.isEmpty() == false) {
+
+                    QMap<QString,QString> locationMap = Seer::mapMI(locations.first().second);
+
+                    addr_text          = locationMap["addr"];
+                    func_text          = locationMap["func"];
+                    file_text          = locationMap["file"];
+                    fullname_text      = locationMap["fullname"];
+                    line_text          = locationMap["line"];
+                    thread_groups_text = locationMap["thread-groups"];
+                }
+
+                // One command per line.
+                QStringList commands;
+
+                const QList<QStringPair> scripts = Seer::splitMI(keyValueMap["script"]);
+
+                for (const auto& script : scripts) {
+                    commands.append(script.second);
+                }
+
+                QString script_text = commands.join('\n');
 
                 // Add the level to the tree.
                 QTreeWidgetItem* topItem = new QTreeWidgetItem;
