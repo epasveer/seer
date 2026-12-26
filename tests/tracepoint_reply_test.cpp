@@ -5,9 +5,10 @@
 // Regression test for tracepoint insert errors.
 //
 // gdb rejects a tracepoint with a bad condition with an id'd error reply.
-// SeerGdbWidget::handleGdbTracepointReplies() must show that error, and a
-// successful reply must not add one.
+// SeerGdbWidget::handleGdbTracepointReplies() must show that error once,
+// including when SeerMainWindow's expression error filter would hide it.
 
+#include "SeerMainWindow.h"
 #include "SeerGdbWidget.h"
 #include "SeerUtl.h"
 #include <QtWidgets/QApplication>
@@ -31,6 +32,15 @@ static void check (const char* name, const QString& got, const QString& expected
     }
 }
 
+static QString messageText (QTreeWidget* messages, int row) {
+
+    if (row >= messages->topLevelItemCount()) {
+        return "";
+    }
+
+    return messages->topLevelItem(row)->text(2);
+}
+
 int main (int argc, char* argv[]) {
 
     // Act as the fake gdb: block until Seer closes stdin.
@@ -45,42 +55,54 @@ int main (int argc, char* argv[]) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication app(argc, argv);
 
-    SeerGdbWidget widget;
-    widget.setExecutableLaunchMode("run");
+    SeerMainWindow window;
+    SeerGdbWidget*  widget = window.findChild<SeerGdbWidget*>();
+    QTreeWidget*    messages = window.findChild<QTreeWidget*>("messagesTreeWidget");
 
-    QProcess* fakeGdb = widget.gdbProcess();
+    if (widget == nullptr || messages == nullptr) {
+        std::cout << "  FAIL main window widgets not found" << std::endl;
+        std::_Exit(2);
+    }
+
+    QProcess* fakeGdb = widget->gdbProcess();
     fakeGdb->start(QCoreApplication::applicationFilePath(), QStringList() << "--fake-gdb");
     if (fakeGdb->waitForStarted(2000) == false) {
         std::cout << "  FAIL fake gdb did not start" << std::endl;
         std::_Exit(2);
     }
 
-    QTreeWidget* messages = widget.findChild<QTreeWidget*>("messagesTreeWidget");
-    if (messages == nullptr) {
-        std::cout << "  FAIL messages tree not found" << std::endl;
-        std::_Exit(2);
-    }
+    widget->setExecutableLaunchMode("run");
 
     // The tracepoint insert uses the next id from Seer::createID().
     int id = Seer::createID() + 1;
 
     messages->clear();
-    widget.handleGdbTracepointInsert("-a -c \"foo == 1\" --source t.c --line 2", QStringList() << "collect $args", 0);
-    widget.gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(id));
+    widget->handleGdbTracepointInsert("-a -c \"foo == 1\" --source t.c --line 2", QStringList() << "collect $args", 0);
+    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(id));
     QCoreApplication::processEvents();
 
-    check("unknown symbol error is shown", messages->topLevelItemCount() == 1 ? messages->topLevelItem(0)->text(2) : "", "No symbol \"foo\" in current context.");
+    check("unknown symbol error is shown once", QString::number(messages->topLevelItemCount()), "1");
+    check("unknown symbol error text", messageText(messages, 0), "No symbol \"foo\" in current context.");
 
     messages->clear();
-    widget.handleGdbTracepointInsert("-a -c \"x == )\" --source t.c --line 2", QStringList(), 0);
-    widget.gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"A syntax error in expression, near `)'.\"").arg(id + 1));
+    widget->handleGdbTracepointInsert("-a -c \"x == )\" --source t.c --line 2", QStringList(), 0);
+    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"A syntax error in expression, near `)'.\"").arg(id + 1));
     QCoreApplication::processEvents();
 
-    check("syntax error is shown", messages->topLevelItemCount() == 1 ? messages->topLevelItem(0)->text(2) : "", "A syntax error in expression, near `)'.");
+    check("syntax error is shown once", QString::number(messages->topLevelItemCount()), "1");
+    check("syntax error text", messageText(messages, 0), "A syntax error in expression, near `)'.");
 
     messages->clear();
-    widget.handleGdbTracepointInsert("-a --source t.c --line 2", QStringList(), 0);
-    widget.gdbMonitor()->handleTextOutput(QString("%1^done,bkpt={number=\"1\",type=\"tracepoint\"}").arg(id + 2));
+    widget->handleGdbTracepointInsert("-a --source missing.c --line 2", QStringList(), 0);
+    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No source file named missing.c.\"").arg(id + 2));
+    QCoreApplication::processEvents();
+
+    check("other insert error is shown once", QString::number(messages->topLevelItemCount()), "1");
+    check("other insert error text", messageText(messages, 0), "\"No source file named missing.c.\"");
+
+    messages->clear();
+    widget->handleGdbTracepointInsert("-a --source t.c --line 2", QStringList(), 0);
+    widget->gdbMonitor()->handleTextOutput(QString("%1^done,bkpt={number=\"1\",type=\"tracepoint\"}").arg(id + 3));
     QCoreApplication::processEvents();
 
     check("successful insert has no error", QString::number(messages->topLevelItemCount()), "0");

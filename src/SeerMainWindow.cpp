@@ -1261,47 +1261,8 @@ void SeerMainWindow::handleText (const QString& text) {
         // 5^error,msg="No symbol "delta" in current context."
         // 5^error,msg="A syntax error in expression, near `'."
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        // Filter out less important errors.
-        if (newtext.contains("^error,msg=\"No registers.\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Selected thread is running.\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Cannot inspect Ada tasks when program is not running\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"The current thread has terminated\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"No symbol \"")) {
-            return;
-        }
-
-        // gdb's Rust expression parser reports syntax errors differently than the C one.
-        if (newtext.contains("^error,msg=\"unexpected token\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"identifier expected\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"'::' expected\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Syntax error near '")) {
+        // Filter out less important errors from expression evaluations.
+        if (Seer::isFilteredGdbError(text)) {
             return;
         }
 

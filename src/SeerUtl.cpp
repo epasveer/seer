@@ -133,6 +133,55 @@ namespace Seer {
         return list;
     }
 
+    bool isFilteredGdbError (const QString& text) {
+
+        // Filter out expression evaluation errors that are expected.
+        QString newtext = filterEscapes(text);
+
+        if (newtext.contains("^error,msg=\"No registers.\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Selected thread is running.\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Cannot inspect Ada tasks when program is not running\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"The current thread has terminated\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"No symbol \"")) {
+            return true;
+        }
+
+        // gdb's Rust expression parser reports syntax errors differently than the C one.
+        if (newtext.contains("^error,msg=\"unexpected token\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"identifier expected\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"'::' expected\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Syntax error near '")) {
+            return true;
+        }
+
+        return false;
+    }
+
     QString normalizeSourcePath (const QString& path) {
 
         // On Windows, gdb 17.x reports a frame's 'fullname' with
