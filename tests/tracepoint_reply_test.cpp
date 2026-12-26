@@ -92,6 +92,16 @@ int main (int argc, char* argv[]) {
     check("syntax error is shown once", QString::number(messages->topLevelItemCount()), "1");
     check("syntax error text", messageText(messages, 0), "A syntax error in expression, near `)'.");
 
+    int conditionId = Seer::createID() + 1;
+
+    messages->clear();
+    widget->handleGdbBreakpointCondition("2", "foo == 1");
+    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(conditionId));
+    QCoreApplication::processEvents();
+
+    check("breakpoint condition error is shown once", QString::number(messages->topLevelItemCount()), "1");
+    check("breakpoint condition error text", messageText(messages, 0), "No symbol \"foo\" in current context.");
+
     messages->clear();
     widget->handleGdbTracepointInsert("-a --source missing.c --line 2", QStringList(), 0);
     widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No source file named missing.c.\"").arg(id + 2));

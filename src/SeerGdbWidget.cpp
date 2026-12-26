@@ -1598,6 +1598,7 @@ void SeerGdbWidget::handleGdbTerminateExecutable (bool confirm) {
             _traceScanFrames.clear();
             _pendingTracepointActions.clear();
             _pendingTracepointPasscounts.clear();
+            _pendingGdbReplyIds.clear();
 
             // Alert listeners the session has been terminated.
             emit sessionTerminated();
@@ -2299,7 +2300,11 @@ void SeerGdbWidget::handleGdbBreakpointCondition (QString breakpoint, QString co
 
     QString str = condition.replace('\\', "\\\\").replace('"', "\\\""); // Quote \ and " characters.
 
-    handleGdbCommand("-break-condition " + breakpoint + " \"" + condition + "\"");
+    int id = Seer::createID();
+
+    _pendingGdbReplyIds.insert(id);
+
+    handleGdbCommand(QString("%1-break-condition %2 \"%3\"").arg(id).arg(breakpoint).arg(condition));
     handleGdbGenericpointList();
 }
 
@@ -2544,6 +2549,27 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
         return;
     }
 
+    int caret = text.indexOf('^');
+    int id    = text.left(caret).toInt();
+
+    auto showFilteredError = [this](const QString& reply) {
+        if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply)) {
+            QString msg_text = Seer::filterEscapes(Seer::parseFirst(reply, "msg=", '"', '"', false));
+
+            if (msg_text != "") {
+                addMessage(msg_text, QMessageBox::Warning);
+            }
+        }
+    };
+
+    // Reply from handleGdbBreakpointCondition(). Its error is filtered by
+    // SeerMainWindow, so show it here.
+    if (caret > 0 && _pendingGdbReplyIds.remove(id)) {
+        showFilteredError(text.mid(caret));
+        handleGdbGenericpointList();
+        return;
+    }
+
     // Reply from handleGdbTracepointInsert().
     //
     // 7^done,bkpt={number="1",type="tracepoint",...}
@@ -2551,9 +2577,6 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
     if (_pendingTracepointActions.isEmpty()) {
         return;
     }
-
-    int caret = text.indexOf('^');
-    int id    = text.left(caret).toInt();
 
     if (caret <= 0 || _pendingTracepointActions.contains(id) == false) {
         return;
@@ -2576,17 +2599,9 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
                 handleGdbBreakpointCommands(number, actions);
             }
         }
-
-    }else if (text.mid(caret).startsWith("^error,msg=") && Seer::isFilteredGdbError(text)) {
-
-        // gdb rejects a tracepoint with a bad condition. Its error is filtered
-        // by SeerMainWindow, so show it here.
-        QString msg_text = Seer::filterEscapes(Seer::parseFirst(text, "msg=", '"', '"', false));
-
-        if (msg_text != "") {
-            addMessage(msg_text, QMessageBox::Warning);
-        }
     }
+
+    showFilteredError(text.mid(caret));
 
     handleGdbGenericpointList();
 }
