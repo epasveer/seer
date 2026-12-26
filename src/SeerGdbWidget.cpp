@@ -1598,7 +1598,6 @@ void SeerGdbWidget::handleGdbTerminateExecutable (bool confirm) {
             _traceScanFrames.clear();
             _pendingTracepointActions.clear();
             _pendingTracepointPasscounts.clear();
-            _pendingGdbReplyIds.clear();
 
             // Alert listeners the session has been terminated.
             emit sessionTerminated();
@@ -2300,11 +2299,7 @@ void SeerGdbWidget::handleGdbBreakpointCondition (QString breakpoint, QString co
 
     QString str = condition.replace('\\', "\\\\").replace('"', "\\\""); // Quote \ and " characters.
 
-    int id = Seer::createID();
-
-    _pendingGdbReplyIds.insert(id);
-
-    handleGdbCommand(QString("%1-break-condition %2 \"%3\"").arg(id).arg(breakpoint).arg(str));
+    handleGdbCommand("-break-condition " + breakpoint + " \"" + str + "\"");
     handleGdbGenericpointList();
 }
 
@@ -2561,13 +2556,6 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
             }
         }
     };
-
-    // Reply from handleGdbBreakpointCondition(). Its error is filtered by
-    // SeerMainWindow, so show it here.
-    if (caret > 0 && _pendingGdbReplyIds.remove(id)) {
-        showFilteredError(text.mid(caret));
-        return;
-    }
 
     // Reply from handleGdbTracepointInsert().
     //

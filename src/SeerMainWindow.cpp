@@ -1261,8 +1261,9 @@ void SeerMainWindow::handleText (const QString& text) {
         // 5^error,msg="No symbol "delta" in current context."
         // 5^error,msg="A syntax error in expression, near `'."
 
-        // Filter out less important errors from expression evaluations.
-        if (Seer::isFilteredGdbError(text)) {
+        // Expression evaluations (hover, visualizers) always have an id. Un-id'd errors
+        // are from user commands like tracepoint, breakpoint or condition edits.
+        if (text.startsWith("^") == false && Seer::isFilteredGdbError(text)) {
             return;
         }
 

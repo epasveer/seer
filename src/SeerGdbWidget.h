@@ -18,7 +18,6 @@
 #include "SeerDataDisplayVisualizerWidget.h"
 #include "GdbMonitor.h"
 #include <QtCore/QMap>
-#include <QtCore/QSet>
 #include <QtCore/QPointer>
 #include <QtCore/QProcess>
 #include <QtCore/QVector>
@@ -444,7 +443,6 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         int                                 _traceScanSelected;
         QMap<int,QStringList>               _pendingTracepointActions;
         QMap<int,int>                       _pendingTracepointPasscounts;
-        QSet<int>                           _pendingGdbReplyIds;
         bool                                _gdbHandleTerminatingException;
         bool                                _gdbRandomizeStartAddress;
         bool                                _gdbEnablePrettyPrinting;

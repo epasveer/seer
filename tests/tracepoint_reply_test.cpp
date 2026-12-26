@@ -128,14 +128,29 @@ int main (int argc, char* argv[]) {
     check("syntax error text", messageText(messages, 0), "A syntax error in expression, near `)'.");
 
     messages->clear();
-    id = Seer::createID() + 1;
     widget->handleGdbBreakpointCondition("2", "s == \"foo\"");
-    widget->gdbMonitor()->handleTextOutput(QString("%1^error,msg=\"No symbol \\\"foo\\\" in current context.\"").arg(id));
+    widget->gdbMonitor()->handleTextOutput("^error,msg=\"No symbol \\\"foo\\\" in current context.\"");
     QCoreApplication::processEvents();
 
-    check("breakpoint condition command has id and escapes quotes", waitForLoggedCommand(commandsPath, QString("%1-break-condition 2 \"s == \\\"foo\\\"\"").arg(id)) ? "yes" : "no", "yes");
+    check("breakpoint condition command escapes quotes", waitForLoggedCommand(commandsPath, "-break-condition 2 \"s == \\\"foo\\\"\"") ? "yes" : "no", "yes");
     check("breakpoint condition error is shown once", QString::number(messages->topLevelItemCount()), "1");
-    check("breakpoint condition error text", messageText(messages, 0), "No symbol \"foo\" in current context.");
+    check("breakpoint condition error text", messageText(messages, 0), "\"No symbol \"foo\" in current context.\"");
+
+    messages->clear();
+    widget->handleGdbBreakpointInsert("-c \"foo == 1\" --source t.c --line 2");
+    widget->gdbMonitor()->handleTextOutput("^error,msg=\"No symbol \\\"foo\\\" in current context.\"");
+    QCoreApplication::processEvents();
+
+    check("breakpoint insert error is shown once", QString::number(messages->topLevelItemCount()), "1");
+    check("breakpoint insert error text", messageText(messages, 0), "\"No symbol \"foo\" in current context.\"");
+
+    messages->clear();
+    widget->handleGdbPrintpointInsert("printf", "printf", "stdout", "foo");
+    widget->gdbMonitor()->handleTextOutput("^error,msg=\"No symbol \\\"foo\\\" in current context.\"");
+    QCoreApplication::processEvents();
+
+    check("printpoint insert error is shown once", QString::number(messages->topLevelItemCount()), "1");
+    check("printpoint insert error text", messageText(messages, 0), "\"No symbol \"foo\" in current context.\"");
 
     messages->clear();
     id = Seer::createID() + 1;
