@@ -1,0 +1,61 @@
+
+Test program for quotes and backslashes in the text sent to gdb.
+
+Gdb reads the expressions, conditions, and commands from Seer as C strings.
+The " and \ characters in them must be escaped. Otherwise, gdb can't parse
+the text or it sees something else.
+
+    $ make
+    $ seergdb --start ./helloquotes
+
+
+Test 1. Expressions.
+
+    Create a breakpoint on line 11 and continue to it.
+
+    Add these to the Tracker tab and to the Logger tab:
+
+        $_streq(name, "bob")
+        *p == '\0'
+        p[1] == '\\'
+        p[4] == '"'
+
+    The values should be 1, 0, 1, and 1.
+
+    Before the fix, the value was an error, like "Problem parsing arguments".
+
+
+Test 2. Conditions.
+
+    Delete the breakpoint. Create one on line 12 with the condition:
+
+        *p == '\0'
+
+    The Breakpoints tab should show the condition as it was entered.
+    Continue. Gdb should stop when 'n' is 9.
+
+    Before the fix, gdb didn't accept the condition.
+
+    Restart. Create a watchpoint on 'n' and give it the condition:
+
+        *p == '\n'
+
+    Open the condition dialog again and close it with "OK". The condition
+    should not change. Before the fix, it became:  *p == 'n'
+
+    Do the same with a printpoint and a catchpoint.
+
+
+Test 3. Commands.
+
+    Give a breakpoint this command, using the "commands" button in the
+    Breakpoints tab:
+
+        printf "n is %d\n", n
+
+    The Commands column should show it on one line. Open the dialog again
+    and close it with "OK". The command should not change.
+
+    Before the fix, the \n became a real newline. The command was shown on
+    two lines and the second "OK" made two broken commands out of it.
+

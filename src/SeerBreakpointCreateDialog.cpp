@@ -188,7 +188,7 @@ QString SeerBreakpointCreateDialog::breakpointText () const {
     if (conditionalEnabled()) {
         if (conditionalText() != "") {
 
-            QString str = conditionalText().replace('"', "\\\""); // Quote " characters.
+            QString str = Seer::quoteChars(conditionalText(), "\\\""); // Quote \ and " characters.
 
             breakpointParameters += " -c \"" + str + "\"";
         }

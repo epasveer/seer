@@ -146,7 +146,7 @@ void SeerCatchpointsBrowserWidget::handleText (const QString& text) {
                 QString catch_type_text        = Seer::parseFirst(bkpt_text, "catch-type=",        '"', '"', false);
                 QString name_text              = Seer::parseFirst(bkpt_text, "regexp=",            '"', '"', false);
                 QString thread_groups_text     = Seer::parseFirst(bkpt_text, "thread-groups=",     '[', ']', false);
-                QString cond_text              = Seer::parseFirst(bkpt_text, "cond=",              '"', '"', false);
+                QString cond_text              = Seer::mapMI(bkpt)["cond"];
                 QString times_text             = Seer::parseFirst(bkpt_text, "times=",             '"', '"', false);
                 QString ignore_text            = Seer::parseFirst(bkpt_text, "ignore=",            '"', '"', false);
 
@@ -470,7 +470,7 @@ void SeerCatchpointsBrowserWidget::handleCommandsToolButton () {
     // Get the selected catchpoint number.
     QString catchpoint = items.front()->text(0);
 
-    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\"");
+    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\\\"");
 
     // Send the signal.
     emit addBreakpointCommands(catchpoint, commands);

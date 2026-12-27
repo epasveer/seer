@@ -2297,7 +2297,7 @@ void SeerGdbWidget::handleGdbBreakpointCondition (QString breakpoint, QString co
         return;
     }
 
-    QString str = condition.replace('"', "\\\""); // Quote " characters.
+    QString str = condition.replace('\\', "\\\\").replace('"', "\\\""); // Quote \ and " characters.
 
     handleGdbCommand("-break-condition " + breakpoint + " \"" + condition + "\"");
     handleGdbGenericpointList();
@@ -2319,7 +2319,7 @@ void SeerGdbWidget::handleGdbBreakpointCommand (QString breakpoint, QString comm
         return;
     }
 
-    handleGdbCommand("-break-commands " + breakpoint + " \"" + command + "\"");
+    handleGdbCommand("-break-commands " + breakpoint + " \"" + Seer::quoteChars(command, "\\\"") + "\"");
     handleGdbGenericpointList();
 }
 
@@ -2983,6 +2983,9 @@ void SeerGdbWidget::handleGdbDataEvaluateExpressionFormat (int expressionid, QSt
         format = "";
     }
 
+    // Quote \ and " characters. Otherwise, gdb can't parse things like:  $_streq(name, "bob")
+    expression = Seer::quoteChars(expression, "\\\"");
+
     // Check if there's a ObjectiveC pretext.
     QString token("(objc)");
 
@@ -3005,7 +3008,7 @@ void SeerGdbWidget::handleGdbVarObjCreate (int expressionid, QString expression)
         return;
     }
 
-    QString str = QString("%1-var-create seer%1 \"*\" \"%2\"").arg(expressionid).arg(expression);
+    QString str = QString("%1-var-create seer%1 \"*\" \"%2\"").arg(expressionid).arg(Seer::quoteChars(expression, "\\\""));
 
     handleGdbCommand(str);
 }

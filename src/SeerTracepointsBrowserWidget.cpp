@@ -459,7 +459,7 @@ void SeerTracepointsBrowserWidget::handleActionsToolButton () {
     QString actions = QInputDialog::getMultiLineText(this, "Seer", "Enter the actions for this tracepoint, one per line.\nFor example: collect $args, $locals\nA blank list will remove existing ones.", item->text(9), &ok);
 
     if (ok) {
-        emit addBreakpointCommands(tracepoint, Seer::quoteChars(actions.split('\n', Qt::SkipEmptyParts), "\""));
+        emit addBreakpointCommands(tracepoint, Seer::quoteChars(actions.split('\n', Qt::SkipEmptyParts), "\\\""));
     }
 }
 
