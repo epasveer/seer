@@ -448,7 +448,7 @@ void SeerBreakpointsBrowserWidget::handleCommandsToolButton () {
     // Get the selected breakpoint number.
     QString breakpoint = items.front()->text(0);
 
-    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\"");
+    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\\\"");
 
     // Send the signal.
     emit addBreakpointCommands(breakpoint, commands);

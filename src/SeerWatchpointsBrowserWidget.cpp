@@ -151,7 +151,7 @@ void SeerWatchpointsBrowserWidget::handleText (const QString& text) {
                 QString fullname_text          = Seer::parseFirst(bkpt_text, "fullname=",          '"', '"', false);
                 QString line_text              = Seer::parseFirst(bkpt_text, "line=",              '"', '"', false);
                 QString thread_groups_text     = Seer::parseFirst(bkpt_text, "thread-groups=",     '[', ']', false);
-                QString cond_text              = Seer::parseFirst(bkpt_text, "cond=",              '"', '"', false);
+                QString cond_text              = Seer::mapMI(bkpt)["cond"];
                 QString times_text             = Seer::parseFirst(bkpt_text, "times=",             '"', '"', false);
                 QString ignore_text            = Seer::parseFirst(bkpt_text, "ignore=",            '"', '"', false);
                 QString original_location_text = Seer::parseFirst(bkpt_text, "original-location=", '"', '"', false);
@@ -565,7 +565,7 @@ void SeerWatchpointsBrowserWidget::handleCommandsToolButton () {
     // Get the selected watchpoint number.
     QString watchpoint = items.front()->text(0);
 
-    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\"");
+    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\\\"");
 
     // Send the signal.
     emit addBreakpointCommands(watchpoint, commands);

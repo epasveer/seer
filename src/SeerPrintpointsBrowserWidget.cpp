@@ -134,7 +134,7 @@ void SeerPrintpointsBrowserWidget::handleText (const QString& text) {
                 QString line_text              = Seer::parseFirst(bkpt_text, "line=",              '"', '"', false);
                 QString script_text            = Seer::parseFirst(bkpt_text, "script=",            '[', ']', false);
                 QString thread_groups_text     = Seer::parseFirst(bkpt_text, "thread-groups=",     '[', ']', false);
-                QString cond_text              = Seer::parseFirst(bkpt_text, "cond=",              '"', '"', false);
+                QString cond_text              = Seer::mapMI(bkpt_text)["cond"];
                 QString times_text             = Seer::parseFirst(bkpt_text, "times=",             '"', '"', false);
                 QString ignore_text            = Seer::parseFirst(bkpt_text, "ignore=",            '"', '"', false);
                 QString original_location_text = Seer::parseFirst(bkpt_text, "original-location=", '"', '"', false);

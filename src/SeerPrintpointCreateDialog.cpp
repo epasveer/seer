@@ -4,6 +4,7 @@
 
 #include "SeerPrintpointCreateDialog.h"
 #include "SeerHelpPageDialog.h"
+#include "SeerUtl.h"
 #include <QtCore/QDebug>
 
 SeerPrintpointCreateDialog::SeerPrintpointCreateDialog (QWidget* parent) : QDialog(parent) {
@@ -261,7 +262,7 @@ QString SeerPrintpointCreateDialog::printpointParameters () const {
 
     if (conditionalEnabled()) {
         if (conditionalText() != "") {
-            printpointParameters += " -c \"" + conditionalText() + "\"";
+            printpointParameters += " -c \"" + Seer::quoteChars(conditionalText(), "\\\"") + "\"";
         }
     }
 
