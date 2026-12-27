@@ -57,12 +57,18 @@ commands in the dialog before clicking "Launch".
 
 Non-ASCII values.
 
-'corner' and 'city' contain a non-ASCII character on purpose. With Test 1,
-they are shown as
+'corner' and 'city' contain a non-ASCII character on purpose. The correct
+values are
 
     corner     90.0° (visualizer)
     city       "Orléans"
 
-Seer takes care of this when it starts gdb. It sets LC_CTYPE=C.UTF-8, so gdb's
-python can write non-ASCII characters, and 'set print sevenbit-strings off',
-so gdb doesn't escape them.
+Seer sets LC_CTYPE=C.UTF-8 when it starts gdb, so gdb's python can write
+non-ASCII characters. But gdb then sends each byte of these characters as an
+octal escape
+
+    corner     90.0\302\260 (visualizer)
+    city       "Orl\303\251ans"
+
+Seer doesn't decode these escapes yet, so for now these two values are not
+shown correctly.
