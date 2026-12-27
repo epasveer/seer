@@ -36,7 +36,9 @@ Test 2. Conditions.
 
     Before the fix, gdb didn't accept the condition.
 
-    Restart. Create a watchpoint on 'n' and give it the condition:
+    Restart. Create a breakpoint on line 11 and continue to it, because 'p'
+    doesn't exist before the loop. Then create a watchpoint on 'n' and give
+    it the condition:
 
         *p == '\n'
 
