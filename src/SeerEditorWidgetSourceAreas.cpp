@@ -613,8 +613,16 @@ void SeerEditorWidgetSourceArea::showExpressionTooltip () {
 
     // qDebug() << "Tooltip:" << _selectedExpressionPosition << _selectedExpressionName << _selectedExpressionValue;
 
-    QToolTip::hideText();
-    QToolTip::showText(_selectedExpressionPosition, _selectedExpressionName + ": " + Seer::elideText(_selectedExpressionValue, Qt::ElideRight, 100));
+    // Give Qt the word's area. It keeps the tooltip while the mouse is in it, and moves it for another word with the same text.
+    QTextCursor start = _selectedExpressionCursor;
+    QTextCursor end   = _selectedExpressionCursor;
+
+    start.setPosition(_selectedExpressionCursor.selectionStart());
+    end.setPosition(_selectedExpressionCursor.selectionEnd());
+
+    QRect area = cursorRect(start).united(cursorRect(end));
+
+    QToolTip::showText(_selectedExpressionPosition, _selectedExpressionName + ": " + Seer::elideText(_selectedExpressionValue, Qt::ElideRight, 100), viewport(), area);
 }
 
 void SeerEditorWidgetSourceArea::hideExpressionTooltip () {
@@ -2076,8 +2084,10 @@ void SeerEditorWidgetSourceArea::handleText (const QString& text) {
         // stopped-threads="all",
         // core="6"
 
-        // The program moved. A word that failed before may have a value now.
+        // The program moved. A word that failed before may have a value now, and a value being shown may be old.
         _selectedExpressionError = false;
+
+        QToolTip::hideText();
 
         QString frame_text = Seer::filterEscapes(Seer::parseFirst(text, "frame=", '{', '}', false)); // Filter escaped characters.
 
