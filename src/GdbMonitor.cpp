@@ -76,6 +76,29 @@ void GdbMonitor::handleReadyReadStandardError () {
     p->setReadChannel(QProcess::StandardOutput);
 }
 
+// Resolve gdb's '\NNN' escapes of non-ASCII bytes. A '\\' pair is copied as is, so an escape that is part of the value is kept.
+static QByteArray decodeOctalEscapes (const QByteArray& in) {
+
+    auto octal = [](char c) { return c >= '0' && c <= '7'; };
+
+    QByteArray out;
+    out.reserve(in.size());
+
+    for (int i=0; i<in.size(); ) {
+        if (in[i] == '\\' && i+1 < in.size() && in[i+1] == '\\') {
+            out.append("\\\\", 2);
+            i += 2;
+        }else if (in[i] == '\\' && i+3 < in.size() && in[i+1] >= '2' && in[i+1] <= '3' && octal(in[i+2]) && octal(in[i+3])) {
+            out.append(char((in[i+1]-'0')*64 + (in[i+2]-'0')*8 + (in[i+3]-'0')));
+            i += 4;
+        }else{
+            out.append(in[i++]);
+        }
+    }
+
+    return out;
+}
+
 void GdbMonitor::handleReadyReadStandardOutput () {
 
     qCDebug(LC) << "Ready to read stdout";
@@ -102,7 +125,7 @@ void GdbMonitor::handleReadyReadStandardOutput () {
 #if defined(Q_OS_WIN)
         QString text = QString::fromLocal8Bit(buf);
 #else
-        QString text(buf);
+        QString text(decodeOctalEscapes(buf));
 #endif
 
         // Resolve MI escapes inside path fields. gdb emits non-ASCII path
