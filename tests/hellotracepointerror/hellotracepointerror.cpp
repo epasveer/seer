@@ -211,6 +211,39 @@ int main (int argc, char* argv[]) {
     QCoreApplication::processEvents();
 
     check("successful insert has no error", QString::number(messages->topLevelItemCount()), "0");
+    check("trace status is asked after an insert", waitForLoggedCommand(commandsPath, "-trace-status") ? "yes" : "no", "yes");
+
+    widget->gdbMonitor()->handleTextOutput("^done,supported=\"0\"");
+    QCoreApplication::processEvents();
+
+    check("unsupported target warning is shown once", QString::number(messages->topLevelItemCount()), "1");
+    check("unsupported target warning text", messageText(messages, 0), "Tracepoint 1 was created, but this target doesn't support tracing. Use gdbserver and Connect mode.");
+    check("unsupported target warning on status bar", window.statusBar()->currentMessage(), messageText(messages, 0));
+
+    widget->gdbMonitor()->handleTextOutput("^done,supported=\"0\"");
+    QCoreApplication::processEvents();
+
+    check("later trace status doesn't warn again", QString::number(messages->topLevelItemCount()), "1");
+
+    messages->clear();
+    for (const char* number : {"2", "3"}) {
+        id = Seer::createID() + 1;
+        widget->handleGdbTracepointInsert("-a --source t.c --line 2", QStringList(), 0);
+        widget->gdbMonitor()->handleTextOutput(QString("%1^done,bkpt={number=\"%2\",type=\"tracepoint\"}").arg(id).arg(number));
+        widget->gdbMonitor()->handleTextOutput("^done,supported=\"0\"");
+        QCoreApplication::processEvents();
+    }
+
+    check("each new tracepoint is warned about", QString::number(messages->topLevelItemCount()), "2");
+
+    messages->clear();
+    id = Seer::createID() + 1;
+    widget->handleGdbTracepointInsert("-a --source t.c --line 2", QStringList(), 0);
+    widget->gdbMonitor()->handleTextOutput(QString("%1^done,bkpt={number=\"4\",type=\"tracepoint\"}").arg(id));
+    widget->gdbMonitor()->handleTextOutput("^done,supported=\"1\",running=\"0\"");
+    QCoreApplication::processEvents();
+
+    check("supported target has no warning", QString::number(messages->topLevelItemCount()), "0");
 
     // Skip Qt teardown of the fake gdb process.
     std::_Exit(g_failures == 0 ? 0 : 1);

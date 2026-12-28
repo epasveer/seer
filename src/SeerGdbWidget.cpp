@@ -837,6 +837,14 @@ void SeerGdbWidget::handleText (const QString& text) {
     }else if (text.startsWith("*stopped") || text.startsWith("=thread-group-exited,")) {
         _targetRunning   = false;
         _traceFindIgnore = 0;
+
+        // A tracepoint was created while the target was running. It can be checked now.
+        // Unless the program has exited. A remote target is gone then and gdb would say tracing isn't supported.
+        if (text.startsWith("=thread-group-exited,") || text.startsWith("*stopped,reason=\"exited")) {
+            _uncheckedTracepoints.clear();
+        }else if (_uncheckedTracepoints.isEmpty() == false) {
+            handleGdbTraceStatus();
+        }
     }
 
     if (text.startsWith("*running,thread-id=\"all\"")) {
@@ -1600,6 +1608,7 @@ void SeerGdbWidget::handleGdbTerminateExecutable (bool confirm) {
             _traceScanFrames.clear();
             _pendingTracepointActions.clear();
             _pendingTracepointPasscounts.clear();
+            _uncheckedTracepoints.clear();
 
             // Alert listeners the session has been terminated.
             emit sessionTerminated();
@@ -2518,6 +2527,33 @@ void SeerGdbWidget::handleGdbTracepointPasscount (QString tracepoint, int count)
 
 void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
 
+    // Show a warning in the Messages tab and on the status bar.
+    auto showWarning = [this](const QString& message) {
+
+        if (QMainWindow* mw = qobject_cast<QMainWindow*>(window())) {
+            if (mw->statusBar()) {
+                mw->statusBar()->showMessage(Seer::filterBookends(message, '"', '"'), 3000);
+            }
+        }
+
+        addMessage(message, QMessageBox::Warning);
+    };
+
+    // Reply from handleGdbTraceStatus(). Gdb accepts a tracepoint even if the target doesn't support tracing.
+    // Warn about the new ones.
+    if (text.startsWith("^done,supported=")) {
+
+        if (text.startsWith("^done,supported=\"0\"")) {
+            for (const auto& number : _uncheckedTracepoints) {
+                showWarning(QString("Tracepoint %1 was created, but this target doesn't support tracing. Use gdbserver and Connect mode.").arg(number));
+            }
+        }
+
+        _uncheckedTracepoints.clear();
+
+        return;
+    }
+
     // Reply from -trace-find. It doesn't cause a =traceframe-changed. Refresh the browsers.
     if (text.startsWith("^done,found=")) {
 
@@ -2549,20 +2585,13 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
     int caret = text.indexOf('^');
     int id    = text.left(caret).toInt();
 
-    auto showFilteredError = [this](const QString& reply) {
+    auto showFilteredError = [&showWarning](const QString& reply) {
         if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply, true)) {
-            QString raw      = Seer::parseFirst(reply, "msg=", false);
-            QString msg_text = Seer::filterEscapes(raw);
+
+            QString msg_text = Seer::filterEscapes(Seer::parseFirst(reply, "msg=", false));
 
             if (msg_text != "") {
-                // Show error on status bar.
-                if (QMainWindow* mw = qobject_cast<QMainWindow*>(window())) {
-                    if (mw->statusBar()) {
-                        mw->statusBar()->showMessage(Seer::filterBookends(Seer::filterEscapes(raw), '"', '"'), 3000);
-                    }
-                }
-
-                addMessage(msg_text, QMessageBox::Warning);
+                showWarning(msg_text);
             }
         }
     };
@@ -2595,6 +2624,11 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
             if (actions.isEmpty() == false) {
                 handleGdbBreakpointCommands(number, actions);
             }
+
+            // Check if the target supports tracing.
+            _uncheckedTracepoints.append(number);
+
+            handleGdbTraceStatus();
         }
     }
 
