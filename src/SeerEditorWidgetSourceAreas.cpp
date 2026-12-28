@@ -2081,9 +2081,7 @@ void SeerEditorWidgetSourceArea::handleText (const QString& text) {
         // The program moved. A word that failed before may have a value now.
         _selectedExpressionError = false;
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString frame_text = Seer::parseFirst(newtext, "frame=", '{', '}', false);
+        QString frame_text = Seer::filterEscapes(Seer::parseFirst(text, "frame=", '{', '}', false)); // Filter escaped characters.
 
         if (frame_text == "") {
             return;
@@ -2228,17 +2226,16 @@ void SeerEditorWidgetSourceArea::handleBreakpointToolTip (QPoint pos, const QStr
     //                               ]
     //                        }
 
-    QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
     QString tooltiptext;
 
     //
     // Parse 'body' text.
     //
-    QString body_text = Seer::parseFirst(newtext, "body=", '[', ']', false);
+    QString body_text = Seer::parseFirst(text, "body=", '[', ']', false);
 
     if (body_text != "") {
 
-        QStringList bkpt_list = Seer::parse(body_text, "bkpt=", '{', '}', false);
+        QStringList bkpt_list = Seer::filterEscapes(Seer::parse(body_text, "bkpt=", '{', '}', false)); // Filter escaped characters.
 
         // Construct the tooltip.
         tooltiptext += "Breakpoint information\n\n";

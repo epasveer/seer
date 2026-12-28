@@ -1,0 +1,59 @@
+
+Test program for unbalanced brackets in the values gdb sends.
+
+    https://github.com/epasveer/seer/pull/589
+
+Brackets inside a quoted value, like the '{' in a breakpoint condition or
+the '}' in a string, are just text. Seer must not count them when it looks
+for the end of a breakpoint or a variable.
+
+    $ make
+    $ seergdb --start ./hellobracket
+
+
+Test 1. A bracket in a breakpoint condition.
+
+    Create these breakpoints, in this order:
+
+        o Line 9, with the condition:  *p == '{'
+        o Line 10
+        o Line 13
+
+    The Breakpoints tab should show all three. The first one has the
+    condition.
+
+    Before the fix, only the first one was shown.
+
+
+Test 2. A bracket in the value of a variable.
+
+    Use the breakpoints from Test 1. Continue until 'p' points to "b}c".
+    The stops are:
+
+        o Line 10, p is "a{b}c"
+        o Line 9,  p is "{b}c"
+        o Line 10, p is "{b}c"
+        o Line 10, p is "b}c"
+
+    The Locals tab should show values for 'p', 'text', and 'n'.
+
+
+Test 3. A '[' in a breakpoint condition, and commands with brackets.
+
+    Create a breakpoint on line 9 with the condition:  *p == '['
+
+    Then give it these commands, using the "commands" button in the
+    Breakpoints tab:
+
+        silent
+        print n
+
+    The Condition column should show only the condition. The Times,
+    Commands, and Original Location columns should be filled in.
+
+    Give the same commands to a catchpoint and a watchpoint. They should
+    show in the Catchpoints and Watchpoints tabs, one command per line.
+
+    Set the watchpoint on 'n'. Gdb can't find 'p' until the program is in
+    the loop.
+

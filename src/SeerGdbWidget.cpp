@@ -20,8 +20,10 @@
 #include <QtGui/QFont>
 #include <QtGui/QGuiApplication>
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QFileDialog>
+#include <QtWidgets/QStatusBar>
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QSettings>
 #include <QtCore/QProcess>
@@ -2297,9 +2299,9 @@ void SeerGdbWidget::handleGdbBreakpointCondition (QString breakpoint, QString co
         return;
     }
 
-    QString str = condition.replace('"', "\\\""); // Quote " characters.
+    QString str = condition.replace('\\', "\\\\").replace('"', "\\\""); // Quote \ and " characters.
 
-    handleGdbCommand("-break-condition " + breakpoint + " \"" + condition + "\"");
+    handleGdbCommand("-break-condition " + breakpoint + " \"" + str + "\"");
     handleGdbGenericpointList();
 }
 
@@ -2319,7 +2321,7 @@ void SeerGdbWidget::handleGdbBreakpointCommand (QString breakpoint, QString comm
         return;
     }
 
-    handleGdbCommand("-break-commands " + breakpoint + " \"" + command + "\"");
+    handleGdbCommand("-break-commands " + breakpoint + " \"" + Seer::quoteChars(command, "\\\"") + "\"");
     handleGdbGenericpointList();
 }
 
@@ -2544,6 +2546,27 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
         return;
     }
 
+    int caret = text.indexOf('^');
+    int id    = text.left(caret).toInt();
+
+    auto showFilteredError = [this](const QString& reply) {
+        if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply, true)) {
+            QString raw      = Seer::parseFirst(reply, "msg=", false);
+            QString msg_text = Seer::filterEscapes(raw);
+
+            if (msg_text != "") {
+                // Show error on status bar.
+                if (QMainWindow* mw = qobject_cast<QMainWindow*>(window())) {
+                    if (mw->statusBar()) {
+                        mw->statusBar()->showMessage(Seer::filterBookends(Seer::filterEscapes(raw), '"', '"'), 3000);
+                    }
+                }
+
+                addMessage(msg_text, QMessageBox::Warning);
+            }
+        }
+    };
+
     // Reply from handleGdbTracepointInsert().
     //
     // 7^done,bkpt={number="1",type="tracepoint",...}
@@ -2551,9 +2574,6 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
     if (_pendingTracepointActions.isEmpty()) {
         return;
     }
-
-    int caret = text.indexOf('^');
-    int id    = text.left(caret).toInt();
 
     if (caret <= 0 || _pendingTracepointActions.contains(id) == false) {
         return;
@@ -2577,6 +2597,8 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
             }
         }
     }
+
+    showFilteredError(text.mid(caret));
 
     handleGdbGenericpointList();
 }
@@ -2983,6 +3005,9 @@ void SeerGdbWidget::handleGdbDataEvaluateExpressionFormat (int expressionid, QSt
         format = "";
     }
 
+    // Quote \ and " characters. Otherwise, gdb can't parse things like:  $_streq(name, "bob")
+    expression = Seer::quoteChars(expression, "\\\"");
+
     // Check if there's a ObjectiveC pretext.
     QString token("(objc)");
 
@@ -3005,7 +3030,7 @@ void SeerGdbWidget::handleGdbVarObjCreate (int expressionid, QString expression)
         return;
     }
 
-    QString str = QString("%1-var-create seer%1 \"*\" \"%2\"").arg(expressionid).arg(expression);
+    QString str = QString("%1-var-create seer%1 \"*\" \"%2\"").arg(expressionid).arg(Seer::quoteChars(expression, "\\\""));
 
     handleGdbCommand(str);
 }
@@ -3104,7 +3129,7 @@ void SeerGdbWidget::handleGdbDataListExpressions () {
         if (i != 0) {
             text += ",";
         }
-        text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + _dataExpressionName[i] + "\"}";
+        text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[i], "\\\"") + "\"}";
     }
 
     text += "}";
@@ -3133,7 +3158,7 @@ void SeerGdbWidget::handleGdbDataAddExpression (QString expression) {
     //     expression="a"
     // }
 
-    QString text = QString("^done,DataExpressionAdded={id=\"%1\",expression=\"%2\"}").arg(_dataExpressionId.back()).arg(_dataExpressionName.back());
+    QString text = QString("^done,DataExpressionAdded={id=\"%1\",expression=\"%2\"}").arg(_dataExpressionId.back()).arg(Seer::quoteChars(_dataExpressionName.back(), "\\\""));
 
     //qDebug() << text;
 
@@ -3168,7 +3193,7 @@ void SeerGdbWidget::handleGdbDataDeleteExpressions (QString expressionids) {
                 text += ",";
             }
 
-            text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + _dataExpressionName[i] + "\"}";
+            text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[i], "\\\"") + "\"}";
             first = false;
         }
 
@@ -3196,7 +3221,7 @@ void SeerGdbWidget::handleGdbDataDeleteExpressions (QString expressionids) {
                 text += ",";
             }
 
-            text += "entry={id=\"" + QString::number(_dataExpressionId[index]) + "\",expression=\"" + _dataExpressionName[index] + "\"}";
+            text += "entry={id=\"" + QString::number(_dataExpressionId[index]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[index], "\\\"") + "\"}";
             first = false;
 
             _dataExpressionId.remove(index);
@@ -3578,7 +3603,9 @@ void SeerGdbWidget::handleSplitterMoved (int pos, int index) {
 void SeerGdbWidget::handleGdbAssemblyDisassemblyFlavor () {
 
     if (_assemblyDisassemblyFlavor != "") {
-        handleGdbCommand(QString("-gdb-set disassembly-flavor ") + _assemblyDisassemblyFlavor);
+        // Some gdbs don't have this setting (non-x86). They reply with a "No symbol ..." error.
+        // Use an id so the error is filtered. See Seer::isFilteredGdbError().
+        handleGdbCommand(QString("%1-gdb-set disassembly-flavor %2").arg(Seer::createID()).arg(_assemblyDisassemblyFlavor));
     }
 }
 

@@ -1708,9 +1708,7 @@ void SeerEditorWidgetAssemblyArea::handleText (const QString& text) {
         // stopped-threads="all",
         // core="6"
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString frame_text = Seer::parseFirst(newtext, "frame=", '{', '}', false);
+        QString frame_text = Seer::filterEscapes(Seer::parseFirst(text, "frame=", '{', '}', false)); // Filter escaped characters.
 
         if (frame_text == "") {
             return;
@@ -1744,14 +1742,12 @@ void SeerEditorWidgetAssemblyArea::handleText (const QString& text) {
         //
 
         // Now parse the table and re-add the current line, if possible.
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString stack_text = Seer::parseFirst(newtext, "stack=", '[', ']', false);
+        QString stack_text = Seer::parseFirst(text, "stack=", '[', ']', false);
 
         if (stack_text != "") {
 
             // Parse through the frame list and set the current lines that are in the frame list.
-            QStringList frame_list = Seer::parse(newtext, "frame=", '{', '}', false);
+            QStringList frame_list = Seer::filterEscapes(Seer::parse(text, "frame=", '{', '}', false)); // Filter escaped characters.
 
             for ( const auto& frame_text : frame_list  ) {
                 QString level_text    = Seer::parseFirst(frame_text, "level=",    '"', '"', false);

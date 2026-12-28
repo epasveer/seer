@@ -337,9 +337,7 @@ void SeerEditorWidgetAssembly::handleText (const QString& text) {
         // stopped-threads="all",
         // core="6"
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString frame_text = Seer::parseFirst(newtext, "frame=", '{', '}', false);
+        QString frame_text = Seer::filterEscapes(Seer::parseFirst(text, "frame=", '{', '}', false)); // Filter escaped characters.
 
         if (frame_text == "") {
             return;
