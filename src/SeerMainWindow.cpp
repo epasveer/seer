@@ -1261,47 +1261,9 @@ void SeerMainWindow::handleText (const QString& text) {
         // 5^error,msg="No symbol "delta" in current context."
         // 5^error,msg="A syntax error in expression, near `'."
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        // Filter out less important errors.
-        if (newtext.contains("^error,msg=\"No registers.\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Selected thread is running.\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Cannot inspect Ada tasks when program is not running\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"The current thread has terminated\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"No symbol \"")) {
-            return;
-        }
-
-        // gdb's Rust expression parser reports syntax errors differently than the C one.
-        if (newtext.contains("^error,msg=\"unexpected token\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"identifier expected\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"'::' expected\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Syntax error near '")) {
+        // Expression evaluations always have an id. Un-id'd errors are from user commands
+        // like tracepoint, breakpoint or condition edits.
+        if (Seer::isFilteredGdbError(text, text.startsWith("^") == false)) {
             return;
         }
 
@@ -1314,39 +1276,6 @@ void SeerMainWindow::handleText (const QString& text) {
 
         // Show error on status bar.
         handleShowMessage(Seer::filterBookends(msg_text, '"', '"'), 3000);
-
-        // Break early for certain errors.
-        if (msg_text == "No symbol \"disassembly\" in current context.") {
-            return;
-        }
-
-        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
-            return;
-        }
-
-        if (msg_text == "\"No symbol \"disassembly\" in current context.\"") {
-            return;
-        }
-
-        if (msg_text.startsWith("\"A syntax error in expression, near")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"Invalid character ")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"No symbol ")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"Problem parsing arguments: data-evaluate-expression")) {
-            return;
-        }
-
-        if (msg_text == "\"Attempt to use a type name as an expression\"") {
-            return;
-        }
 
         gdbWidget->addMessage(Seer::filterEscapes(msg_text), QMessageBox::Warning);
 

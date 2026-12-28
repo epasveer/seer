@@ -20,8 +20,10 @@
 #include <QtGui/QFont>
 #include <QtGui/QGuiApplication>
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QFileDialog>
+#include <QtWidgets/QStatusBar>
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QSettings>
 #include <QtCore/QProcess>
@@ -2299,7 +2301,7 @@ void SeerGdbWidget::handleGdbBreakpointCondition (QString breakpoint, QString co
 
     QString str = condition.replace('\\', "\\\\").replace('"', "\\\""); // Quote \ and " characters.
 
-    handleGdbCommand("-break-condition " + breakpoint + " \"" + condition + "\"");
+    handleGdbCommand("-break-condition " + breakpoint + " \"" + str + "\"");
     handleGdbGenericpointList();
 }
 
@@ -2544,6 +2546,27 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
         return;
     }
 
+    int caret = text.indexOf('^');
+    int id    = text.left(caret).toInt();
+
+    auto showFilteredError = [this](const QString& reply) {
+        if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply, true)) {
+            QString raw      = Seer::parseFirst(reply, "msg=", false);
+            QString msg_text = Seer::filterEscapes(raw);
+
+            if (msg_text != "") {
+                // Show error on status bar.
+                if (QMainWindow* mw = qobject_cast<QMainWindow*>(window())) {
+                    if (mw->statusBar()) {
+                        mw->statusBar()->showMessage(Seer::filterBookends(Seer::filterEscapes(raw), '"', '"'), 3000);
+                    }
+                }
+
+                addMessage(msg_text, QMessageBox::Warning);
+            }
+        }
+    };
+
     // Reply from handleGdbTracepointInsert().
     //
     // 7^done,bkpt={number="1",type="tracepoint",...}
@@ -2551,9 +2574,6 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
     if (_pendingTracepointActions.isEmpty()) {
         return;
     }
-
-    int caret = text.indexOf('^');
-    int id    = text.left(caret).toInt();
 
     if (caret <= 0 || _pendingTracepointActions.contains(id) == false) {
         return;
@@ -2577,6 +2597,8 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
             }
         }
     }
+
+    showFilteredError(text.mid(caret));
 
     handleGdbGenericpointList();
 }

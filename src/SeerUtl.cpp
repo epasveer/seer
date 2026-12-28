@@ -133,6 +133,87 @@ namespace Seer {
         return list;
     }
 
+    bool isFilteredGdbError (const QString& text, bool hasId) {
+
+        // State errors are never useful, whether or not gdb tagged them with an id.
+        QString newtext = filterEscapes(text);
+
+        if (newtext.contains("^error,msg=\"No registers.\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Selected thread is running.\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Cannot inspect Ada tasks when program is not running\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"The current thread has terminated\"")) {
+            return true;
+        }
+
+        QString msg_text = parseFirst(text, "msg=", false);
+
+        if (msg_text == "") {
+            return false;
+        }
+
+        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
+            return true;
+        }
+
+        if (msg_text == "\"No symbol \\\"disassembly\\\" in current context.\"") {
+            return true;
+        }
+
+        // Expression evaluations always have an id. Un-id'd expression errors are
+        // from user commands like tracepoint, breakpoint or condition edits.
+        if (hasId == false) {
+            return false;
+        }
+
+        if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"No symbol \"")) {
+            return true;
+        }
+
+        // gdb's Rust expression parser reports syntax errors differently than the C one.
+        if (newtext.contains("^error,msg=\"unexpected token\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"identifier expected\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"'::' expected\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Syntax error near '")) {
+            return true;
+        }
+
+        if (msg_text.startsWith("\"Invalid character ")) {
+            return true;
+        }
+
+        if (msg_text.startsWith("\"Problem parsing arguments: data-evaluate-expression")) {
+            return true;
+        }
+
+        if (msg_text == "\"Attempt to use a type name as an expression\"") {
+            return true;
+        }
+
+        return false;
+    }
+
     QString normalizeSourcePath (const QString& path) {
 
         // On Windows, gdb 17.x reports a frame's 'fullname' with
