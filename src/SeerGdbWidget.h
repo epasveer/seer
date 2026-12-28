@@ -443,6 +443,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         int                                 _traceScanSelected;
         QMap<int,QStringList>               _pendingTracepointActions;
         QMap<int,int>                       _pendingTracepointPasscounts;
+        QStringList                         _uncheckedTracepoints;      // Created, but not known yet if the target supports tracing.
         bool                                _gdbHandleTerminatingException;
         bool                                _gdbRandomizeStartAddress;
         bool                                _gdbEnablePrettyPrinting;

@@ -11,6 +11,7 @@ signal path. Checks that:
   - bad breakpoint/printpoint inserts show their errors once
   - a non-filtered tracepoint insert error is shown once, not twice
   - a successful tracepoint insert adds no error
+  - each new tracepoint gives a warning if the target doesn't support tracing
 
 Exits 0 when all checks pass.
 
