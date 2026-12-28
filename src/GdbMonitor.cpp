@@ -76,10 +76,12 @@ void GdbMonitor::handleReadyReadStandardError () {
     p->setReadChannel(QProcess::StandardOutput);
 }
 
+static bool isOctal (char c) {
+    return c >= '0' && c <= '7';
+}
+
 // Resolve gdb's '\NNN' escapes of non-ASCII bytes. A '\\' pair is copied as is, so an escape that is part of the value is kept.
 static QByteArray decodeOctalEscapes (const QByteArray& in) {
-
-    auto octal = [](char c) { return c >= '0' && c <= '7'; };
 
     QByteArray out;
     out.reserve(in.size());
@@ -88,7 +90,7 @@ static QByteArray decodeOctalEscapes (const QByteArray& in) {
         if (in[i] == '\\' && i+1 < in.size() && in[i+1] == '\\') {
             out.append("\\\\", 2);
             i += 2;
-        }else if (in[i] == '\\' && i+3 < in.size() && in[i+1] >= '2' && in[i+1] <= '3' && octal(in[i+2]) && octal(in[i+3])) {
+        }else if (in[i] == '\\' && i+3 < in.size() && in[i+1] >= '2' && in[i+1] <= '3' && isOctal(in[i+2]) && isOctal(in[i+3])) {
             out.append(char((in[i+1]-'0')*64 + (in[i+2]-'0')*8 + (in[i+3]-'0')));
             i += 4;
         }else{
@@ -149,7 +151,18 @@ void GdbMonitor::handleReadyReadStandardOutput () {
             }
 
             const int open = field.indexOf('"');   // Value starts after this.
-            const QString inner = field.mid(open + 1, field.size() - open - 2);  // strip name=" and "
+            const QString value = field.mid(open + 1, field.size() - open - 2);  // strip name=" and "
+
+            // Work on bytes. On Linux, the non-ASCII characters are
+            // already decoded at this point. Keep them as UTF-8.
+#if defined(Q_OS_WIN)
+            QByteArray inner;
+            for (const QChar& ch : value) {
+                inner.append(ch.toLatin1());
+            }
+#else
+            const QByteArray inner = value.toUtf8();
+#endif
 
             // First pass over the wire text: resolve '\NNN' octal
             // escapes to raw bytes, consuming '\\' pairs ATOMICALLY so
@@ -163,21 +176,20 @@ void GdbMonitor::handleReadyReadStandardOutput () {
 
             for (int i = 0; i < inner.size(); ) {
 
-                const QChar c = inner.at(i);
+                const char c = inner.at(i);
 
                 if (c == '\\' && i + 1 < inner.size() && inner.at(i+1) == '\\') {
                     bytes.append(marker);
                     i += 2;
 
                 }else if (c == '\\' && i + 3 < inner.size() &&
-                    inner.at(i+1).isDigit() && inner.at(i+2).isDigit() && inner.at(i+3).isDigit() &&
-                    inner.at(i+1).digitValue() < 8 && inner.at(i+2).digitValue() < 8 && inner.at(i+3).digitValue() < 8) {
+                    isOctal(inner.at(i+1)) && isOctal(inner.at(i+2)) && isOctal(inner.at(i+3))) {
 
-                    bytes.append(char(inner.at(i+1).digitValue()*64 + inner.at(i+2).digitValue()*8 + inner.at(i+3).digitValue()));
+                    bytes.append(char((inner.at(i+1)-'0')*64 + (inner.at(i+2)-'0')*8 + (inner.at(i+3)-'0')));
                     i += 4;
 
                 }else{
-                    bytes.append(c.toLatin1());
+                    bytes.append(c);
                     i++;
                 }
             }
