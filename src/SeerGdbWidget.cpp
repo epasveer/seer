@@ -3603,7 +3603,9 @@ void SeerGdbWidget::handleSplitterMoved (int pos, int index) {
 void SeerGdbWidget::handleGdbAssemblyDisassemblyFlavor () {
 
     if (_assemblyDisassemblyFlavor != "") {
-        handleGdbCommand(QString("-gdb-set disassembly-flavor ") + _assemblyDisassemblyFlavor);
+        // Some gdbs don't have this setting (non-x86). They reply with a "No symbol ..." error.
+        // Use an id so the error is filtered. See Seer::isFilteredGdbError().
+        handleGdbCommand(QString("%1-gdb-set disassembly-flavor %2").arg(Seer::createID()).arg(_assemblyDisassemblyFlavor));
     }
 }
 
@@ -3900,6 +3902,7 @@ bool SeerGdbWidget::startGdb () {
     // filters will not work.
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("LANG", "C");
+    env.insert("LC_CTYPE", "C.UTF-8");
     _gdbProcess->setProcessEnvironment(env);
 
     // Start the gdb process.
@@ -3972,6 +3975,7 @@ bool SeerGdbWidget::startGdbRR () {
     // filters will not work.
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("LANG", "C");
+    env.insert("LC_CTYPE", "C.UTF-8");
     _gdbProcess->setProcessEnvironment(env);
 
     // Start the gdb process.

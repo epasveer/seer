@@ -621,6 +621,7 @@ void SeerEditorWidgetSourceArea::hideExpressionTooltip () {
 
     QToolTip::hideText();
 
+    _selectedExpressionId       = Seer::createID(); // Ignore a late reply for the previous word.
     _selectedExpressionCursor   = QTextCursor();
     _selectedExpressionPosition = QPoint();
     _selectedExpressionName     = "";
@@ -1907,6 +1908,7 @@ void SeerEditorWidgetSourceArea::showBreakpointToolTip (QMouseEvent* event) {
 
 void SeerEditorWidgetSourceArea::clearExpression() {
 
+    _selectedExpressionId       = Seer::createID(); // Ignore a late reply for the previous word.
     _selectedExpressionCursor   = QTextCursor();
     _selectedExpressionPosition = QPoint();
     _selectedExpressionName     = "";

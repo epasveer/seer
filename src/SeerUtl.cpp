@@ -178,7 +178,8 @@ namespace Seer {
             return true;
         }
 
-        if (newtext.contains("^error,msg=\"No symbol \"")) {
+        // C has "No symbol "x"". Rust has "No symbol 'x'". Without symbols, it's "No symbol table is loaded.".
+        if (newtext.contains("^error,msg=\"No symbol ")) {
             return true;
         }
 

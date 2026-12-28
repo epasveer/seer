@@ -27,6 +27,34 @@
 #include <QtCore/QSettings>
 #include <QtCore/QDebug>
 
+// Resolve the escapes in a gdb error message so it can be shown to the user.
+// Like Seer::filterEscapes(), but an escaped 'n' or 't' becomes a newline or a tab.
+static QString resolveErrorEscapes (const QString& str) {
+
+    QString result;
+
+    for (int i=0; i<str.length(); i++) {
+
+        // Normal character (or a trailing backslash). Just add it.
+        if (str[i] != '\\' || i+1 >= str.length()) {
+            result.append(str[i]);
+            continue;
+        }
+
+        i++; // Move to the escaped character.
+
+        if (str[i] == 'n') {
+            result.append('\n');
+        }else if (str[i] == 't') {
+            result.append('\t');
+        }else{
+            result.append(str[i]);
+        }
+    }
+
+    return result;
+}
+
 SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
 
     //
@@ -1274,10 +1302,12 @@ void SeerMainWindow::handleText (const QString& text) {
             return;
         }
 
-        // Show error on status bar.
-        handleShowMessage(Seer::filterBookends(msg_text, '"', '"'), 3000);
+        msg_text = resolveErrorEscapes(msg_text);
 
-        gdbWidget->addMessage(Seer::filterEscapes(msg_text), QMessageBox::Warning);
+        // Show error on status bar. It only has room for one line.
+        handleShowMessage(Seer::filterBookends(msg_text, '"', '"').replace('\n', ' '), 3000);
+
+        gdbWidget->addMessage(msg_text, QMessageBox::Warning);
 
         return;
 

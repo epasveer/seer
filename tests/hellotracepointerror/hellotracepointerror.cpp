@@ -147,6 +147,30 @@ int main (int argc, char* argv[]) {
     check("id'd disassembly error is filtered", QString::number(messages->topLevelItemCount()), "0");
 
     messages->clear();
+    widget->gdbMonitor()->handleTextOutput("1^error,msg=\"No symbol table is loaded.  Use the \\\"file\\\" command.\"");
+    QCoreApplication::processEvents();
+
+    check("id'd no symbol table error is filtered", QString::number(messages->topLevelItemCount()), "0");
+
+    messages->clear();
+    widget->gdbMonitor()->handleTextOutput("^error,msg=\"No symbol table is loaded.  Use the \\\"file\\\" command.\"");
+    QCoreApplication::processEvents();
+
+    check("un-id'd no symbol table error is shown", QString::number(messages->topLevelItemCount()), "1");
+
+    messages->clear();
+    widget->gdbMonitor()->handleTextOutput("1^error,msg=\"No symbol 'foo' in current context\"");
+    QCoreApplication::processEvents();
+
+    check("id'd Rust unknown symbol error is filtered", QString::number(messages->topLevelItemCount()), "0");
+
+    // The disassembly flavor command must have an id. Otherwise its error isn't filtered.
+    id = Seer::createID() + 1;
+    widget->handleGdbAssemblyDisassemblyFlavor();
+
+    check("disassembly flavor command has an id", waitForLoggedCommand(commandsPath, QString("%1-gdb-set disassembly-flavor").arg(id)) ? "yes" : "no", "yes");
+
+    messages->clear();
     widget->handleGdbBreakpointCondition("2", "s == \"foo\"");
     widget->gdbMonitor()->handleTextOutput("^error,msg=\"No symbol \\\"foo\\\" in current context.\"");
     QCoreApplication::processEvents();
