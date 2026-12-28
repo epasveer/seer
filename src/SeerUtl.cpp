@@ -164,6 +164,10 @@ namespace Seer {
             return true;
         }
 
+        if (msg_text == "\"No symbol \\\"disassembly\\\" in current context.\"") {
+            return true;
+        }
+
         // Expression evaluations always have an id. Un-id'd expression errors are
         // from user commands like tracepoint, breakpoint or condition edits.
         if (hasId == false) {

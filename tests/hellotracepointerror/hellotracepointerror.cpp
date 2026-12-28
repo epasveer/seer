@@ -116,7 +116,8 @@ int main (int argc, char* argv[]) {
     QCoreApplication::processEvents();
 
     check("unknown symbol error is shown once", QString::number(messages->topLevelItemCount()), "1");
-    check("unknown symbol error text", messageText(messages, 0), "No symbol \"foo\" in current context.");
+    check("unknown symbol error text", messageText(messages, 0), "\"No symbol \"foo\" in current context.\"");
+    check("tracepoint error shown on status bar", window.statusBar()->currentMessage(), "No symbol \"foo\" in current context.");
 
     messages->clear();
     id = Seer::createID() + 1;
@@ -125,13 +126,25 @@ int main (int argc, char* argv[]) {
     QCoreApplication::processEvents();
 
     check("syntax error is shown once", QString::number(messages->topLevelItemCount()), "1");
-    check("syntax error text", messageText(messages, 0), "A syntax error in expression, near `)'.");
+    check("syntax error text", messageText(messages, 0), "\"A syntax error in expression, near `)'.\"");
 
     messages->clear();
     widget->gdbMonitor()->handleTextOutput("^error,msg=\"No registers.\"");
     QCoreApplication::processEvents();
 
     check("state error is filtered", QString::number(messages->topLevelItemCount()), "0");
+
+    messages->clear();
+    widget->gdbMonitor()->handleTextOutput("^error,msg=\"No symbol \\\"disassembly\\\" in current context.\"");
+    QCoreApplication::processEvents();
+
+    check("un-id'd disassembly error is filtered", QString::number(messages->topLevelItemCount()), "0");
+
+    messages->clear();
+    widget->gdbMonitor()->handleTextOutput("1^error,msg=\"No symbol \\\"disassembly\\\" in current context.\"");
+    QCoreApplication::processEvents();
+
+    check("id'd disassembly error is filtered", QString::number(messages->topLevelItemCount()), "0");
 
     messages->clear();
     widget->handleGdbBreakpointCondition("2", "s == \"foo\"");

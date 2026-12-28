@@ -20,8 +20,10 @@
 #include <QtGui/QFont>
 #include <QtGui/QGuiApplication>
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QFileDialog>
+#include <QtWidgets/QStatusBar>
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QSettings>
 #include <QtCore/QProcess>
@@ -2549,9 +2551,17 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
 
     auto showFilteredError = [this](const QString& reply) {
         if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply, true)) {
-            QString msg_text = Seer::filterEscapes(Seer::parseFirst(reply, "msg=", '"', '"', false));
+            QString raw      = Seer::parseFirst(reply, "msg=", false);
+            QString msg_text = Seer::filterEscapes(raw);
 
             if (msg_text != "") {
+                // Show error on status bar.
+                if (QMainWindow* mw = qobject_cast<QMainWindow*>(window())) {
+                    if (mw->statusBar()) {
+                        mw->statusBar()->showMessage(Seer::filterBookends(Seer::filterEscapes(raw), '"', '"'), 3000);
+                    }
+                }
+
                 addMessage(msg_text, QMessageBox::Warning);
             }
         }
