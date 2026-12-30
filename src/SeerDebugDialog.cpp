@@ -13,6 +13,7 @@
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QMainWindow>
 #include <QtCore/QDir>
+#include <QtCore/QSaveFile>
 #include <QtCore/QSettings>
 #include <QtCore/QJsonObject>
 #include <QtCore/QJsonArray>
@@ -871,14 +872,19 @@ void SeerDebugDialog::handleSaveProjectToolButton () {
     QJsonDocument jsonDoc = makeJsonDoc();
 
     // Write the JSON document to the project file.
-    QFile saveFile(fname);
+    QSaveFile saveFile(fname);
 
     if (saveFile.open(QIODevice::WriteOnly) == false) {
         QMessageBox::critical(this, "Error", QString("Can't create the Seer project file '%1'.").arg(fname));
         return;
     }
 
-    saveFile.write(jsonDoc.toJson());
+    const QByteArray data = jsonDoc.toJson();
+
+    if (saveFile.write(data) != data.size() || saveFile.commit() == false) {
+        QMessageBox::critical(this, "Error", QString("Can't save the Seer project file '%1'.\n%2").arg(fname, saveFile.errorString()));
+        return;
+    }
 
     QMessageBox::information(this, "Success", QString("Created the Seer project file '%1'.").arg(fname));
 }
