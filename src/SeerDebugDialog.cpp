@@ -881,7 +881,7 @@ void SeerDebugDialog::handleSaveProjectToolButton () {
 
     const QByteArray data = jsonDoc.toJson();
 
-    if (saveFile.write(data) != data.size() || saveFile.commit() == false) {
+    if (saveFile.write(data) != data.size() || saveFile.flush() == false || saveFile.commit() == false) {
         QMessageBox::critical(this, "Error", QString("Can't save the Seer project file '%1'.\n%2").arg(fname, saveFile.errorString()));
         return;
     }
