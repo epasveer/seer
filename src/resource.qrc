@@ -103,6 +103,7 @@
     <file>resources/mi-python/MIStart.py</file>
     <file>resources/mi-python/MIMonitor.py</file>
     <file>resources/mi-python/MIEvaluateFormat.py</file>
+    <file>resources/mi-python/MIInfoAutoLoadPythonScripts.py</file>
   </qresource>
 </RCC>
 

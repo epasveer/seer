@@ -278,6 +278,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbExecutableLoadBreakpoints          ();
         void                                handleGdbExecutablePreCommands              ();
         void                                handleGdbExecutablePostCommands             ();
+        void                                handleGdbExecutableRustPrinters             ();
         void                                handleGdbSessionLoadBreakpoints             ();
         void                                handleGdbSessionSaveBreakpoints             ();
         void                                handleGdbTerminalDeviceName                 ();

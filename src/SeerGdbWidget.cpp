@@ -1043,6 +1043,7 @@ void SeerGdbWidget::handleGdbRunExecutable (const QString& breakMode, bool loadS
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1188,6 +1189,7 @@ void SeerGdbWidget::handleGdbAttachExecutable (bool loadSessionBreakpoints) {
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1305,6 +1307,7 @@ void SeerGdbWidget::handleGdbConnectExecutable (bool loadSessionBreakpoints) {
         if (newExecutableFlag() == true) {
             handleGdbSetArchitectureType();
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1415,6 +1418,7 @@ void SeerGdbWidget::handleGdbRRExecutable (bool loadSessionBreakpoints) {
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1534,6 +1538,7 @@ void SeerGdbWidget::handleGdbCoreFileExecutable () {
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbAssemblyDisassemblyFlavor();   // Set the disassembly flavor to use.
             handleGdbAssemblySymbolDemangling();    // Set the symbol demangling.
@@ -2137,6 +2142,17 @@ void SeerGdbWidget::handleGdbExecutablePostCommands () {
     for (const auto& i : _executablePostGdbCommands) {
         handleGdbCommand(i);
     }
+}
+
+void SeerGdbWidget::handleGdbExecutableRustPrinters () {
+
+    if (executableLaunchMode() == "") {
+        return;
+    }
+
+    // Rustc puts the name of this script in the executable. Gdb only finds the script when started with rust-gdb.
+    // The reply is handled in SeerMainWindow::handleText(), which shows a hint if it isn't loaded.
+    handleGdbCommand("-info-auto-load-python-scripts gdb_load_rust_pretty_printers.py");
 }
 
 void SeerGdbWidget::handleGdbSessionLoadBreakpoints () {
