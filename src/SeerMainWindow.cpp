@@ -1396,6 +1396,22 @@ void SeerMainWindow::handleText (const QString& text) {
     }else if (text.startsWith("^done,checkpoints=[") && text.endsWith("]")) {
         return;
 
+    }else if (text.startsWith("^done,auto-load-scripts=[") && text.endsWith("]")) {
+
+        // ^done,auto-load-scripts=[]
+        // ^done,auto-load-scripts=[{name="gdb_load_rust_pretty_printers.py",loaded="No"}]
+        // ^done,auto-load-scripts=[{name="gdb_load_rust_pretty_printers.py",loaded="Yes",fullname="/path/to/gdb_load_rust_pretty_printers.py"}]
+
+        // See SeerGdbWidget::handleGdbExecutableRustPrinters().
+        QString name_text   = Seer::parseFirst(text, "name=",   '"', '"', false);
+        QString loaded_text = Seer::parseFirst(text, "loaded=", '"', '"', false);
+
+        if (name_text == "gdb_load_rust_pretty_printers.py" && loaded_text == "No") {
+            gdbWidget->addMessage("You're debugging a Rust program but the Rust pretty-printers were not auto-loaded.\nMake sure to tell Seer to use the 'rust-gdb' debugger.", QMessageBox::Warning);
+        }
+
+        return;
+
     }else if (text.contains(QRegularExpression("^([0-9]+)\\^done"))) {
         return;
 

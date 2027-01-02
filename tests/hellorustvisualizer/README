@@ -44,6 +44,9 @@ Test 2. Without the pretty-printers that come with Rust.
     name       alloc::string::String {vec: ...
     samples    alloc::vec::Vec<f64, alloc::alloc::Global> {buf: ...
 
+The "Messages" tab has a hint to set the gdb program to rust-gdb. Test 1 and
+Test 3 don't show it.
+
 
 Test 3. Without the embedded visualizer.
 
