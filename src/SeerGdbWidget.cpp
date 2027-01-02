@@ -79,6 +79,7 @@ SeerGdbWidget::SeerGdbWidget (QWidget* parent) : QWidget(parent) {
     _gdbNonStopMode                         = false;
     _gdbServerDebug                         = false;
     _targetRunning                          = false;
+    _stackRequested                         = false;
     _traceFrameSelected                     = false;
     _traceFindIgnore                        = 0;
     _traceScanID                            = 0;
@@ -153,6 +154,7 @@ SeerGdbWidget::SeerGdbWidget (QWidget* parent) : QWidget(parent) {
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::astrixTextOutput,                                                              this,                                                           &SeerGdbWidget::handleText);
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::equalTextOutput,                                                               this,                                                           &SeerGdbWidget::handleText);
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::tildeTextOutput,                                                               this,                                                           &SeerGdbWidget::handleText);
+    QObject::connect(_gdbMonitor,                                               &GdbMonitor::caretTextOutput,                                                               this,                                                           &SeerGdbWidget::handleGdbErrorWhileRunning);
 
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::caretTextOutput,                                                               threadManagerWidget->threadFramesBrowserWidget(),               &SeerThreadFramesBrowserWidget::handleText);
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::equalTextOutput,                                                               threadManagerWidget->threadFramesBrowserWidget(),               &SeerThreadFramesBrowserWidget::handleText);
@@ -888,6 +890,32 @@ void SeerGdbWidget::handleText (const QString& text) {
     }
 }
 
+void SeerGdbWidget::handleGdbErrorWhileRunning (const QString& text) {
+
+    // Gdb can report an error after "*running" and never send "*stopped".
+    // For example, when 'record' doesn't support the next instruction.
+    //
+    // The error can also be from another command, while the target is still running.
+    // So ask for the stack. Gdb only lists it if the target is stopped. The reply updates
+    // the run status and the buttons.
+    if (text.startsWith("^done,stack=[frame=")) {
+
+        _stackRequested = false;
+        _targetRunning  = false;
+
+    }else if (text.startsWith("^error,")) {
+
+        // Don't ask again if this is the reply, or an error that only says the target is running.
+        if (_stackRequested || Seer::isFilteredGdbError(text, false)) {
+            _stackRequested = false;
+
+        }else if (_targetRunning) {
+            _stackRequested = true;
+            handleGdbStackListFrames();
+        }
+    }
+}
+
 void SeerGdbWidget::handleManualCommandExecute (QString command) {
 
     // Do nothing if it is blank.
@@ -1606,6 +1634,7 @@ void SeerGdbWidget::handleGdbTerminateExecutable (bool confirm) {
 
             // Forget any tracing state.
             _targetRunning      = false;
+            _stackRequested     = false;
             _traceFrameSelected = false;
             _traceFindIgnore    = 0;
             _traceScanID        = 0;

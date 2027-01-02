@@ -267,6 +267,7 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QObject::connect(visualizerGdbMonitorAction,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMonitor);
 
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  runStatus,                      &SeerRunStatusIndicator::handleText);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::caretTextOutput,                   runStatus,                      &SeerRunStatusIndicator::handleText);
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::equalTextOutput,                   runStatus,                      &SeerRunStatusIndicator::handleText);
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  this,                           &SeerMainWindow::handleText);
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::caretTextOutput,                   this,                           &SeerMainWindow::handleText);
