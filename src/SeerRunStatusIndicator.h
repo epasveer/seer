@@ -36,5 +36,6 @@ class SeerRunStatusIndicator : public QLabel {
     protected:
 
     private:
+        SeerRunStatusIndicator::RunStatus   _runStatus;
 };
 
