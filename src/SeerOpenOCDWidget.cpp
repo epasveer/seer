@@ -181,7 +181,7 @@ bool SeerOpenOCDWidget::startGdbLiveWatch (const QString &gdbExe)
         _gdbLiveWatchProcess->start(gdbExe, QStringList() << "-q" << "--interpreter=mi");
     }
     connect(_liveWatchTimer, &QTimer::timeout, [this](){
-        _gdbLiveWatchProcess->write("-var-update-live-watch");
+        gdbLiveWatchRunCommand("-var-update-live-watch");
     });
     _liveWatchTimer->start(500);       // Hard code Refresh rate = 2Hz
     connect(_gdbLiveWatchProcess, &QProcess::readyReadStandardOutput,   this, &SeerOpenOCDWidget::handleGdbOutput);

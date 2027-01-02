@@ -231,8 +231,6 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                setOpenocdGdbPort                           (const QString& port);
         const QString&                      openocdTelnetPort                           ();
         void                                setOpenocdTelnetPort                        (const QString& port);
-        const QString&                      openocdGdbCommand                           ();
-        void                                setOpenocdGdbCommand                        (const QString& command);
 
         // ::Symbol Files
         void                                setSymbolFile                               (const QString& file);
@@ -531,7 +529,6 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
 
         // OpenOCD variables
         SeerOpenOCDWidget*                  _openocdWidget;
-        QString                             _openocdRunningState;
         // OpenOCD
         QString                             _openocdExe;
         QString                             _openocdOptions;
@@ -539,7 +536,6 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         QString                             _openocdGdbExe;
         QString                             _openocdGdbPort;
         QString                             _openocdTelnetPort;
-        QString                             _openocdGdbCommand;
         // Symbol Files
         bool                                _loadAddressEnabled;
         QString                             _loadAddress;

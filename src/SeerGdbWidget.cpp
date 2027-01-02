@@ -62,6 +62,9 @@ SeerGdbWidget::SeerGdbWidget (QWidget* parent) : QWidget(parent) {
     _executableCoreFilename                 = "";
     _executablePid                          = 0;
 
+    // Openocd
+    _loadAddressEnabled                     = false;
+
     // Openocd Debug On Init
     _debugOnInitFlag                        = false;
 
@@ -845,8 +848,7 @@ void SeerGdbWidget::handleText (const QString& text) {
 
     // Keep track if the target is running. See handleGdbTraceStatus().
     if (text.startsWith("*running")) {
-        _targetRunning       = true;
-        _openocdRunningState = "running";
+        _targetRunning = true;
     }else if (text.startsWith("*stopped") || text.startsWith("=thread-group-exited,")) {
         _targetRunning   = false;
         _traceFindIgnore = 0;
@@ -865,7 +867,6 @@ void SeerGdbWidget::handleText (const QString& text) {
     // Probably a better way to handle all these types of stops.
     }else if (text.startsWith("*stopped")) {
 
-        _openocdRunningState = "stopped";
         emit stoppingPointReached();
 
         // A Debug on Init run was waiting for the target to stop before starting - go now.
@@ -2367,13 +2368,13 @@ void SeerGdbWidget::handleGdbBreakpointDelete (QString breakpoints) {
         // Step 1: SIGINT to stop target
         // Step 2: Delete the breakpoint.
         // Step 3: Continue the target.
-        if (_openocdRunningState == "running") {
+        if (_targetRunning) {
             gdbMonitor()->setBlockSignals(true);
             handleGdbInterruptSIGINT();
             handleGdbCommand("-break-delete " + breakpoints);
             handleGdbGenericpointList();
             handleGdbContinue();
-        } else if (_openocdRunningState == "stopped") {
+        }else{
             // Do nothing. Just delete the breakpoint.
             handleGdbCommand("-break-delete " + breakpoints);
             handleGdbGenericpointList();
@@ -2441,13 +2442,13 @@ void SeerGdbWidget::handleGdbBreakpointInsert (QString breakpoint) {
         // Step 1: SIGINT to stop target
         // Step 2: Insert the breakpoint.
         // Step 3: Continue the target.
-        if (_openocdRunningState == "running") {
+        if (_targetRunning) {
             gdbMonitor()->setBlockSignals(true);
             handleGdbInterruptSIGINT();
             handleGdbCommand("-break-insert -h " + breakpoint);
             handleGdbGenericpointList();
             handleGdbContinue();
-        } else if (_openocdRunningState == "stopped") {
+        }else{
             // Do nothing. Just insert the breakpoint.
             handleGdbCommand("-break-insert -h " + breakpoint);
             handleGdbGenericpointList();
@@ -4688,16 +4689,6 @@ void SeerGdbWidget::setOpenocdTelnetPort (const QString& port)
     _openocdTelnetPort = port;
 }
 
-const QString& SeerGdbWidget::openocdGdbCommand ()
-{
-    return _openocdGdbCommand;
-}
-
-void SeerGdbWidget::setOpenocdGdbCommand (const QString& command)
-{
-    _openocdGdbCommand = command;
-}
-
 // ::Symbol Files
 void SeerGdbWidget::setSymbolFile (const QString& file)
 {
@@ -4831,20 +4822,22 @@ void SeerGdbWidget::handleGdbMultiarchOpenOCDExecutable ()
         }
         setGdbRemoteTargetType("extended-remote");
         
-        // Handle additional gdb-multiarch command
-        handleGdbCommand(QString("%1").arg(openocdGdbExe()));
         // Load the executable, if needed.
         if (newExecutableFlag() == true) {
-            QString loadSymbolCmd = "add-symbol-file " + _symbolFile;
-            if (_loadAddressEnabled && _loadAddress != "")
-            {
-                loadSymbolCmd += " " + _loadAddress;
+            if (symbolFile() != "") {
+                QString loadSymbolCmd = "add-symbol-file \"" + Seer::normalizeSourcePath(symbolFile()) + "\"";
+                if (loadAddressEnabled() && loadAddress() != "") {
+                    loadSymbolCmd += " " + loadAddress();
+                }
+                handleGdbCommand(loadSymbolCmd);
+                _openocdWidget->gdbLiveWatchRunCommand(loadSymbolCmd);
             }
-            handleGdbCommand(loadSymbolCmd);
-            _openocdWidget->gdbLiveWatchRunCommand(loadSymbolCmd);
 
-            handleGdbCommand("-environment-directory \"" + sourcePath() + "\"");
-            _openocdWidget->gdbLiveWatchRunCommand("-environment-directory \"" + sourcePath() + "\"");
+            if (sourcePath() != "") {
+                QString sourcePathCmd = "-environment-directory \"" + Seer::normalizeSourcePath(sourcePath()) + "\"";
+                handleGdbCommand(sourcePathCmd);
+                _openocdWidget->gdbLiveWatchRunCommand(sourcePathCmd);
+            }
 
             handleGdbExecutableSources();           // Load the program source files. gdb-multiarch keeps
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running. gdb-multiarch keeps
@@ -4953,7 +4946,7 @@ void SeerGdbWidget::handleDebugOnInit () {
     // So do the stop here: unless we know it's already stopped, SIGINT and fire the command from
     // handleText() on the *stopped. The timer is a fallback for when no *stopped arrives (it was
     // already stopped) - firePendingDebugOnInitCommand() only sends once.
-    if (_openocdRunningState == "stopped") {
+    if (_targetRunning == false) {
         firePendingDebugOnInitCommand();
     }else{
         handleGdbInterruptSIGINT();

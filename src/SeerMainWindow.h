@@ -90,16 +90,9 @@ class SeerMainWindow : public QMainWindow, protected Ui::SeerMainWindowForm {
         void                        setOpenocdGdbExe                        (const QString& path);
         const QString&              openocdGdbPort                          ();
         void                        setOpenocdGdbPort                       (const QString& port);
-        const QString&              openocdGdbCommand                       ();
-        void                        setOpenocdGdbCommand                    (const QString& command);
         // ::Symbol Files
         const QString&              symbolFile                              ();
         void                        setSymbolFile                           (const QString& path);
-        const QString&              workingDirectory                        ();
-        void                        setWorkingDirectory                     (const QString& path);
-        bool                        hasLoadAddress                          ();
-        const QString&              loadAddress                             ();
-        void                        setLoadAddress                          (const QString& address);
 
     private slots:
         void                        handleFileDebugWithDefaultProject       ();

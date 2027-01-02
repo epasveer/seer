@@ -966,6 +966,11 @@ bool SeerDebugDialog::hasLoadAddress()
     return loadAddrCheckBox->isChecked();
 }
 
+void SeerDebugDialog::setHasLoadAddress(bool flag)
+{
+    loadAddrCheckBox->setChecked(flag);
+}
+
 const QString SeerDebugDialog::loadAddress()
 {
     return loadAddrLineEdit->text();

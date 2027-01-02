@@ -720,6 +720,9 @@ void SeerMainWindow::handleFileDebug (bool loadDefaultProject) {
     dlg.setOpenocdExe(openocdExe());
     dlg.setOpenocdOptions(openocdOptions());
     dlg.setSymbolFile(symbolFile());
+    dlg.setWorkingDirectory(gdbWidget->sourcePath());
+    dlg.setHasLoadAddress(gdbWidget->loadAddressEnabled());
+    dlg.setLoadAddress(gdbWidget->loadAddress());
 
     // If there's a project, use it.
     if (projectFilename() != "") {
@@ -770,6 +773,9 @@ void SeerMainWindow::handleFileDebug (bool loadDefaultProject) {
     setOpenocdExe(dlg.openocdExe());
     setOpenocdOptions(dlg.openocdOptions());
     setSymbolFile(dlg.symbolFile());
+    gdbWidget->setSourcePath(dlg.workingDirectory());
+    gdbWidget->setLoadAddressEnabled(dlg.hasLoadAddress());
+    gdbWidget->setLoadAddress(dlg.loadAddress());
 
     launchExecutable(launchMode, breakMode);
 }
@@ -2325,14 +2331,6 @@ const QString& SeerMainWindow::openocdGdbPort() {
 
 void SeerMainWindow::setOpenocdGdbPort (const QString& port){
     gdbWidget->setOpenocdGdbPort(port);
-}
-
-const QString& SeerMainWindow::openocdGdbCommand () {
-    return gdbWidget->openocdGdbCommand();
-}
-
-void SeerMainWindow::setOpenocdGdbCommand (const QString& command) {
-    gdbWidget->setOpenocdGdbCommand(command);
 }
 
 // ::Symbol Files
