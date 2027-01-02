@@ -1628,11 +1628,13 @@ void SeerEditorManagerWidget::handleSessionTerminated () {
     // Clear current editors.
     for (auto entry : entries()) {
         entry.widget->sourceArea()->clearCurrentLines();
+        entry.widget->sourceArea()->clearBreakpoints();
     }
 
     // Clear assembly editor.
     if (assemblyWidgetTab() != 0) {
         assemblyWidgetTab()->assemblyArea()->clearCurrentLines();
+        assemblyWidgetTab()->assemblyArea()->clearBreakpoints();
     }
 }
 

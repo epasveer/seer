@@ -458,6 +458,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         bool                                startGdb                                    ();
         bool                                startGdbRR                                  ();
         void                                killGdb                                     ();
+        void                                resetSession                                ();
         void                                sendGdbInterrupt                            (int signal);
         void                                delay                                       (int seconds);
 

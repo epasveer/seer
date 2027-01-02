@@ -1080,8 +1080,9 @@ void SeerGdbWidget::handleGdbRunExecutable (const QString& breakMode, bool loadS
         setNewExecutableFlag(true);
 
         // Delete the old gdb if there is a new executable.
-        if (newExecutableFlag() == true) {
+        if (newExecutableFlag() == true && isGdbRuning() == true) {
             killGdb();
+            resetSession();
         }
 
         // If gdb isn't running, start it.
@@ -1230,8 +1231,9 @@ void SeerGdbWidget::handleGdbAttachExecutable (bool loadSessionBreakpoints) {
         setNewExecutableFlag(true);
 
         // Delete the old gdb if there is a new executable.
-        if (newExecutableFlag() == true) {
+        if (newExecutableFlag() == true && isGdbRuning() == true) {
             killGdb();
+            resetSession();
         }
 
         // If gdb isn't running, start it.
@@ -1340,8 +1342,9 @@ void SeerGdbWidget::handleGdbConnectExecutable (bool loadSessionBreakpoints) {
         setNewExecutableFlag(true);
 
         // Disconnect from the terminal and delete the old gdb if there is a new executable.
-        if (newExecutableFlag() == true) {
+        if (newExecutableFlag() == true && isGdbRuning() == true) {
             killGdb();
+            resetSession();
         }
 
         // If gdb isn't running, start it.
@@ -1463,8 +1466,9 @@ void SeerGdbWidget::handleGdbRRExecutable (bool loadSessionBreakpoints) {
         setNewExecutableFlag(true);
 
         // Disconnect from the console and delete the old gdb, then reconnect.
-        if (newExecutableFlag() == true) {
+        if (newExecutableFlag() == true && isGdbRuning() == true) {
             killGdb();
+            resetSession();
         }
 
         // If gdb isn't running, start it.
@@ -1579,8 +1583,9 @@ void SeerGdbWidget::handleGdbCoreFileExecutable () {
         setNewExecutableFlag(true);
 
         // Disconnect from the console and delete the old gdb. No need to reconnect.
-        if (newExecutableFlag() == true) {
+        if (newExecutableFlag() == true && isGdbRuning() == true) {
             killGdb();
+            resetSession();
         }
 
         // If gdb isn't running, start it.
@@ -1688,20 +1693,7 @@ void SeerGdbWidget::handleGdbTerminateExecutable (bool confirm) {
             // Print a message.
             addMessage("Program terminated.", QMessageBox::Warning);
 
-            // Forget any tracing state.
-            _targetRunning      = false;
-            _stackRequested     = false;
-            _traceFrameSelected = false;
-            _traceFindIgnore    = 0;
-            _traceScanID        = 0;
-            _traceScanEndID     = 0;
-            _traceScanFrames.clear();
-            _pendingTracepointActions.clear();
-            _pendingTracepointPasscounts.clear();
-            _uncheckedTracepoints.clear();
-
-            // Alert listeners the session has been terminated.
-            emit sessionTerminated();
+            resetSession();
 
             // Notify the state of the GdbWidget has changed.
             emit stateChanged();
@@ -4178,6 +4170,24 @@ bool SeerGdbWidget::startGdbRR () {
     return true;
 }
 
+void SeerGdbWidget::resetSession () {
+
+    // Forget any tracing state.
+    _targetRunning      = false;
+    _stackRequested     = false;
+    _traceFrameSelected = false;
+    _traceFindIgnore    = 0;
+    _traceScanID        = 0;
+    _traceScanEndID     = 0;
+    _traceScanFrames.clear();
+    _pendingTracepointActions.clear();
+    _pendingTracepointPasscounts.clear();
+    _uncheckedTracepoints.clear();
+
+    // Alert listeners the session has been terminated.
+    emit sessionTerminated();
+}
+
 void SeerGdbWidget::killGdb () {
 
     // Don't do anything, if isn't running.
@@ -4735,6 +4745,12 @@ const QString& SeerGdbWidget::sourcePath (void)
  **********************************************************************************************************************/
 void SeerGdbWidget::handleGdbMultiarchOpenOCDExecutable ()
 {
+    // Delete the old gdb, if any. This also stops the old OpenOCD, which frees its ports for the new one.
+    if (isGdbRuning() == true) {
+        killGdb();
+        resetSession();
+    }
+
     // Create the OpenOCD console tab, add to the log tabs
     _openocdWidget = new SeerOpenOCDWidget(this);
     QObject::connect(this,          &SeerGdbWidget::sessionTerminated,  _openocdWidget, &SeerOpenOCDWidget::terminate, Qt::UniqueConnection);
