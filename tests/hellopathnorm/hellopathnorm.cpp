@@ -136,6 +136,15 @@ int main (int argc, char* argv[]) {
 #else
         literalBackslash;
 #endif
+    // Non-ASCII characters and a literal backslash in the same path. The
+    // backslash must not garble the characters around it.
+    const QString mixedPath = "*stopped,frame={addr=\"0xe91569\",func=\"main\",file=\"/tmp/\\303\\211cole\\\\\\344\\270\\255/x.c\",fullname=\"/tmp/\\303\\211cole\\\\\\344\\270\\255/x.c\",line=\"6\"}";
+    const QString mixedPathExpected =
+#if defined(Q_OS_WIN)
+        "*stopped,frame={addr=\"0xe91569\",func=\"main\",file=\"/tmp/École/中/x.c\",fullname=\"/tmp/École/中/x.c\",line=\"6\"}";
+#else
+        "*stopped,frame={addr=\"0xe91569\",func=\"main\",file=\"/tmp/École\\\\中/x.c\",fullname=\"/tmp/École\\\\中/x.c\",line=\"6\"}";
+#endif
 #if defined(Q_OS_WIN)
     // Ambiguity sample: GBK '源' is bytes d4 b4, which are ALSO valid
     // UTF-8 (it decodes to an Armenian letter). The monitor must pick
@@ -191,6 +200,7 @@ int main (int argc, char* argv[]) {
         f.write((octalEscape   + "\n").toUtf8());
         f.write((octalFileField + "\n").toUtf8());
         f.write((literalBackslash + "\n").toUtf8());
+        f.write((mixedPath + "\n").toUtf8());
 #if defined(Q_OS_WIN)
         f.write((octalAmbiguous + "\n").toUtf8());
 #endif
@@ -224,9 +234,9 @@ int main (int argc, char* argv[]) {
 
     const int expectedLines =
 #if defined(Q_OS_WIN)
-        8;
+        9;
 #else
-        7;
+        8;
 #endif
     check("collected line count", QString::number(collected.size()), QString::number(expectedLines));
 
@@ -241,9 +251,12 @@ int main (int argc, char* argv[]) {
     if (collected.size() >= 7) {
         check("wire '\\\\' unescapes atomically", collected[6], literalBackslashExpected);
     }
-#if defined(Q_OS_WIN)
     if (collected.size() >= 8) {
-        check("ambiguous bytes -> existing file", collected[7], octalAmbiguousExpected);
+        check("non-ASCII path with a backslash",  collected[7], mixedPathExpected);
+    }
+#if defined(Q_OS_WIN)
+    if (collected.size() >= 9) {
+        check("ambiguous bytes -> existing file", collected[8], octalAmbiguousExpected);
         QDir(QDir::tempPath() + "/hellopathnorm-" + ambiguousBytes).removeRecursively();
     }
 #endif

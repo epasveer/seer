@@ -133,6 +133,88 @@ namespace Seer {
         return list;
     }
 
+    bool isFilteredGdbError (const QString& text, bool hasId) {
+
+        // State errors are never useful, whether or not gdb tagged them with an id.
+        QString newtext = filterEscapes(text);
+
+        if (newtext.contains("^error,msg=\"No registers.\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Selected thread is running.\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Cannot inspect Ada tasks when program is not running\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"The current thread has terminated\"")) {
+            return true;
+        }
+
+        QString msg_text = parseFirst(text, "msg=", false);
+
+        if (msg_text == "") {
+            return false;
+        }
+
+        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
+            return true;
+        }
+
+        if (msg_text == "\"No symbol \\\"disassembly\\\" in current context.\"") {
+            return true;
+        }
+
+        // Expression evaluations always have an id. Un-id'd expression errors are
+        // from user commands like tracepoint, breakpoint or condition edits.
+        if (hasId == false) {
+            return false;
+        }
+
+        if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
+            return true;
+        }
+
+        // C has "No symbol "x"". Rust has "No symbol 'x'". Without symbols, it's "No symbol table is loaded.".
+        if (newtext.contains("^error,msg=\"No symbol ")) {
+            return true;
+        }
+
+        // gdb's Rust expression parser reports syntax errors differently than the C one.
+        if (newtext.contains("^error,msg=\"unexpected token\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"identifier expected\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"'::' expected\"")) {
+            return true;
+        }
+
+        if (newtext.contains("^error,msg=\"Syntax error near '")) {
+            return true;
+        }
+
+        if (msg_text.startsWith("\"Invalid character ")) {
+            return true;
+        }
+
+        if (msg_text.startsWith("\"Problem parsing arguments: data-evaluate-expression")) {
+            return true;
+        }
+
+        if (msg_text == "\"Attempt to use a type name as an expression\"") {
+            return true;
+        }
+
+        return false;
+    }
+
     QString normalizeSourcePath (const QString& path) {
 
         // On Windows, gdb 17.x reports a frame's 'fullname' with
@@ -281,26 +363,33 @@ namespace Seer {
 
             // Set things up to look for the matching end bracket.
             int  start        = index + search.size() + 1; // Positioned after 'frame={'
-            int  end          = start + 1;
-            int  bracketLevel = 1; // Start with one start bracket already encountered.
+            int  end          = start;
+            int  bracketLevel = 1;     // Start with one start bracket already encountered.
+            bool inquotes     = false; // Inside a quoted string, like value="125 '}'".
 
             for (end=start; end<str.size(); end++) { // Start is already 1 past the opening bracket.
 
-                bool escaped = false;
+                if (str[end] == '\\') { // Skip the escaped character. It's never a bracket or a quote.
+                    end++;
+                    continue;
+                }
 
-                if (end-1 >= 0) {
-                    if (str[end-1] == '\\') {
-                        escaped = true;
-                    }
+                if (str[end] == '"' && endBracket != '"') { // Entering or leaving a quoted string.
+                    inquotes = !inquotes;
+                    continue;
+                }
+
+                if (inquotes) { // Brackets in a quoted string are just text.
+                    continue;
                 }
 
                 if (startBracket != endBracket) { // Do this test if brackets are not the same character.
-                    if (str[end] == startBracket && escaped == false) { // Encountered another start bracket, increment the level.
+                    if (str[end] == startBracket) { // Encountered another start bracket, increment the level.
                         bracketLevel++;
                     }
                 }
 
-                if (str[end] == endBracket && escaped == false) { // Encountered an end bracket, decrement the level.
+                if (str[end] == endBracket) { // Encountered an end bracket, decrement the level.
                     bracketLevel--;
 
                     if (bracketLevel == 0) { // If the level is 0, we're done.

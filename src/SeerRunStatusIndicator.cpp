@@ -9,6 +9,8 @@
 
 SeerRunStatusIndicator::SeerRunStatusIndicator(QWidget* parent) : QLabel(parent) {
 
+    _runStatus = RunStatus::Idle;
+
     QSize size = fontMetrics().size(Qt::TextSingleLine, "XXXXXXXXXXXXXXXXXX");
 
     setAlignment(Qt::AlignCenter);
@@ -21,6 +23,8 @@ SeerRunStatusIndicator::~SeerRunStatusIndicator() {
 }
 
 void SeerRunStatusIndicator::setRunStatus (SeerRunStatusIndicator::RunStatus status) {
+
+    _runStatus = status;
 
     if (status == RunStatus::Idle) {
         setText("Session Terminated");
@@ -43,6 +47,11 @@ void SeerRunStatusIndicator::setRunStatus (SeerRunStatusIndicator::RunStatus sta
     }
 
     emit statusChanged(status);
+}
+
+SeerRunStatusIndicator::RunStatus SeerRunStatusIndicator::runStatus () const {
+
+    return _runStatus;
 }
 
 void SeerRunStatusIndicator::handleText (const QString& text) {
@@ -71,8 +80,9 @@ void SeerRunStatusIndicator::handleText (const QString& text) {
         setRunStatus(SeerRunStatusIndicator::Stopped);
 
     }
-    else if (text.startsWith("^done,stack")) {
-        // When finish command is invoked
+    else if (text.startsWith("^done,stack=[frame=") && runStatus() == RunStatus::Running) {
+        // gdb can only list the stack of a stopped thread. Needed when gdb reports an error
+        // after "*running" and never sends "*stopped". Keep the other stopped states as they are.
         setRunStatus(SeerRunStatusIndicator::Stopped);
     }
     else{

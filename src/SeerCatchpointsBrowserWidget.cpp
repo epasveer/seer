@@ -112,9 +112,7 @@ void SeerCatchpointsBrowserWidget::handleText (const QString& text) {
         //          ]
         //
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString body_text = Seer::parseFirst(newtext, "body=", '[', ']', false);
+        QString body_text = Seer::parseFirst(text, "body=", '[', ']', false);
 
         //qDebug() << body_text;
 
@@ -134,9 +132,11 @@ void SeerCatchpointsBrowserWidget::handleText (const QString& text) {
                 ++it;
             }
 
-            QStringList bkpt_list = Seer::parse(newtext, "bkpt=", '{', '}', false);
+            QStringList bkpt_list = Seer::parse(text, "bkpt=", '{', '}', false);
 
-            for ( const auto& bkpt_text : bkpt_list  ) {
+            for ( const auto& bkpt : bkpt_list  ) {
+
+                QString bkpt_text = Seer::filterEscapes(bkpt); // Filter escaped characters.
 
                 QString number_text            = Seer::parseFirst(bkpt_text, "number=",            '"', '"', false);
                 QString type_text              = Seer::parseFirst(bkpt_text, "type=",              '"', '"', false);
@@ -146,17 +146,25 @@ void SeerCatchpointsBrowserWidget::handleText (const QString& text) {
                 QString catch_type_text        = Seer::parseFirst(bkpt_text, "catch-type=",        '"', '"', false);
                 QString name_text              = Seer::parseFirst(bkpt_text, "regexp=",            '"', '"', false);
                 QString thread_groups_text     = Seer::parseFirst(bkpt_text, "thread-groups=",     '[', ']', false);
-                QString cond_text              = Seer::parseFirst(bkpt_text, "cond=",              '"', '"', false);
+                QString cond_text              = Seer::mapMI(bkpt)["cond"];
                 QString times_text             = Seer::parseFirst(bkpt_text, "times=",             '"', '"', false);
                 QString ignore_text            = Seer::parseFirst(bkpt_text, "ignore=",            '"', '"', false);
-                QString script_text            = Seer::parseFirst(bkpt_text, "script=",            '{', '}', false);
 
                 // Only look for 'catchpoint' type break points.
                 if (type_text != "catchpoint") {
                     continue;
                 }
 
-                script_text = Seer::filterBookends(Seer::parseCommaList(script_text, '{', '}'), '"', '"').join('\n');
+                // One command per line. Older gdb's use {} for scripts and newer ones use [].
+                QStringList commands;
+
+                const QList<QStringPair> scripts = Seer::splitMI(Seer::mapMI(bkpt)["script"]);
+
+                for (const auto& script : scripts) {
+                    commands.append(script.second);
+                }
+
+                QString script_text = commands.join('\n');
 
                 // Hack for library 'load' and 'unload' catchpoints.
                 // Unlike 'catch' catchpoints, the "regexp" field is blank. The
@@ -462,7 +470,7 @@ void SeerCatchpointsBrowserWidget::handleCommandsToolButton () {
     // Get the selected catchpoint number.
     QString catchpoint = items.front()->text(0);
 
-    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\"");
+    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\\\"");
 
     // Send the signal.
     emit addBreakpointCommands(catchpoint, commands);

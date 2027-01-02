@@ -109,6 +109,7 @@
     <file>resources/mi-python/MIlsmod.py</file>
     <file>resources/mi-python/MIDebugOnInit.py</file>
     <file>resources/mi-python/MIEvaluateFormat.py</file>
+    <file>resources/mi-python/MIInfoAutoLoadPythonScripts.py</file>
   </qresource>
 </RCC>
 

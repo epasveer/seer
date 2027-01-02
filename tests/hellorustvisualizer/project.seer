@@ -1,0 +1,24 @@
+{
+    "seerproject": {
+        "executable": "hellorustvisualizer",
+        "postgdbcommands": [
+            ""
+        ],
+        "pregdbcommands": [
+            "add-auto-load-safe-path ."
+        ],
+        "runmode": {
+            "arguments": "",
+            "breakinfunction": false,
+            "breakinfunctionname": "",
+            "breakinmain": false,
+            "breakpointsfile": "breakpoints.seer",
+            "nobreak": true,
+            "nonstopmode": false,
+            "randomizestartaddress": false,
+            "showassemblytab": false
+        },
+        "symbolfile": "",
+        "workingdirectory": ""
+    }
+}

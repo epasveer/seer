@@ -22,8 +22,10 @@
 #include <QtGui/QFont>
 #include <QtGui/QGuiApplication>
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QFileDialog>
+#include <QtWidgets/QStatusBar>
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QSettings>
 #include <QtCore/QProcess>
@@ -83,6 +85,7 @@ SeerGdbWidget::SeerGdbWidget (QWidget* parent) : QWidget(parent) {
     _gdbNonStopMode                         = false;
     _gdbServerDebug                         = false;
     _targetRunning                          = false;
+    _stackRequested                         = false;
     _traceFrameSelected                     = false;
     _traceFindIgnore                        = 0;
     _traceScanID                            = 0;
@@ -157,6 +160,7 @@ SeerGdbWidget::SeerGdbWidget (QWidget* parent) : QWidget(parent) {
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::astrixTextOutput,                                                              this,                                                           &SeerGdbWidget::handleText);
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::equalTextOutput,                                                               this,                                                           &SeerGdbWidget::handleText);
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::tildeTextOutput,                                                               this,                                                           &SeerGdbWidget::handleText);
+    QObject::connect(_gdbMonitor,                                               &GdbMonitor::caretTextOutput,                                                               this,                                                           &SeerGdbWidget::handleGdbErrorWhileRunning);
 
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::caretTextOutput,                                                               threadManagerWidget->threadFramesBrowserWidget(),               &SeerThreadFramesBrowserWidget::handleText);
     QObject::connect(_gdbMonitor,                                               &GdbMonitor::equalTextOutput,                                                               threadManagerWidget->threadFramesBrowserWidget(),               &SeerThreadFramesBrowserWidget::handleText);
@@ -846,6 +850,14 @@ void SeerGdbWidget::handleText (const QString& text) {
     }else if (text.startsWith("*stopped") || text.startsWith("=thread-group-exited,")) {
         _targetRunning   = false;
         _traceFindIgnore = 0;
+
+        // A tracepoint was created while the target was running. It can be checked now.
+        // Unless the program has exited. A remote target is gone then and gdb would say tracing isn't supported.
+        if (text.startsWith("=thread-group-exited,") || text.startsWith("*stopped,reason=\"exited")) {
+            _uncheckedTracepoints.clear();
+        }else if (_uncheckedTracepoints.isEmpty() == false) {
+            handleGdbTraceStatus();
+        }
     }
 
     if (text.startsWith("*running,thread-id=\"all\"")) {
@@ -930,6 +942,32 @@ void SeerGdbWidget::handleText (const QString& text) {
 
     }else{
         // All other text is ignored by this widget.
+    }
+}
+
+void SeerGdbWidget::handleGdbErrorWhileRunning (const QString& text) {
+
+    // Gdb can report an error after "*running" and never send "*stopped".
+    // For example, when 'record' doesn't support the next instruction.
+    //
+    // The error can also be from another command, while the target is still running.
+    // So ask for the stack. Gdb only lists it if the target is stopped. The reply updates
+    // the run status and the buttons.
+    if (text.startsWith("^done,stack=[frame=")) {
+
+        _stackRequested = false;
+        _targetRunning  = false;
+
+    }else if (text.startsWith("^error,")) {
+
+        // Don't ask again if this is the reply, or an error that only says the target is running.
+        if (_stackRequested || Seer::isFilteredGdbError(text, false)) {
+            _stackRequested = false;
+
+        }else if (_targetRunning) {
+            _stackRequested = true;
+            handleGdbStackListFrames();
+        }
     }
 }
 
@@ -1088,6 +1126,7 @@ void SeerGdbWidget::handleGdbRunExecutable (const QString& breakMode, bool loadS
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1233,6 +1272,7 @@ void SeerGdbWidget::handleGdbAttachExecutable (bool loadSessionBreakpoints) {
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1350,6 +1390,7 @@ void SeerGdbWidget::handleGdbConnectExecutable (bool loadSessionBreakpoints) {
         if (newExecutableFlag() == true) {
             handleGdbSetArchitectureType();
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1460,6 +1501,7 @@ void SeerGdbWidget::handleGdbRRExecutable (bool loadSessionBreakpoints) {
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbExecutableLoadBreakpoints();   // Set the program's breakpoints (if any) before running.
 
@@ -1579,6 +1621,7 @@ void SeerGdbWidget::handleGdbCoreFileExecutable () {
             handleGdbSetArchitectureType();
             handleGdbExecutablePreCommands();       // Run any 'pre' commands before program is loaded.
             handleGdbExecutableName();              // Load the program into the gdb process.
+            handleGdbExecutableRustPrinters();      // Check if Rust's pretty-printers are loaded, if a Rust program.
             handleGdbExecutableSources();           // Load the program source files.
             handleGdbAssemblyDisassemblyFlavor();   // Set the disassembly flavor to use.
             handleGdbAssemblySymbolDemangling();    // Set the symbol demangling.
@@ -1646,6 +1689,7 @@ void SeerGdbWidget::handleGdbTerminateExecutable (bool confirm) {
 
             // Forget any tracing state.
             _targetRunning      = false;
+            _stackRequested     = false;
             _traceFrameSelected = false;
             _traceFindIgnore    = 0;
             _traceScanID        = 0;
@@ -1653,6 +1697,7 @@ void SeerGdbWidget::handleGdbTerminateExecutable (bool confirm) {
             _traceScanFrames.clear();
             _pendingTracepointActions.clear();
             _pendingTracepointPasscounts.clear();
+            _uncheckedTracepoints.clear();
 
             // Alert listeners the session has been terminated.
             emit sessionTerminated();
@@ -2204,6 +2249,17 @@ void SeerGdbWidget::handleGdbExecutablePostCommands () {
     }
 }
 
+void SeerGdbWidget::handleGdbExecutableRustPrinters () {
+
+    if (executableLaunchMode() == "") {
+        return;
+    }
+
+    // Rustc puts the name of this script in the executable. Gdb only finds the script when started with rust-gdb.
+    // The reply is handled in SeerMainWindow::handleText(), which shows a hint if it isn't loaded.
+    handleGdbCommand("-info-auto-load-python-scripts gdb_load_rust_pretty_printers.py");
+}
+
 void SeerGdbWidget::handleGdbSessionLoadBreakpoints () {
 
     QString filename = QString("/tmp/breakpoints.seer.%1").arg(QCoreApplication::applicationPid());
@@ -2409,9 +2465,9 @@ void SeerGdbWidget::handleGdbBreakpointCondition (QString breakpoint, QString co
         return;
     }
 
-    QString str = condition.replace('"', "\\\""); // Quote " characters.
+    QString str = condition.replace('\\', "\\\\").replace('"', "\\\""); // Quote \ and " characters.
 
-    handleGdbCommand("-break-condition " + breakpoint + " \"" + condition + "\"");
+    handleGdbCommand("-break-condition " + breakpoint + " \"" + str + "\"");
     handleGdbGenericpointList();
 }
 
@@ -2431,7 +2487,7 @@ void SeerGdbWidget::handleGdbBreakpointCommand (QString breakpoint, QString comm
         return;
     }
 
-    handleGdbCommand("-break-commands " + breakpoint + " \"" + command + "\"");
+    handleGdbCommand("-break-commands " + breakpoint + " \"" + Seer::quoteChars(command, "\\\"") + "\"");
     handleGdbGenericpointList();
 }
 
@@ -2628,6 +2684,33 @@ void SeerGdbWidget::handleGdbTracepointPasscount (QString tracepoint, int count)
 
 void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
 
+    // Show a warning in the Messages tab and on the status bar.
+    auto showWarning = [this](const QString& message) {
+
+        if (QMainWindow* mw = qobject_cast<QMainWindow*>(window())) {
+            if (mw->statusBar()) {
+                mw->statusBar()->showMessage(Seer::filterBookends(message, '"', '"'), 3000);
+            }
+        }
+
+        addMessage(message, QMessageBox::Warning);
+    };
+
+    // Reply from handleGdbTraceStatus(). Gdb accepts a tracepoint even if the target doesn't support tracing.
+    // Warn about the new ones.
+    if (text.startsWith("^done,supported=")) {
+
+        if (text.startsWith("^done,supported=\"0\"")) {
+            for (const auto& number : _uncheckedTracepoints) {
+                showWarning(QString("Tracepoint %1 was created, but this target doesn't support tracing. Use gdbserver and Connect mode.").arg(number));
+            }
+        }
+
+        _uncheckedTracepoints.clear();
+
+        return;
+    }
+
     // Reply from -trace-find. It doesn't cause a =traceframe-changed. Refresh the browsers.
     if (text.startsWith("^done,found=")) {
 
@@ -2656,6 +2739,20 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
         return;
     }
 
+    int caret = text.indexOf('^');
+    int id    = text.left(caret).toInt();
+
+    auto showFilteredError = [&showWarning](const QString& reply) {
+        if (reply.startsWith("^error,msg=") && Seer::isFilteredGdbError(reply, true)) {
+
+            QString msg_text = Seer::filterEscapes(Seer::parseFirst(reply, "msg=", false));
+
+            if (msg_text != "") {
+                showWarning(msg_text);
+            }
+        }
+    };
+
     // Reply from handleGdbTracepointInsert().
     //
     // 7^done,bkpt={number="1",type="tracepoint",...}
@@ -2663,9 +2760,6 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
     if (_pendingTracepointActions.isEmpty()) {
         return;
     }
-
-    int caret = text.indexOf('^');
-    int id    = text.left(caret).toInt();
 
     if (caret <= 0 || _pendingTracepointActions.contains(id) == false) {
         return;
@@ -2687,8 +2781,15 @@ void SeerGdbWidget::handleGdbTracepointReplies (const QString& text) {
             if (actions.isEmpty() == false) {
                 handleGdbBreakpointCommands(number, actions);
             }
+
+            // Check if the target supports tracing.
+            _uncheckedTracepoints.append(number);
+
+            handleGdbTraceStatus();
         }
     }
+
+    showFilteredError(text.mid(caret));
 
     handleGdbGenericpointList();
 }
@@ -3095,6 +3196,9 @@ void SeerGdbWidget::handleGdbDataEvaluateExpressionFormat (int expressionid, QSt
         format = "";
     }
 
+    // Quote \ and " characters. Otherwise, gdb can't parse things like:  $_streq(name, "bob")
+    expression = Seer::quoteChars(expression, "\\\"");
+
     // Check if there's a ObjectiveC pretext.
     QString token("(objc)");
 
@@ -3117,7 +3221,7 @@ void SeerGdbWidget::handleGdbVarObjCreate (int expressionid, QString expression)
         return;
     }
 
-    QString str = QString("%1-var-create seer%1 \"*\" \"%2\"").arg(expressionid).arg(expression);
+    QString str = QString("%1-var-create seer%1 \"*\" \"%2\"").arg(expressionid).arg(Seer::quoteChars(expression, "\\\""));
 
     handleGdbCommand(str);
 }
@@ -3216,7 +3320,7 @@ void SeerGdbWidget::handleGdbDataListExpressions () {
         if (i != 0) {
             text += ",";
         }
-        text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + _dataExpressionName[i] + "\"}";
+        text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[i], "\\\"") + "\"}";
     }
 
     text += "}";
@@ -3245,7 +3349,7 @@ void SeerGdbWidget::handleGdbDataAddExpression (QString expression) {
     //     expression="a"
     // }
 
-    QString text = QString("^done,DataExpressionAdded={id=\"%1\",expression=\"%2\"}").arg(_dataExpressionId.back()).arg(_dataExpressionName.back());
+    QString text = QString("^done,DataExpressionAdded={id=\"%1\",expression=\"%2\"}").arg(_dataExpressionId.back()).arg(Seer::quoteChars(_dataExpressionName.back(), "\\\""));
 
     //qDebug() << text;
 
@@ -3280,7 +3384,7 @@ void SeerGdbWidget::handleGdbDataDeleteExpressions (QString expressionids) {
                 text += ",";
             }
 
-            text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + _dataExpressionName[i] + "\"}";
+            text += "entry={id=\"" + QString::number(_dataExpressionId[i]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[i], "\\\"") + "\"}";
             first = false;
         }
 
@@ -3308,7 +3412,7 @@ void SeerGdbWidget::handleGdbDataDeleteExpressions (QString expressionids) {
                 text += ",";
             }
 
-            text += "entry={id=\"" + QString::number(_dataExpressionId[index]) + "\",expression=\"" + _dataExpressionName[index] + "\"}";
+            text += "entry={id=\"" + QString::number(_dataExpressionId[index]) + "\",expression=\"" + Seer::quoteChars(_dataExpressionName[index], "\\\"") + "\"}";
             first = false;
 
             _dataExpressionId.remove(index);
@@ -3690,7 +3794,9 @@ void SeerGdbWidget::handleSplitterMoved (int pos, int index) {
 void SeerGdbWidget::handleGdbAssemblyDisassemblyFlavor () {
 
     if (_assemblyDisassemblyFlavor != "") {
-        handleGdbCommand(QString("-gdb-set disassembly-flavor ") + _assemblyDisassemblyFlavor);
+        // Some gdbs don't have this setting (non-x86). They reply with a "No symbol ..." error.
+        // Use an id so the error is filtered. See Seer::isFilteredGdbError().
+        handleGdbCommand(QString("%1-gdb-set disassembly-flavor %2").arg(Seer::createID()).arg(_assemblyDisassemblyFlavor));
     }
 }
 
@@ -3987,6 +4093,7 @@ bool SeerGdbWidget::startGdb () {
     // filters will not work.
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("LANG", "C");
+    env.insert("LC_CTYPE", "C.UTF-8");
     _gdbProcess->setProcessEnvironment(env);
 
     // Start the gdb process.
@@ -4059,6 +4166,7 @@ bool SeerGdbWidget::startGdbRR () {
     // filters will not work.
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("LANG", "C");
+    env.insert("LC_CTYPE", "C.UTF-8");
     _gdbProcess->setProcessEnvironment(env);
 
     // Start the gdb process.

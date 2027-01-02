@@ -78,7 +78,7 @@ QString SeerTracepointCreateDialog::tracepointParameters () const {
     }
 
     if (conditionalCheckBox->isChecked() && conditionalLineEdit->text() != "") {
-        parameters += " -c \"" + Seer::quoteChars(conditionalLineEdit->text(), "\"") + "\"";
+        parameters += " -c \"" + Seer::quoteChars(conditionalLineEdit->text(), "\\\"") + "\"";
     }
 
     return parameters + location;
@@ -86,7 +86,7 @@ QString SeerTracepointCreateDialog::tracepointParameters () const {
 
 QStringList SeerTracepointCreateDialog::actions () const {
 
-    return Seer::quoteChars(actionsPlainTextEdit->toPlainText().split('\n', Qt::SkipEmptyParts), "\"");
+    return Seer::quoteChars(actionsPlainTextEdit->toPlainText().split('\n', Qt::SkipEmptyParts), "\\\"");
 }
 
 int SeerTracepointCreateDialog::passcount () const {

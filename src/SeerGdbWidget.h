@@ -315,6 +315,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbExecutableLoadBreakpoints          ();
         void                                handleGdbExecutablePreCommands              ();
         void                                handleGdbExecutablePostCommands             ();
+        void                                handleGdbExecutableRustPrinters             ();
         void                                handleGdbSessionLoadBreakpoints             ();
         void                                handleGdbSessionSaveBreakpoints             ();
         void                                handleGdbTerminalDeviceName                 ();
@@ -353,6 +354,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         void                                handleGdbTracepointInsert                   (QString parameters, QStringList actions, int passcount);
         void                                handleGdbTracepointPasscount                (QString tracepoint, int count);
         void                                handleGdbTracepointReplies                  (const QString& text);
+        void                                handleGdbErrorWhileRunning                  (const QString& text);
         void                                handleGdbTraceStart                         ();
         void                                handleGdbTraceStop                          ();
         void                                handleGdbTraceStatus                        ();
@@ -474,6 +476,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         bool                                _gdbNonStopMode;
         bool                                _gdbServerDebug;
         bool                                _targetRunning;
+        bool                                _stackRequested;
         bool                                _traceFrameSelected;
         int                                 _traceFindIgnore;
         int                                 _traceScanID;               // Zero if not scanning.
@@ -482,6 +485,7 @@ class SeerGdbWidget : public QWidget, protected Ui::SeerGdbWidgetForm {
         int                                 _traceScanSelected;
         QMap<int,QStringList>               _pendingTracepointActions;
         QMap<int,int>                       _pendingTracepointPasscounts;
+        QStringList                         _uncheckedTracepoints;      // Created, but not known yet if the target supports tracing.
         bool                                _gdbHandleTerminatingException;
         bool                                _gdbRandomizeStartAddress;
         bool                                _gdbEnablePrettyPrinting;

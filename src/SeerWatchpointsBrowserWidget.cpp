@@ -115,9 +115,7 @@ void SeerWatchpointsBrowserWidget::handleText (const QString& text) {
         // }
         //
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        QString body_text = Seer::parseFirst(newtext, "body=", '[', ']', false);
+        QString body_text = Seer::parseFirst(text, "body=", '[', ']', false);
 
         //qDebug() << body_text;
 
@@ -137,9 +135,11 @@ void SeerWatchpointsBrowserWidget::handleText (const QString& text) {
                 ++it;
             }
 
-            QStringList bkpt_list = Seer::parse(newtext, "bkpt=", '{', '}', false);
+            QStringList bkpt_list = Seer::parse(text, "bkpt=", '{', '}', false);
 
-            for ( const auto& bkpt_text : bkpt_list  ) {
+            for ( const auto& bkpt : bkpt_list  ) {
+
+                QString bkpt_text = Seer::filterEscapes(bkpt); // Filter escaped characters.
 
                 QString number_text            = Seer::parseFirst(bkpt_text, "number=",            '"', '"', false);
                 QString type_text              = Seer::parseFirst(bkpt_text, "type=",              '"', '"', false);
@@ -151,10 +151,9 @@ void SeerWatchpointsBrowserWidget::handleText (const QString& text) {
                 QString fullname_text          = Seer::parseFirst(bkpt_text, "fullname=",          '"', '"', false);
                 QString line_text              = Seer::parseFirst(bkpt_text, "line=",              '"', '"', false);
                 QString thread_groups_text     = Seer::parseFirst(bkpt_text, "thread-groups=",     '[', ']', false);
-                QString cond_text              = Seer::parseFirst(bkpt_text, "cond=",              '"', '"', false);
+                QString cond_text              = Seer::mapMI(bkpt)["cond"];
                 QString times_text             = Seer::parseFirst(bkpt_text, "times=",             '"', '"', false);
                 QString ignore_text            = Seer::parseFirst(bkpt_text, "ignore=",            '"', '"', false);
-                QString script_text            = Seer::parseFirst(bkpt_text, "script=",            '[', ']', false);
                 QString original_location_text = Seer::parseFirst(bkpt_text, "original-location=", '"', '"', false);
 
                 // Only look for 'watchpoint' type break points.
@@ -162,7 +161,16 @@ void SeerWatchpointsBrowserWidget::handleText (const QString& text) {
                     continue;
                 }
 
-                script_text = Seer::filterBookends(Seer::parseCommaList(script_text, '{', '}'), '"', '"').join('\n');
+                // One command per line. Older gdb's use {} for scripts and newer ones use [].
+                QStringList commands;
+
+                const QList<QStringPair> scripts = Seer::splitMI(Seer::mapMI(bkpt)["script"]);
+
+                for (const auto& script : scripts) {
+                    commands.append(script.second);
+                }
+
+                QString script_text = commands.join('\n');
 
                 // Instead of creating a new tree each time, we will reuse existing items, if they are there.
                 // This allows the expanded items to remain expanded.
@@ -557,7 +565,7 @@ void SeerWatchpointsBrowserWidget::handleCommandsToolButton () {
     // Get the selected watchpoint number.
     QString watchpoint = items.front()->text(0);
 
-    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\"");
+    QStringList commands = Seer::quoteChars(commandstr.split('\n', Qt::SkipEmptyParts), "\\\"");
 
     // Send the signal.
     emit addBreakpointCommands(watchpoint, commands);

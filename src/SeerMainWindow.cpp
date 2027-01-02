@@ -27,6 +27,34 @@
 #include <QtCore/QSettings>
 #include <QtCore/QDebug>
 
+// Resolve the escapes in a gdb error message so it can be shown to the user.
+// Like Seer::filterEscapes(), but an escaped 'n' or 't' becomes a newline or a tab.
+static QString resolveErrorEscapes (const QString& str) {
+
+    QString result;
+
+    for (int i=0; i<str.length(); i++) {
+
+        // Normal character (or a trailing backslash). Just add it.
+        if (str[i] != '\\' || i+1 >= str.length()) {
+            result.append(str[i]);
+            continue;
+        }
+
+        i++; // Move to the escaped character.
+
+        if (str[i] == 'n') {
+            result.append('\n');
+        }else if (str[i] == 't') {
+            result.append('\t');
+        }else{
+            result.append(str[i]);
+        }
+    }
+
+    return result;
+}
+
 SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
 
     //
@@ -243,6 +271,7 @@ SeerMainWindow::SeerMainWindow(QWidget* parent) : QMainWindow(parent) {
     QObject::connect(visualizerGdbMonitorAction,            &QAction::triggered,                            gdbWidget,                      &SeerGdbWidget::handleGdbMonitor);
 
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  runStatus,                      &SeerRunStatusIndicator::handleText);
+    QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::caretTextOutput,                   runStatus,                      &SeerRunStatusIndicator::handleText);
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::equalTextOutput,                   runStatus,                      &SeerRunStatusIndicator::handleText);
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::astrixTextOutput,                  this,                           &SeerMainWindow::handleText);
     QObject::connect(gdbWidget->gdbMonitor(),               &GdbMonitor::caretTextOutput,                   this,                           &SeerMainWindow::handleText);
@@ -1308,30 +1337,9 @@ void SeerMainWindow::handleText (const QString& text) {
         // 5^error,msg="No symbol "delta" in current context."
         // 5^error,msg="A syntax error in expression, near `'."
 
-        QString newtext = Seer::filterEscapes(text); // Filter escaped characters.
-
-        // Filter out less important errors.
-        if (newtext.contains("^error,msg=\"No registers.\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Selected thread is running.\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"Cannot inspect Ada tasks when program is not running\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"The current thread has terminated\"")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"A syntax error in expression, near ")) {
-            return;
-        }
-
-        if (newtext.contains("^error,msg=\"No symbol \"")) {
+        // Expression evaluations always have an id. Un-id'd errors are from user commands
+        // like tracepoint, breakpoint or condition edits.
+        if (Seer::isFilteredGdbError(text, text.startsWith("^") == false)) {
             return;
         }
 
@@ -1342,43 +1350,12 @@ void SeerMainWindow::handleText (const QString& text) {
             return;
         }
 
-        // Show error on status bar.
-        handleShowMessage(Seer::filterBookends(msg_text, '"', '"'), 3000);
+        msg_text = resolveErrorEscapes(msg_text);
 
-        // Break early for certain errors.
-        if (msg_text == "No symbol \"disassembly\" in current context.") {
-            return;
-        }
+        // Show error on status bar. It only has room for one line.
+        handleShowMessage(Seer::filterBookends(msg_text, '"', '"').replace('\n', ' '), 3000);
 
-        if (msg_text == "\"-data-disassemble: No function contains specified address\"") {
-            return;
-        }
-
-        if (msg_text == "\"No symbol \"disassembly\" in current context.\"") {
-            return;
-        }
-
-        if (msg_text.startsWith("\"A syntax error in expression, near")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"Invalid character ")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"No symbol ")) {
-            return;
-        }
-
-        if (msg_text.startsWith("\"Problem parsing arguments: data-evaluate-expression")) {
-            return;
-        }
-
-        if (msg_text == "\"Attempt to use a type name as an expression\"") {
-            return;
-        }
-
-        gdbWidget->addMessage(Seer::filterEscapes(msg_text), QMessageBox::Warning);
+        gdbWidget->addMessage(msg_text, QMessageBox::Warning);
 
         return;
 
@@ -1465,6 +1442,22 @@ void SeerMainWindow::handleText (const QString& text) {
         return;
 
     }else if (text.startsWith("^done,checkpoints=[") && text.endsWith("]")) {
+        return;
+
+    }else if (text.startsWith("^done,auto-load-scripts=[") && text.endsWith("]")) {
+
+        // ^done,auto-load-scripts=[]
+        // ^done,auto-load-scripts=[{name="gdb_load_rust_pretty_printers.py",loaded="No"}]
+        // ^done,auto-load-scripts=[{name="gdb_load_rust_pretty_printers.py",loaded="Yes",fullname="/path/to/gdb_load_rust_pretty_printers.py"}]
+
+        // See SeerGdbWidget::handleGdbExecutableRustPrinters().
+        QString name_text   = Seer::parseFirst(text, "name=",   '"', '"', false);
+        QString loaded_text = Seer::parseFirst(text, "loaded=", '"', '"', false);
+
+        if (name_text == "gdb_load_rust_pretty_printers.py" && loaded_text == "No") {
+            gdbWidget->addMessage("You're debugging a Rust program but the Rust pretty-printers were not auto-loaded.\nMake sure to tell Seer to use the 'rust-gdb' debugger.", QMessageBox::Warning);
+        }
+
         return;
 
     }else if (text.contains(QRegularExpression("^([0-9]+)\\^done"))) {
